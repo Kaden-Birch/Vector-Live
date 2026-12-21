@@ -1,0 +1,8 @@
+audioop-lts>=0.2,<1; python_version >= "3.13"
+grpcio>=1.70,<2
+protobuf>=5.29,<8
+hidapi>=0.14,<0.17
+
+sounddevice>=0.5,<1; sys_platform=="win32"
+pywin32>=306; sys_platform=="win32"
+pygame-ce>=2.5.3,<3; sys_platform=="win32"

@@ -1,0 +1,251 @@
+VECTOR LIVE 3.15.0    /    WINDOWS DESKTOP PREVIEW
+
+Read BEFORE-INSTALL.txt before starting. For help, see TROUBLESHOOTING.md.
+See RELEASE-REVIEW.md and DEPENDENCIES.md before considering distribution.
+
+SETUP GUIDE
+
+A fresh live profile opens Launch > Setup guide. Existing profiles skip it.
+The guide walks through the game connection, monitor selection, Winwing
+checks, audio and a final status review. Each change saves when applied.
+Exit setup to continue later. Use Launch > Setup guide to repeat any step.
+To enable manual ship commands go to Launch > Game connection separately.
+
+A recognized 3.14 tray or game sign-in entry migrates to the new version
+during installation. If rolling back, review startup in the older version.
+New archives do not contain manufacturer marks. Recognized local artwork
+from a previous 3.13 or 3.14 install or the current portable folder can
+still display. Without it, the theme and manufacturer text are available.
+
+INSTALLATION
+
+1. Exit old copies via the tray. Back up %LOCALAPPDATA%\Vector Live
+   and your portable folder with Vector closed.
+   Run VectorLiveSetup-3.15.0-x64.exe and launch Vector Live 3.15 from Start.
+   This is an unsigned private test build. No separate Python is needed.
+   An installed 3.13 or 3.14 profile is reused automatically. Versions share
+   the same data. Launch one at a time. Uninstalling 3.15 leaves earlier apps intact.
+   Without an installed profile, select Yes and choose the folder with Start.cmd
+   to copy your settings, Windows-protected telemetry secret, flight history,
+   Atlas notes, voice model and GLB files. Choose No for a fresh profile.
+   Import preserves saved mic, game action, haptic and LAN preferences.
+   The Atlas key remains shared with older builds on the same Windows account.
+   Keep your previous installation until you verify the new one.
+
+2. Control Center opens in Chrome or your default browser. Launch Vector
+   again or double-click the tray icon to reopen it. Use the tray to exit,
+   open the data folder or stop vibration. Use Launch > Data source for replay.
+   Reopen displays is off by default. Launch your screens once and enable
+   the option to reopen them at startup. Identify displays shows numbers
+   for three seconds. Vector matches unique monitor serials when exposed,
+   otherwise it uses Windows display names. Check names if cables change.
+   Use System for service status. View Logs/vector.log in the data folder.
+   Optional voice download and configuration restore are in the Vector Live
+   Start menu folder. Close Vector before restoring a backup.
+
+   Installed data is under %LOCALAPPDATA%\Vector Live\Data. Uninstalling
+   through Windows removes the app and keeps this profile and saved keys.
+   Put custom GLBs under Data\models. The previous portable version continues
+   using its original folder. Never run both versions at the same time.
+
+   Portable source alternative only: use Python 3.12 or 3.13 x64 and Start.cmd.
+   The optional source patch applies to an extracted 3.14.0 folder only.
+   It does not install the standalone runtime. See windows/BUILD.md.
+
+3. Launch > Game connection > enter the Star Citizen telemetry secret, choose whether
+   to allow game commands and select Save and reconnect. Saved secrets
+   use Windows DPAPI. A blank field keeps the current saved secret.
+   Under Atlas, enter an optional OpenAI key. Push to talk is the default.
+   Enabling open mic saves that choice. Turn it off in Atlas > Voice.
+4. Use Launch to choose your primary touchscreen and optional second
+   screen. Click Launch dashboard. Stop dashboard closes the windows
+   and leaves the host and browser deck running. System > Exit or the
+   tray exits the host. Closing Chrome alone will not exit Vector.
+5. Use Dashboard for primary and secondary presets, Haptics for stick
+   and throttle, Hardware for touch diagnostics, Flight
+   for guidance defaults and Atlas for voice. Save or Apply sends edits
+   to open displays. The dashboard retains page selection, Atlas, mode
+   navigation, route entry and flight operations. Recording, active guidance
+   and unsaved drafts are not restored on startup.
+6. The browser flight deck starts at http://127.0.0.1:8380/ by default.
+   Select Open browser deck from Launch, or append #aux for layout B.
+   For iPad use Launch > LAN display > Stop and change settings, choose a private
+   PC address and enable any wanted controls and Atlas. Start sharing.
+   Use the displayed URL on the PC or tablet. The chosen address replaces
+   the loopback listener. This selection, port and access persist.
+   If Windows asks, allow private networks only. No pairing, login or TLS.
+   Anyone who can reach that port can see telemetry and the visible wallet,
+   request enabled actions and use enabled Atlas chat, PC mic and paid API.
+   Use a trusted network only. Do not forward the port. The browser deck
+   has no settings endpoints. The stream targets 20 frames per second.
+   The game, network and browser may deliver fewer updates.
+7. Monitor selection, web listener, game command permission and Flight
+   Director defaults live in launch.json. Replay uses a separate file.
+   Keep your data folder to retain these settings. Configuration backups
+   exclude launch.json, credentials and logs. Do not share private URLs.
+
+WINDOWS INTEGRATION
+
+Under Launch > Displays, first choose the touchscreen and launch the deck.
+Windows startup is optional. Sign-in choices take effect at your next login.
+Manual start adds no startup entry. Start in tray loads Vector immediately.
+Wait for Star Citizen starts a tray monitor that loads the full app when
+StarCitizen.exe appears. Double-click the tray icon to open Vector early.
+Explicitly exiting Vector stops monitoring until you relaunch or sign in again.
+
+Enable Open saved displays when Star Citizen starts for hands-free display
+launch. This takes priority over Reopen displays. Close displays after Star
+Citizen exits observes about eight seconds of absence. It leaves Vector
+running for the next session. Losing telemetry alone does not close displays.
+Enable quiet startup to skip the browser on manual launch. These options
+never control the ship or launch the game.
+
+Hardware > Atlas audio selects the mic, channel and Windows or neural output.
+The 15-second meter is local. Saving a microphone turns off open mic. Use
+Atlas > Voice to enable it again. If a reconnected device still does not
+appear after Refresh devices, restart Vector to refresh Windows audio.
+Hardware > Devices shows per-display touch and focus information.
+
+System > Download diagnostic report saves selected counters and service
+events. CPU and memory describe the host, excluding child renderers. A
+renderer failure gets one automatic dashboard restart per minute. An
+interrupted installed session pauses automatic displays, network sharing,
+wake listening and motor auto-connect on the next startup. Exit normally
+and reopen to resume saved preferences. A Windows shutdown can also leave
+this recovery marker if Vector was still open.
+
+FLIGHT DIRECTOR
+
+Tap Director in the flight header or Flight Director in the tablet shortcut
+bar. Select Flight in the Control Center to change the default plan.
+Enter your distance, climb and descent angles, cruise height, arrival height
+and braking rate. Tap a number for the keypad or type directly in the editor.
+Hover below 2 m/s with the ship pointed toward your intended destination.
+Capture & Start records your heading and starts guidance. Fly the indicated
+path yourself. Return to MFD keeps the plan open. End Route clears the plan.
+
+This view has no flight output. You remain responsible for steering, thrust,
+master mode, gear, braking and landing. The 3D map integrates reported speed,
+vertical speed and heading. It has no waypoint fix. Sideways or reverse
+motion, terrain changes and drift can make the displayed track inaccurate.
+The guidance ball shows estimated flight path, not ship attitude. Terrain
+filtering uses observations below you. It cannot see obstacles ahead.
+
+Vector no longer includes the virtual controller, keyboard output, flight
+binding editor or automated flights. First launch cleans up matching stock
+3.11.1 program files only. Modified files and user configuration stay on
+disk. Old control profiles are ignored. This release cannot relay a physical
+joystick to the game. If you previously used passthrough, check your physical
+bindings in Star Citizen. No game bindings or installed drivers are changed.
+
+Quick controls require the game telemetry actions option and Vector's
+permission. Each command needs a tap or an explicit Atlas confirmation.
+Push-to-talk and 3D model motion use input only. The dashboard can still
+switch pages, record flights, present reminders and play haptic effects.
+
+CONTROL CENTER
+
+Launch holds Displays, Game connection and LAN display. Dashboard holds
+Studio and Ship profile. Set the theme, effects and wallet visibility in
+Ship profile. Haptics includes Motor limits & tests. Flight holds planning,
+recordings and fleet history. Atlas > Voice includes push to talk and
+microphone setup. Hardware holds device status and touch diagnostics.
+
+The page picker skips unsupported pages. Saved presets and pins return
+when their data returns. Old Braking slots use Stop profile. Beside
+Atmosphere, Flight computer shows terrain closure and sink limit in
+place of repeated radar and vertical speed. Expand it to see both again.
+Stop, fuel and recovery estimates need flight samples.
+
+Gunfire, shaker and resistance settings require a nonzero signal from the
+current ship and seat. Reopen Haptics after receiving a new signal.
+Ammo estimates also require weapon capacity.
+
+DASHBOARD AND FORECASTS
+
+Dashboard > select display and context. Drag tiles, adjust widths or pick
+a quick layout, then Apply & save. The preview forces your selected context
+with current data. It cannot send ship commands. Primary, Secondary,
+Tablet 1 and Tablet 2 use the browser links /, /#aux, /#tablet1 and
+/#tablet2. Bookmark the appropriate URL on each tablet. The paired-row
+portrait layout keeps fixed widths to preserve instrument legibility.
+Custom boards A–C are shared by the ship's displays. Dashboard JSON
+contains layouts, widget selections, bar, switching and forecasts only.
+Imports must be applied before they replace the saved configuration.
+
+Forecasts are advisory and do not change control outputs. Select a page
+by tapping its MFD title, or save it in Dashboard. Use Telemetry > Active signals to
+check the current frame. Game-provided default zeros are possible.
+* Approach projects forward travel from speed and vertical velocity.
+  It assumes level ground. The colored time line below the profile shows
+  the recovery window with two seconds of amber before zero clearance.
+  It cannot detect rocks, obstacles or terrain ahead. Vertical recovery
+  needs two usable learned deceleration samples in that environment.
+* Stop profile assumes full immediate constant deceleration. Start leg
+  starts an independent per-display speed integral. Turns, drift and
+  climbs introduce error. A telemetry gap resets it. This is not waypoint tracking.
+* Fuel range estimates hydrogen only at constant speed and consumption.
+  After return projects the remaining outbound leg plus the full route
+  back. Reserve is subtracted from usable range.
+* Trends projects 5 or 10 seconds from a short recent slope. Abrupt
+  maneuvers make these projections unreliable. Fleet comparison separates
+  atmospheric and space measurements. Landing history starts in 3.11.
+
+Automatic switching
+With Auto switching enabled in Ship profile, changing an MFD with an
+arrow, page picker or Atlas lasts until the flight context changes.
+Tap a page title and choose Pin across modes to hold that display.
+An amber pin marks a held page. Reset clears all page overrides on
+this display. For a manual vehicle selection use Auto beside On foot.
+Primary and secondary layouts can have different saved presets.
+
+ATLAS KEY MANAGEMENT
+Control Center > Atlas. Paste the OpenAI key and select Save & enable
+OpenAI or Enable this session. No restart or console key prompt is needed.
+Save uses Windows DPAPI in %LOCALAPPDATA%/Vector Live/atlas.dpapi.
+The same key is available to live and replay on this Windows account.
+Speech preferences are separate. Session keys temporarily override the
+saved key. Remove clears the local saved key and current process key.
+If OPENAI_API_KEY is set externally it can load again on next launch.
+Key changes stop open mic. No verification request is made on save.
+Keep the PC control center URL private. No key entry on the LAN deck.
+
+
+
+BACKUPS
+
+Use System > Export backup. To restore, close Vector, place a trusted
+Vector-*.json backup in Backups, run Configuration.cmd and select R.
+Review your motor settings after restoring. Auto-connect is turned off
+on restore. Older backups can be used. Retired control settings are skipped.
+
+FLIGHT ANALYSIS
+Tap Envelope in Flight computer or Landing. Sink limit assumes learned
+vertical braking and one second to react above level ground. Radar closure
+uses a short filtered trend, including rising terrain. Travel to contact
+assumes constant velocity and terrain trend. There is no obstacle scan.
+The atmospheric ladder estimates flight-path angle from speed and vertical
+speed. The game schema has no absolute pitch or roll. Readouts may differ
+from where the nose points. Approach scores below 150 m consider gear,
+sink and lateral speed. Touchdown scores use recent sink relative to the
+selected soft landing limit. These are local estimates, not game ratings.
+Record in Flight to review up to 60 seconds at a time with graphs
+and a heading-based estimated ground track. Earlier logs lack heading.
+Reverse, sideways, space and curved flight can distort the track.
+
+HAPTICS
+Haptics shows the computed mix and sent motor values, not sensor feedback.
+Adjust the ship curve, attack, sustain, decay and effect routing, then save.
+Use Motor limits & tests for device setup and Weapons for recoil tuning. Distinct
+shield side losses bias left or right throttle where four faces are supplied.
+Some hardware drives both sides together. Ambiguous hits stay balanced.
+Weapon recoil requires a telemetry gunfire signal. RPM timing is estimated.
+Engine startup builds gradually and spool, entry and exit feel different.
+
+
+ON FOOT AND VEHICLES
+
+When seated with unknown vehicle telemetry, tap On foot, Ground or Grav-lev
+in the top bar. Auto restores detection. Manual selection changes the view
+only. Wallet visibility is under Dashboard > Ship profile > Effects.
+Select an on-foot tile for details. Use Atlas > Suit alerts for callouts.

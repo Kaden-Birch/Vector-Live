@@ -1,0 +1,1451 @@
+{
+ "1": {
+  "name": "Destroyer Mass Driver Cannon",
+  "size": 10,
+  "kind": "Ballistic Cannon",
+  "rpm": 2,
+  "speed": 1033,
+  "reach": 13196,
+  "capacity": 1500
+ },
+ "2": {
+  "name": "M9A Cannon",
+  "size": 12,
+  "kind": "Ballistic Cannon",
+  "rpm": 10,
+  "speed": 924,
+  "reach": 12003,
+  "capacity": 21
+ },
+ "3": {
+  "name": "Slayer Cannon",
+  "size": 5,
+  "kind": "Ballistic Cannon",
+  "rpm": 12,
+  "speed": 973,
+  "reach": 6003,
+  "capacity": 363
+ },
+ "4": {
+  "name": "Strife Mass Driver Cannon",
+  "size": 2,
+  "kind": "Ballistic Cannon",
+  "rpm": 24,
+  "speed": 1266,
+  "reach": 3558,
+  "capacity": 84
+ },
+ "5": {
+  "name": "Singe Cannon (S3)",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 24,
+  "speed": 1036,
+  "reach": 3595,
+  "capacity": 0
+ },
+ "6": {
+  "name": "Sledge III Mass Driver Cannon",
+  "size": 3,
+  "kind": "Ballistic Cannon",
+  "rpm": 24,
+  "speed": 1254,
+  "reach": 3961,
+  "capacity": 102
+ },
+ "7": {
+  "name": "Singe Cannon (S2)",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 34,
+  "speed": 1047,
+  "reach": 3244,
+  "capacity": 0
+ },
+ "8": {
+  "name": "C-07T Cannon",
+  "size": 7,
+  "kind": "Ballistic Cannon",
+  "rpm": 35,
+  "speed": 1048,
+  "reach": 9097,
+  "capacity": 800
+ },
+ "9": {
+  "name": "Sledge II Mass Driver Cannon",
+  "size": 2,
+  "kind": "Ballistic Cannon",
+  "rpm": 40,
+  "speed": 1266,
+  "reach": 3558,
+  "capacity": 105
+ },
+ "10": {
+  "name": "PyroBurst Scattergun",
+  "size": 3,
+  "kind": "Laser Scattergun",
+  "rpm": 40,
+  "speed": 844,
+  "reach": 1350,
+  "capacity": 0
+ },
+ "11": {
+  "name": "Dominance-1 Scattergun",
+  "size": 1,
+  "kind": "Laser Scattergun",
+  "rpm": 50,
+  "speed": 900,
+  "reach": 999,
+  "capacity": 0
+ },
+ "12": {
+  "name": "Dominance-2 Scattergun",
+  "size": 2,
+  "kind": "Laser Scattergun",
+  "rpm": 50,
+  "speed": 897,
+  "reach": 1076,
+  "capacity": 0
+ },
+ "13": {
+  "name": "Dominance-3 Scattergun",
+  "size": 3,
+  "kind": "Laser Scattergun",
+  "rpm": 50,
+  "speed": 888,
+  "reach": 1199,
+  "capacity": 0
+ },
+ "14": {
+  "name": "C-788 Cannon",
+  "size": 4,
+  "kind": "Ballistic Cannon",
+  "rpm": 50,
+  "speed": 1152,
+  "reach": 3502,
+  "capacity": 270
+ },
+ "15": {
+  "name": "'WRATH' Cannon",
+  "size": 5,
+  "kind": "Laser Cannon",
+  "rpm": 50,
+  "speed": 1056,
+  "reach": 4500,
+  "capacity": 0
+ },
+ "16": {
+  "name": "Leonids Cannon",
+  "size": 5,
+  "kind": "Ballistic Cannon",
+  "rpm": 50,
+  "speed": 1112,
+  "reach": 5004,
+  "capacity": 720
+ },
+ "17": {
+  "name": "Maris Cannon",
+  "size": 6,
+  "kind": "Ballistic Cannon",
+  "rpm": 50,
+  "speed": 1112,
+  "reach": 5004,
+  "capacity": 2700
+ },
+ "18": {
+  "name": "Conqueror-7",
+  "size": 7,
+  "kind": "Ballistic Gun",
+  "rpm": 50,
+  "speed": 1048,
+  "reach": 9097,
+  "capacity": 800
+ },
+ "19": {
+  "name": "RSI Medusa Cannon",
+  "size": 8,
+  "kind": "Ballistic Cannon",
+  "rpm": 50,
+  "speed": 1016,
+  "reach": 9703,
+  "capacity": 900
+ },
+ "20": {
+  "name": "SF7E Cannon",
+  "size": 7,
+  "kind": "Laser Cannon",
+  "rpm": 55,
+  "speed": 1048,
+  "reach": 7284,
+  "capacity": 0
+ },
+ "21": {
+  "name": "Havoc Scattergun",
+  "size": 1,
+  "kind": "Ballistic Scattergun",
+  "rpm": 60,
+  "speed": 900,
+  "reach": 1251,
+  "capacity": 2040
+ },
+ "22": {
+  "name": "Havoc Scattergun Sharkmouth Edition",
+  "size": 1,
+  "kind": "Ballistic Scattergun",
+  "rpm": 60,
+  "speed": 900,
+  "reach": 1251,
+  "capacity": 2040
+ },
+ "23": {
+  "name": "Jericho",
+  "size": 1,
+  "kind": "Ballistic Gun",
+  "rpm": 60,
+  "speed": 700,
+  "reach": 2100,
+  "capacity": 12
+ },
+ "24": {
+  "name": "Liberator",
+  "size": 1,
+  "kind": "Ballistic Gun",
+  "rpm": 60,
+  "speed": 700,
+  "reach": 2100,
+  "capacity": 8
+ },
+ "25": {
+  "name": "Singe Cannon (S1)",
+  "size": 1,
+  "kind": "Laser Cannon",
+  "rpm": 60,
+  "speed": 1500,
+  "reach": 4290,
+  "capacity": 0
+ },
+ "26": {
+  "name": "Sledge I Mass Driver Cannon",
+  "size": 1,
+  "kind": "Ballistic Cannon",
+  "rpm": 60,
+  "speed": 1155,
+  "reach": 3003,
+  "capacity": 105
+ },
+ "27": {
+  "name": "Yebira I",
+  "size": 1,
+  "kind": "Ballistic Gun",
+  "rpm": 60,
+  "speed": 700,
+  "reach": 2100,
+  "capacity": 6
+ },
+ "28": {
+  "name": "Hellion\u00a0Scattergun",
+  "size": 2,
+  "kind": "Ballistic Scattergun",
+  "rpm": 60,
+  "speed": 897,
+  "reach": 1354,
+  "capacity": 2019
+ },
+ "29": {
+  "name": "Hellion Scattergun Sharkmouth Edition",
+  "size": 2,
+  "kind": "Ballistic Scattergun",
+  "rpm": 60,
+  "speed": 897,
+  "reach": 1354,
+  "capacity": 2019
+ },
+ "30": {
+  "name": "Jericho X",
+  "size": 2,
+  "kind": "Ballistic Gun",
+  "rpm": 60,
+  "speed": 700,
+  "reach": 2100,
+  "capacity": 24
+ },
+ "31": {
+  "name": "Liberator Prime",
+  "size": 2,
+  "kind": "Ballistic Gun",
+  "rpm": 60,
+  "speed": 700,
+  "reach": 2100,
+  "capacity": 16
+ },
+ "32": {
+  "name": "Yebira II",
+  "size": 2,
+  "kind": "Ballistic Gun",
+  "rpm": 60,
+  "speed": 700,
+  "reach": 2100,
+  "capacity": 12
+ },
+ "33": {
+  "name": "Jericho XL",
+  "size": 3,
+  "kind": "Ballistic Gun",
+  "rpm": 60,
+  "speed": 700,
+  "reach": 2100,
+  "capacity": 18
+ },
+ "34": {
+  "name": "Liberator Ultra",
+  "size": 3,
+  "kind": "Ballistic Gun",
+  "rpm": 60,
+  "speed": 700,
+  "reach": 2100,
+  "capacity": 24
+ },
+ "35": {
+  "name": "Predator Scattergun",
+  "size": 3,
+  "kind": "Ballistic Scattergun",
+  "rpm": 60,
+  "speed": 888,
+  "reach": 1501,
+  "capacity": 1980
+ },
+ "36": {
+  "name": "Predator Scattergun Sharkmouth Edition",
+  "size": 3,
+  "kind": "Ballistic Scattergun",
+  "rpm": 60,
+  "speed": 888,
+  "reach": 1501,
+  "capacity": 1980
+ },
+ "37": {
+  "name": "Salvation Distortion Scattergun",
+  "size": 4,
+  "kind": "Distortion Scattergun",
+  "rpm": 60,
+  "speed": 778,
+  "reach": 1050,
+  "capacity": 0
+ },
+ "38": {
+  "name": "Absolution Distortion Scattergun",
+  "size": 5,
+  "kind": "Distortion Scattergun",
+  "rpm": 60,
+  "speed": 751,
+  "reach": 1501,
+  "capacity": 0
+ },
+ "39": {
+  "name": "Condemnation Distortion Scattergun",
+  "size": 6,
+  "kind": "Distortion Scattergun",
+  "rpm": 60,
+  "speed": 729,
+  "reach": 2253,
+  "capacity": 0
+ },
+ "40": {
+  "name": "Vanduul Mauler 'ERADICATOR' Cannon",
+  "size": 7,
+  "kind": "Laser Cannon",
+  "rpm": 60,
+  "speed": 917,
+  "reach": 10921,
+  "capacity": 0
+ },
+ "41": {
+  "name": "Vanduul Mauler 'RAGE' Cannon",
+  "size": 8,
+  "kind": "Laser Cannon",
+  "rpm": 60,
+  "speed": 965,
+  "reach": 8725,
+  "capacity": 0
+ },
+ "42": {
+  "name": "Deadbolt I Cannon",
+  "size": 1,
+  "kind": "Ballistic Cannon",
+  "rpm": 100,
+  "speed": 1200,
+  "reach": 2496,
+  "capacity": 396
+ },
+ "43": {
+  "name": "M3A Cannon",
+  "size": 1,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1200,
+  "reach": 2004,
+  "capacity": 0
+ },
+ "44": {
+  "name": "M3A Cannon Defense Division",
+  "size": 1,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1200,
+  "reach": 2004,
+  "capacity": 0
+ },
+ "45": {
+  "name": "M3A Cannon Raider Camo",
+  "size": 1,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1200,
+  "reach": 2004,
+  "capacity": 0
+ },
+ "46": {
+  "name": "Suckerpunch Cannon",
+  "size": 1,
+  "kind": "Distortion Cannon",
+  "rpm": 100,
+  "speed": 1080,
+  "reach": 1501,
+  "capacity": 0
+ },
+ "47": {
+  "name": "'WHIP' Cannon",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1136,
+  "reach": 2431,
+  "capacity": 0
+ },
+ "48": {
+  "name": "Deadbolt II Cannon",
+  "size": 2,
+  "kind": "Ballistic Cannon",
+  "rpm": 100,
+  "speed": 1196,
+  "reach": 2703,
+  "capacity": 393
+ },
+ "49": {
+  "name": "M4A Cannon",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1196,
+  "reach": 2165,
+  "capacity": 0
+ },
+ "50": {
+  "name": "M4A Cannon Defense Division",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1196,
+  "reach": 2165,
+  "capacity": 0
+ },
+ "51": {
+  "name": "M4A Cannon Raider Camo",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1196,
+  "reach": 2165,
+  "capacity": 0
+ },
+ "52": {
+  "name": "MVSA Cannon",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1196,
+  "reach": 2165,
+  "capacity": 0
+ },
+ "53": {
+  "name": "Suckerpunch-L Cannon",
+  "size": 2,
+  "kind": "Distortion Cannon",
+  "rpm": 100,
+  "speed": 1076,
+  "reach": 1625,
+  "capacity": 0
+ },
+ "54": {
+  "name": "'WARLORD' Cannon",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1125,
+  "reach": 2700,
+  "capacity": 0
+ },
+ "55": {
+  "name": "Deadbolt III Cannon",
+  "size": 3,
+  "kind": "Ballistic Cannon",
+  "rpm": 100,
+  "speed": 1184,
+  "reach": 2996,
+  "capacity": 387
+ },
+ "56": {
+  "name": "M5A Cannon",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1184,
+  "reach": 2404,
+  "capacity": 0
+ },
+ "57": {
+  "name": "M5A Cannon Defense Division",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1184,
+  "reach": 2404,
+  "capacity": 0
+ },
+ "58": {
+  "name": "M5A Cannon Raider Camo",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1184,
+  "reach": 2404,
+  "capacity": 0
+ },
+ "59": {
+  "name": "Suckerpunch-XL Cannon",
+  "size": 3,
+  "kind": "Distortion Cannon",
+  "rpm": 100,
+  "speed": 1066,
+  "reach": 1801,
+  "capacity": 0
+ },
+ "60": {
+  "name": "Deadbolt IV Cannon",
+  "size": 4,
+  "kind": "Ballistic Cannon",
+  "rpm": 100,
+  "speed": 1152,
+  "reach": 3502,
+  "capacity": 381
+ },
+ "61": {
+  "name": "M6A Cannon",
+  "size": 4,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1152,
+  "reach": 2799,
+  "capacity": 0
+ },
+ "62": {
+  "name": "Deadbolt V Cannon",
+  "size": 5,
+  "kind": "Ballistic Cannon",
+  "rpm": 100,
+  "speed": 1112,
+  "reach": 5004,
+  "capacity": 369
+ },
+ "63": {
+  "name": "M7A Cannon",
+  "size": 5,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1112,
+  "reach": 4003,
+  "capacity": 0
+ },
+ "64": {
+  "name": "Deadbolt VI Cannon",
+  "size": 6,
+  "kind": "Ballistic Cannon",
+  "rpm": 100,
+  "speed": 1080,
+  "reach": 7495,
+  "capacity": 354
+ },
+ "65": {
+  "name": "M8A Cannon",
+  "size": 6,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1080,
+  "reach": 6005,
+  "capacity": 0
+ },
+ "66": {
+  "name": "M9A Cannon",
+  "size": 7,
+  "kind": "Ballistic Cannon",
+  "rpm": 100,
+  "speed": 1048,
+  "reach": 9097,
+  "capacity": 276
+ },
+ "67": {
+  "name": "M9A Cannon",
+  "size": 7,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1048,
+  "reach": 7284,
+  "capacity": 0
+ },
+ "68": {
+  "name": "Tarantula GT-870 Mark 3 Cannon",
+  "size": 7,
+  "kind": "Ballistic Cannon",
+  "rpm": 100,
+  "speed": 1048,
+  "reach": 9097,
+  "capacity": 276
+ },
+ "69": {
+  "name": "M9A Cannon",
+  "size": 8,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 1016,
+  "reach": 7762,
+  "capacity": 0
+ },
+ "70": {
+  "name": "Tarantula GT-870 Mark 3 Cannon",
+  "size": 8,
+  "kind": "Ballistic Cannon",
+  "rpm": 100,
+  "speed": 1016,
+  "reach": 9703,
+  "capacity": 255
+ },
+ "71": {
+  "name": "M9A Cannon",
+  "size": 9,
+  "kind": "Laser Cannon",
+  "rpm": 100,
+  "speed": 992,
+  "reach": 7916,
+  "capacity": 0
+ },
+ "72": {
+  "name": "CF-999 \"Akuma\" Repeater",
+  "size": 1,
+  "kind": "Laser Repeater",
+  "rpm": 150,
+  "speed": 765,
+  "reach": 819,
+  "capacity": 0
+ },
+ "73": {
+  "name": "NN-13 Cannon",
+  "size": 1,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 1275,
+  "reach": 2078,
+  "capacity": 0
+ },
+ "74": {
+  "name": "Omnisky III Cannon",
+  "size": 1,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 1200,
+  "reach": 2004,
+  "capacity": 0
+ },
+ "75": {
+  "name": "CVSA Cannon",
+  "size": 2,
+  "kind": "Ballistic Cannon",
+  "rpm": 150,
+  "speed": 1196,
+  "reach": 2703,
+  "capacity": 327
+ },
+ "76": {
+  "name": "EVSD Cannon",
+  "size": 2,
+  "kind": "Distortion Cannon",
+  "rpm": 150,
+  "speed": 1076,
+  "reach": 1625,
+  "capacity": 0
+ },
+ "77": {
+  "name": "NN-14 Cannon",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 763,
+  "reach": 1350,
+  "capacity": 0
+ },
+ "78": {
+  "name": "Omnisky VI Cannon",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 1196,
+  "reach": 2165,
+  "capacity": 0
+ },
+ "79": {
+  "name": "NN-15 Cannon",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 755,
+  "reach": 1502,
+  "capacity": 0
+ },
+ "80": {
+  "name": "Omnisky IX Cannon",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 1184,
+  "reach": 2404,
+  "capacity": 0
+ },
+ "81": {
+  "name": "Quarreler Cannon",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 1184,
+  "reach": 2404,
+  "capacity": 0
+ },
+ "82": {
+  "name": "Omnisky XII Cannon",
+  "size": 4,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 1152,
+  "reach": 2799,
+  "capacity": 0
+ },
+ "83": {
+  "name": "Omnisky XV Cannon",
+  "size": 5,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 1112,
+  "reach": 4003,
+  "capacity": 0
+ },
+ "84": {
+  "name": "Omnisky XVIII Cannon",
+  "size": 6,
+  "kind": "Laser Cannon",
+  "rpm": 150,
+  "speed": 1080,
+  "reach": 6005,
+  "capacity": 0
+ },
+ "85": {
+  "name": "Whiptail STR-E2 Repeater",
+  "size": 2,
+  "kind": "Laser Repeater",
+  "rpm": 180,
+  "speed": 1440,
+  "reach": 3254,
+  "capacity": 0
+ },
+ "86": {
+  "name": "Tarantula GT-870 Mark 1 Cannon",
+  "size": 1,
+  "kind": "Ballistic Cannon",
+  "rpm": 200,
+  "speed": 1350,
+  "reach": 2808,
+  "capacity": 330
+ },
+ "87": {
+  "name": "Tarantula GT-870 Mark 2 Cannon",
+  "size": 2,
+  "kind": "Ballistic Cannon",
+  "rpm": 200,
+  "speed": 1196,
+  "reach": 2703,
+  "capacity": 327
+ },
+ "88": {
+  "name": "Tarantula GT-870 Mark 3 Cannon",
+  "size": 3,
+  "kind": "Ballistic Cannon",
+  "rpm": 200,
+  "speed": 1184,
+  "reach": 2996,
+  "capacity": 324
+ },
+ "89": {
+  "name": "'WAR' Cannon",
+  "size": 5,
+  "kind": "Laser Cannon",
+  "rpm": 200,
+  "speed": 993,
+  "reach": 3503,
+  "capacity": 0
+ },
+ "90": {
+  "name": "9-Series Longsword Cannon",
+  "size": 1,
+  "kind": "Ballistic Cannon",
+  "rpm": 250,
+  "speed": 1200,
+  "reach": 2496,
+  "capacity": 495
+ },
+ "91": {
+  "name": "FL-11 Cannon",
+  "size": 1,
+  "kind": "Laser Cannon",
+  "rpm": 250,
+  "speed": 1200,
+  "reach": 2004,
+  "capacity": 0
+ },
+ "92": {
+  "name": "Lightstrike I Cannon",
+  "size": 1,
+  "kind": "Laser Cannon",
+  "rpm": 250,
+  "speed": 1200,
+  "reach": 2004,
+  "capacity": 0
+ },
+ "93": {
+  "name": "10-Series Greatsword Cannon",
+  "size": 2,
+  "kind": "Ballistic Cannon",
+  "rpm": 250,
+  "speed": 1196,
+  "reach": 2703,
+  "capacity": 492
+ },
+ "94": {
+  "name": "FL-22 Cannon",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 250,
+  "speed": 1196,
+  "reach": 2165,
+  "capacity": 0
+ },
+ "95": {
+  "name": "Lightstrike II Cannon",
+  "size": 2,
+  "kind": "Laser Cannon",
+  "rpm": 250,
+  "speed": 1196,
+  "reach": 2165,
+  "capacity": 0
+ },
+ "96": {
+  "name": "11-Series Broadsword Cannon",
+  "size": 3,
+  "kind": "Ballistic Cannon",
+  "rpm": 250,
+  "speed": 1184,
+  "reach": 2996,
+  "capacity": 489
+ },
+ "97": {
+  "name": "FL-33 Cannon",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 250,
+  "speed": 1184,
+  "reach": 2404,
+  "capacity": 0
+ },
+ "98": {
+  "name": "Lightstrike III Cannon",
+  "size": 3,
+  "kind": "Laser Cannon",
+  "rpm": 250,
+  "speed": 1184,
+  "reach": 2404,
+  "capacity": 0
+ },
+ "99": {
+  "name": "Lightstrike IV Cannon",
+  "size": 4,
+  "kind": "Laser Cannon",
+  "rpm": 250,
+  "speed": 1152,
+  "reach": 2799,
+  "capacity": 0
+ },
+ "100": {
+  "name": "Lightstrike V Cannon",
+  "size": 5,
+  "kind": "Laser Cannon",
+  "rpm": 250,
+  "speed": 1112,
+  "reach": 4003,
+  "capacity": 0
+ },
+ "101": {
+  "name": "Lightstrike VI Cannon",
+  "size": 6,
+  "kind": "Laser Cannon",
+  "rpm": 250,
+  "speed": 1080,
+  "reach": 6005,
+  "capacity": 0
+ },
+ "102": {
+  "name": "'WEAK' Repeater",
+  "size": 1,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1500,
+  "reach": 2505,
+  "capacity": 0
+ },
+ "103": {
+  "name": "Ardor-1 Salvaged Repeater",
+  "size": 1,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1500,
+  "reach": 1605,
+  "capacity": 0
+ },
+ "104": {
+  "name": "Attrition-1 Repeater",
+  "size": 1,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1500,
+  "reach": 1605,
+  "capacity": 0
+ },
+ "105": {
+  "name": "'WASP' Repeater",
+  "size": 2,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1196,
+  "reach": 2165,
+  "capacity": 0
+ },
+ "106": {
+  "name": "Ardor-2 Salvaged Repeater",
+  "size": 2,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1495,
+  "reach": 1734,
+  "capacity": 0
+ },
+ "107": {
+  "name": "Attrition-2 Repeater",
+  "size": 2,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1495,
+  "reach": 1734,
+  "capacity": 0
+ },
+ "108": {
+  "name": "GVSR Repeater",
+  "size": 2,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1495,
+  "reach": 1734,
+  "capacity": 0
+ },
+ "109": {
+  "name": "Ardor-3 Salvaged Repeater",
+  "size": 3,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1480,
+  "reach": 1924,
+  "capacity": 0
+ },
+ "110": {
+  "name": "Attrition-3 Repeater",
+  "size": 3,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1480,
+  "reach": 1924,
+  "capacity": 0
+ },
+ "111": {
+  "name": "Reign-3 Repeater",
+  "size": 3,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1480,
+  "reach": 1924,
+  "capacity": 0
+ },
+ "112": {
+  "name": "Attrition-4 Repeater",
+  "size": 4,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1440,
+  "reach": 2246,
+  "capacity": 0
+ },
+ "113": {
+  "name": "Attrition-5 Repeater",
+  "size": 5,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1390,
+  "reach": 3197,
+  "capacity": 0
+ },
+ "114": {
+  "name": "Attrition-6 Repeater",
+  "size": 6,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1350,
+  "reach": 4806,
+  "capacity": 0
+ },
+ "115": {
+  "name": "GVSR Repeater",
+  "size": 10,
+  "kind": "Laser Repeater",
+  "rpm": 350,
+  "speed": 1220,
+  "reach": 6405,
+  "capacity": 0
+ },
+ "116": {
+  "name": "DR Model-XJ1 Repeater",
+  "size": 1,
+  "kind": "Distortion Repeater",
+  "rpm": 400,
+  "speed": 1350,
+  "reach": 1202,
+  "capacity": 0
+ },
+ "117": {
+  "name": "DR Model-XJ2 Repeater",
+  "size": 2,
+  "kind": "Distortion Repeater",
+  "rpm": 400,
+  "speed": 1346,
+  "reach": 1292,
+  "capacity": 0
+ },
+ "118": {
+  "name": "DR Model-XJ3 Repeater",
+  "size": 3,
+  "kind": "Distortion Repeater",
+  "rpm": 400,
+  "speed": 1332,
+  "reach": 1439,
+  "capacity": 0
+ },
+ "119": {
+  "name": "SF7B Gatling",
+  "size": 7,
+  "kind": "Ballistic Gatling",
+  "rpm": 480,
+  "speed": 1179,
+  "reach": 7274,
+  "capacity": 2994
+ },
+ "120": {
+  "name": "NDB-26 Repeater",
+  "size": 1,
+  "kind": "Laser Repeater",
+  "rpm": 500,
+  "speed": 1200,
+  "reach": 1884,
+  "capacity": 0
+ },
+ "121": {
+  "name": "SW16BR1 \u201cBuzzsaw\u201d Repeater",
+  "size": 1,
+  "kind": "Ballistic Repeater",
+  "rpm": 500,
+  "speed": 1500,
+  "reach": 1995,
+  "capacity": 2664
+ },
+ "122": {
+  "name": "ATVS Repeater",
+  "size": 2,
+  "kind": "Distortion Repeater",
+  "rpm": 500,
+  "speed": 1346,
+  "reach": 1292,
+  "capacity": 0
+ },
+ "123": {
+  "name": "BRVS Repeater",
+  "size": 2,
+  "kind": "Ballistic Repeater",
+  "rpm": 500,
+  "speed": 1495,
+  "reach": 2153,
+  "capacity": 2637
+ },
+ "124": {
+  "name": "NDB-28 Repeater",
+  "size": 2,
+  "kind": "Laser Repeater",
+  "rpm": 500,
+  "speed": 1271,
+  "reach": 2160,
+  "capacity": 0
+ },
+ "125": {
+  "name": "SW16BR2 \u201cSawbuck\u201d Repeater",
+  "size": 2,
+  "kind": "Ballistic Repeater",
+  "rpm": 500,
+  "speed": 1495,
+  "reach": 2153,
+  "capacity": 2637
+ },
+ "126": {
+  "name": "NDB-30 Repeater",
+  "size": 3,
+  "kind": "Laser Repeater",
+  "rpm": 500,
+  "speed": 1258,
+  "reach": 2403,
+  "capacity": 0
+ },
+ "127": {
+  "name": "SW16BR3 \u201cShredder\u201d Repeater",
+  "size": 3,
+  "kind": "Ballistic Repeater",
+  "rpm": 500,
+  "speed": 1480,
+  "reach": 2398,
+  "capacity": 2589
+ },
+ "128": {
+  "name": "CF-117 Bulldog \"Hazard-Zone\" Repeater",
+  "size": 1,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1500,
+  "reach": 1605,
+  "capacity": 0
+ },
+ "129": {
+  "name": "CF-117 Bulldog Repeater",
+  "size": 1,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1500,
+  "reach": 1605,
+  "capacity": 0
+ },
+ "130": {
+  "name": "CF-227 Badger \"Hazard-Zone\" Repeater",
+  "size": 2,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1495,
+  "reach": 1734,
+  "capacity": 0
+ },
+ "131": {
+  "name": "CF-227 Badger Repeater",
+  "size": 2,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1495,
+  "reach": 1734,
+  "capacity": 0
+ },
+ "132": {
+  "name": "Snapper S2 Repeater",
+  "size": 2,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1495,
+  "reach": 1734,
+  "capacity": 0
+ },
+ "133": {
+  "name": "CF-337 Panther \"Hazard-Zone\" Repeater",
+  "size": 3,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1480,
+  "reach": 1924,
+  "capacity": 0
+ },
+ "134": {
+  "name": "CF-337 Panther Repeater",
+  "size": 3,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1480,
+  "reach": 1924,
+  "capacity": 0
+ },
+ "135": {
+  "name": "Tormenter S3 Repeater",
+  "size": 3,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1480,
+  "reach": 1924,
+  "capacity": 0
+ },
+ "136": {
+  "name": "Yeng\u2019tu Repeater",
+  "size": 3,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1480,
+  "reach": 1924,
+  "capacity": 0
+ },
+ "137": {
+  "name": "Axiom L-22 Repeater",
+  "size": 4,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1440,
+  "reach": 2246,
+  "capacity": 0
+ },
+ "138": {
+  "name": "CF-447 Rhino Repeater",
+  "size": 4,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1440,
+  "reach": 2246,
+  "capacity": 0
+ },
+ "139": {
+  "name": "CF-557 Galdereen Repeater",
+  "size": 5,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1390,
+  "reach": 3197,
+  "capacity": 0
+ },
+ "140": {
+  "name": "CF-667 Mammoth Repeater",
+  "size": 6,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1350,
+  "reach": 4806,
+  "capacity": 0
+ },
+ "141": {
+  "name": "Vanduul Mauler 'STRIKER' Repeater",
+  "size": 6,
+  "kind": "Laser Repeater",
+  "rpm": 750,
+  "speed": 1350,
+  "reach": 4806,
+  "capacity": 0
+ },
+ "142": {
+  "name": "Echion Repeater",
+  "size": 5,
+  "kind": "Laser Repeater",
+  "rpm": 800,
+  "speed": 1390,
+  "reach": 3197,
+  "capacity": 0
+ },
+ "143": {
+  "name": "AD4B Ballistic Gatling",
+  "size": 4,
+  "kind": "Ballistic Gatling",
+  "rpm": 900,
+  "speed": 1296,
+  "reach": 2799,
+  "capacity": 5220
+ },
+ "144": {
+  "name": "AD5B Ballistic Gatling",
+  "size": 5,
+  "kind": "Ballistic Gatling",
+  "rpm": 900,
+  "speed": 1251,
+  "reach": 4003,
+  "capacity": 5004
+ },
+ "145": {
+  "name": "AD6B Ballistic Gatling",
+  "size": 6,
+  "kind": "Ballistic Gatling",
+  "rpm": 900,
+  "speed": 1215,
+  "reach": 6002,
+  "capacity": 4734
+ },
+ "146": {
+  "name": "Revenant Gatling",
+  "size": 6,
+  "kind": "Ballistic Gatling",
+  "rpm": 900,
+  "speed": 1215,
+  "reach": 6002,
+  "capacity": 3801
+ },
+ "147": {
+  "name": "Relentless L-21 Gatling",
+  "size": 4,
+  "kind": "Ballistic Gatling",
+  "rpm": 950,
+  "speed": 1296,
+  "reach": 2799,
+  "capacity": 4200
+ },
+ "148": {
+  "name": "M2C \"Swarm\"",
+  "size": 1,
+  "kind": "Laser Gun",
+  "rpm": 1000,
+  "speed": 1200,
+  "reach": 1284,
+  "capacity": 0
+ },
+ "149": {
+  "name": "TMSB-5 Gatling",
+  "size": 4,
+  "kind": "Ballistic Gatling",
+  "rpm": 1050,
+  "speed": 1346,
+  "reach": 2166,
+  "capacity": 5250
+ },
+ "150": {
+  "name": "Thlilye Laser Gatling",
+  "size": 2,
+  "kind": "Laser Gatling",
+  "rpm": 1100,
+  "speed": 1346,
+  "reach": 1722,
+  "capacity": 0
+ },
+ "151": {
+  "name": "Breakneck S4 Gatling",
+  "size": 4,
+  "kind": "Ballistic Gatling",
+  "rpm": 1100,
+  "speed": 1296,
+  "reach": 2799,
+  "capacity": 10500
+ },
+ "152": {
+  "name": "MRX \"Torrent\"",
+  "size": 1,
+  "kind": "Ballistic Gun",
+  "rpm": 1200,
+  "speed": 1350,
+  "reach": 1998,
+  "capacity": 15000
+ },
+ "153": {
+  "name": "Tigerstrike T-19P",
+  "size": 2,
+  "kind": "Ballistic Gun",
+  "rpm": 1200,
+  "speed": 1346,
+  "reach": 2166,
+  "capacity": 4626
+ },
+ "154": {
+  "name": "Revenant Gatling",
+  "size": 3,
+  "kind": "Ballistic Gatling",
+  "rpm": 1200,
+  "speed": 1346,
+  "reach": 2166,
+  "capacity": 3567
+ },
+ "155": {
+  "name": "Revenant Gatling",
+  "size": 4,
+  "kind": "Ballistic Gatling",
+  "rpm": 1200,
+  "speed": 1296,
+  "reach": 2799,
+  "capacity": 3660
+ },
+ "156": {
+  "name": "NV57 Ballistic Gatling",
+  "size": 5,
+  "kind": "Ballistic Gatling",
+  "rpm": 1200,
+  "speed": 1251,
+  "reach": 4003,
+  "capacity": 9600
+ },
+ "157": {
+  "name": "Draugar Gatling",
+  "size": 6,
+  "kind": "Ballistic Gatling",
+  "rpm": 1200,
+  "speed": 1215,
+  "reach": 6002,
+  "capacity": 3309
+ },
+ "158": {
+  "name": "YellowJacket GT-210 Gatling",
+  "size": 1,
+  "kind": "Ballistic Gatling",
+  "rpm": 1600,
+  "speed": 1350,
+  "reach": 1998,
+  "capacity": 4440
+ },
+ "159": {
+  "name": "Deathroll S2 Gatling",
+  "size": 2,
+  "kind": "Ballistic Gatling",
+  "rpm": 1600,
+  "speed": 1346,
+  "reach": 2166,
+  "capacity": 3500
+ },
+ "160": {
+  "name": "Scorpion GT-215 Gatling",
+  "size": 2,
+  "kind": "Ballistic Gatling",
+  "rpm": 1600,
+  "speed": 1346,
+  "reach": 2166,
+  "capacity": 4410
+ },
+ "161": {
+  "name": "Mantis GT-220 Gatling",
+  "size": 3,
+  "kind": "Ballistic Gatling",
+  "rpm": 1600,
+  "speed": 1332,
+  "reach": 2398,
+  "capacity": 4314
+ }
+}

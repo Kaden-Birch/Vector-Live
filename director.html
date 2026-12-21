@@ -1,0 +1,185 @@
+<!doctype html><meta charset="utf-8"><title>Vector | Flight Director</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030a11;color:#e9f6fc;font:20px 'Segoe UI',Arial;overflow:hidden}
+main{position:absolute;left:50%;top:50%;width:1920px;height:720px;transform-origin:center;background:linear-gradient(120deg,#0a1925,#06111b);padding:20px 26px}
+header,footer,.flex{display:flex;align-items:center;gap:16px}header{height:62px}b{letter-spacing:2px}i{color:#67ece2;font-style:normal}small,label{font-size:16px;letter-spacing:1.6px;color:#9ebbc9;text-transform:uppercase}#cue{flex:1;text-align:center;color:#ffe0a4;font-size:26px;font-weight:600}
+button,input{font:600 19px 'Segoe UI',Arial;letter-spacing:1px;color:#c7f6ff;border:1px solid #376379;border-radius:7px;padding:14px 23px;background:#102a3c;cursor:pointer;min-height:50px}
+button:hover{background:#22526a}button.hot{background:#79efdc;color:#052128}button:disabled{opacity:.5}
+section{display:grid;grid-template-columns:480px 734px 618px;gap:18px;margin:15px 0}
+article{background:#091824;border:1px solid #234254;border-radius:12px;height:521px;padding:20px;position:relative}
+h3{font-size:17px;letter-spacing:2px;color:#8cbbc9;margin:0 0 16px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:17px}input{display:block;width:100%;margin-top:7px;font-size:24px;padding:10px 14px}input:disabled{opacity:1;color:#97bccd}
+#begin{width:100%;margin-top:14px}#hint{height:53px;line-height:25px;font-size:18px;margin-top:17px;color:#add3dc}
+canvas{display:block}footer{height:60px;justify-content:space-between}#stats{display:flex;gap:50px}strong{font:600 24px 'Segoe UI',Arial;letter-spacing:.5px;display:block;margin-top:4px}
+#rate{width:220px;accent-color:#6bdfda;padding:0;margin:0}#demo[hidden]{display:none}
+</style>
+<main><header><b><i>VECTOR</i>　/　FLIGHT DIRECTOR</b><small id="conn"></small><span id="cue">AWAITING CAPTURE</span><small id="manual352">MANUAL FLIGHT</small><button id="exit33">RETURN TO MFD</button></header>
+<section><article><h3>01　/　FLIGHT PLAN</h3><div class="inputs" id="fields"></div><div id="hint"></div><button class="hot" id="begin">CAPTURE & START</button></article>
+<article><h3>02　/　STEERING GUIDANCE</h3><canvas id="guide" width="692" height="440"></canvas></article>
+<article><h3>03　/　ESTIMATED ROUTE　·　3D</h3><canvas id="map" width="576" height="440"></canvas></article></section>
+<footer><div id="stats"></div><div id="demo" class="flex" hidden><button id="pause">PAUSE</button><input type="range" id="rate" value="20" min="1" max="80"><i id="scale"></i></div></footer></main>
+<script src="/director.js"></script><script>
+const $=id=>document.getElementById(id),sim=location.hash==='#demo',key=location.hash.slice(1).split('!')[0]
+function fit(){document.querySelector('main').style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1920,innerHeight/720)+')'}
+onresize=fit;fit();$('exit33').onclick=()=>parent.openDirector(false)
+const plan=[['km','Range · km',400],['cruise','Cruise AGL · m',10000],['final','Arrival AGL · m',1000],['up','Climb · °',30],['down','Descent · °',30],['braking','Braking · m/s²',25]]
+for(let [k,name,v] of plan)$('fields').innerHTML+='<label>'+name+'<input type="text" autocomplete="off" inputmode="decimal" id="'+k+'" value="'+v+'" step="any"></label>'
+const pad=document.createElement('div')
+pad.style.cssText='position:absolute;left:538px;top:97px;width:550px;height:521px;z-index:10;padding:24px;background:#0c2130;border:1px solid #5ad4df;border-radius:12px;box-shadow:0 10px 24px #02101a'
+pad.hidden=true;document.querySelector('main').append(pad)
+let active=null,original=''
+function readValue(k){
+ const v=$(k).value.trim().replace(',','.')
+ return /^(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(v)?Number(v):NaN
+}
+function finish33(cancel=false){
+ if(!active)return
+ if(cancel)active.value=original
+ active.blur();active=null;pad.hidden=true
+}
+window.setValue33=(k,v)=>{if(plan.some(a=>a[0]===k)&&!$(k).disabled)$(k).value=v}
+function editValue(e){
+ const el=e.target
+ if(el.disabled)return
+ if(parent.hasKeyboard33?.()){
+   parent.number33(el.id,el.value)
+   return
+ }
+ if(active!==el)original=el.value
+ active=el;el.select();pad.hidden=false
+ pad.innerHTML='<h3>'+plan.find(a=>a[0]===el.id)[1]+'　/　TYPE OR TAP</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+
+ '7 8 9 4 5 6 1 2 3 . 0 ⌫ Clear Cancel Apply'.split(' ').map(v=>'<button style="height:77px;font-size:25px" class="'+(v==='Apply'?'hot':'')+'">'+v+'</button>').join('')+'</div>'
+}
+pad.onpointerdown=e=>e.preventDefault()
+pad.onclick=e=>{
+ if(e.target.tagName!=='BUTTON'||!active)return
+ const v=e.target.textContent,a=active,l=a.selectionStart,r=a.selectionEnd
+ if(v==='Apply'||v==='Cancel')return finish33(v==='Cancel')
+ a.focus()
+ if(v==='Clear')a.value=''
+ else if(v==='⌫')a.setRangeText('',l===r?Math.max(0,l-1):l,r,'end')
+ else a.setRangeText(v,l,r,'end')
+}
+for(const [k] of plan){
+ const a=$(k)
+ a.onclick=editValue
+ a.onfocus=()=>{if(!parent.hasKeyboard33?.())a.select()}
+ a.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();finish33(e.key==='Escape');a.blur()}}
+}
+document.addEventListener('pointerdown',e=>{if(!pad.contains(e.target)&&e.target.tagName!=='INPUT')finish33()})
+let d=null,s=null,msg='',paused=false,elapsed=0,prev=performance.now(),seq=null,fresh=0
+const cyan='#71f1df',gold='#ffd08a',white='#edf7ff',muted='#95b6c6',line='#244557',red='#ff967c',blue='#75befe'
+const num=n=>Number.isFinite(n)?Math.round(n).toLocaleString('en-US'):'—',deg=n=>Number.isFinite(n)?n.toFixed(1)+'°':'—',km=x=>(x/1000).toFixed(2)+' km'
+let lastDefaults39=''
+function defaults39(){
+ const settings=parent===window?null:parent.getDirector39?.()
+ if(!settings||active||d||document.activeElement?.tagName==='INPUT')return
+ const token=JSON.stringify(settings)
+ if(token===lastDefaults39)return
+ lastDefaults39=token
+ for(const [k] of plan)if(Number.isFinite(settings[k]))$(k).value=settings[k]
+}
+defaults39();setInterval(defaults39,400)
+function demo(t){
+ const p=d?.p||{km:400,up:30,down:30,cruise:10000,final:1000},D=p.km*1000
+ let u=Math.min(500,t*20),x=t<25?t*t*10:12500/2+(t-25)*500
+ let dec=Math.min(500,Math.sqrt(D*25)),start=D-dec*dec/50,at=start<6250?Math.sqrt(start/10):25+(start-6250)/500
+ if(t>=at){let dt=Math.min(dec/25,t-at);u=dec-25*dt;x=start+dec*dt-12.5*dt*dt}
+ let f=x/D,ground=2000+Math.min(1450,p.cruise*.4)*Math.exp(-(((f-.39)*D/700)**2))+Math.min(600,p.cruise*.15)*lim((f-.51)*8,0,1)
+ let msl=Math.min(2000+Math.min(p.cruise,100)+x*Math.tan(p.up*rad),2000+p.cruise+Math.min(600,p.cruise*.15)*lim((f-.55)*7,0,1),ground+p.final+(D-x)*Math.tan(p.down*rad))
+ let vs=t&&s?(msl-s.msl)/Math.max(.001,t-s.t):0
+ return {pilot:true,id:'demo',t,hdg:82+1.5*Math.sin(f*4*Math.PI),v:Math.hypot(u,vs),msl,agl:msl-ground,vs,mode:msl>=2000+p.cruise-10&&f<.91?1:2}
+}
+function stop(reason){d=null;msg=reason;for(let [k] of plan)$(k).disabled=false;$('begin').textContent='CAPTURE & START';if(sim){elapsed=0;s=demo(0)}}
+$('begin').onclick=()=>{
+ if(d){stop('Route cleared');return}
+ try{
+ if(!sim&&performance.now()-fresh>650)throw Error('Waiting for fresh samples')
+ d=new Guide(Object.fromEntries(plan.map(([k])=>[k,readValue(k)])),s);msg=''
+ for(let [k] of plan)$(k).disabled=true;$('begin').textContent='END ROUTE'
+ }catch(e){msg=e.message}
+}
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE'}
+$('demo').hidden=!sim
+async function sample(){
+ try{
+ const res=await fetch('/sample',{headers:{'X-Vector':key},signal:AbortSignal.timeout(600)})
+ const a=await res.json()
+ if(!a.pilot||!a.seq)throw Error('Pilot telemetry unavailable')
+ if(a.seq!==seq){fresh=performance.now();seq=a.seq;s=a;if(d)d.step(a);else if(msg==='Pilot telemetry unavailable'||msg==='Telemetry frozen')msg=''}
+ if(performance.now()-fresh>650)throw Error('Telemetry frozen')
+ }catch(e){s=null;stop(e.message)}
+ setTimeout(sample,55)
+}
+function pen(id){
+ let c=$(id).getContext('2d');c.clearRect(0,0,800,500)
+ function text(x,y,v,color=white,size=18,weight=500,align='center'){c.textAlign=align;c.fillStyle=color;c.font=weight+' '+size+'px Segoe UI, Arial';c.fillText(v,x,y)}
+ function path(points,color=line,w=1,fill=false){c.beginPath();for(let [x,y] of points)c.lineTo(x,y);c.strokeStyle=color;c.lineWidth=w;if(fill){c.fillStyle=color;c.fill()}else c.stroke()}
+ return {c,text,path}
+}
+function guidance(){
+ let {c,text,path}=pen('guide'),x=346,y=205
+ let hdg=s?.hdg||0
+ for(let a=Math.round(hdg/5)*5-35;a<hdg+36;a+=5){
+ let px=x+(a-hdg)*9;path([[px,31],[px,40]],muted);if(a%10===0)text(px,21,(a+360)%360,muted,16)}
+ path([[x-8,45],[x,34],[x+8,45]],white,1,true)
+ c.save();c.beginPath();c.rect(6,54,680,296);c.clip()
+ let g=c.createLinearGradient(0,54,0,350);g.addColorStop(0,'#102c40');g.addColorStop(1,'#091a28');c.fillStyle=g;c.fillRect(6,54,680,296)
+ let angle=d?.path??0
+ for(let a=-90;a<=90;a+=5){
+ let py=y+(angle-a)*6;if(py<50||py>355)continue
+ let w=a===0?276:a%10===0?115:55
+ path([[x-w,py],[x-45,py]],a===0?muted:line,2);path([[x+45,py],[x+w,py]],a===0?muted:line,2)
+ if(a%10===0){text(x-138,py+6,a,muted,16);text(x+138,py+6,a,muted,16)}}
+ if(d){
+ let px=x+lim(d.correction*9,-293,293),py=y-lim((d.goal-angle)*6,-115,115)
+ path([[px-31,py],[px,py-18],[px+31,py],[px,py+18],[px-31,py]],cyan,4)
+ path([[px,py-26],[px,py+26]],cyan,2)
+ }
+ path([[x-65,y],[x-20,y],[x,y+10],[x+20,y],[x+65,y]],white,4)
+ c.restore()
+ text(22,82,d?'HDG '+deg(hdg):'HEADING '+(s?deg(hdg):'—'),white,19,600,'left')
+ text(673,82,d?'STEER '+deg(d.bearing):'TARGET —',cyan,19,600,'right')
+ let corr=d?.correction
+ text(346,330,d?(Math.abs(corr)<.4?'ON COURSE':(corr<0?'LEFT  ':'RIGHT  ')+deg(Math.abs(corr))):'ALIGN SHIP WITH DESTINATION',gold,19,600)
+ for(const [xx,title,v,col] of [[104,'FLIGHT PATH',deg(d?.path),white],[346,'TARGET PATH',deg(d?.goal),cyan],[584,'VERTICAL SPEED',s?num(s.vs)+' m/s':'—',white]]){
+ text(xx,385,title,muted,16);text(xx,423,v,col,29,600)}
+}
+function route(){
+ let {c,text,path}=pen('map')
+ if(!d){text(288,180,'Ready to plot route',white,25);text(288,218,'Capture a stationary heading to begin',muted,18);return}
+ let D=d.distance,top=Math.max(d.c0,d.cruise,s.msl,d.end),bottom=Math.min(d.g0,d.g,s.msl-s.agl),span=Math.max(300,top-bottom)
+ let project=(a,b,h)=>[53+451*a/D+lim(b/D*600,-55,55),244-85*a/D+lim(b/D*1160,-100,100)-(h-bottom)/span*115]
+ for(let i=0;i<=10;i++)path([project(i*D/10,-D*.046,bottom),project(i*D/10,D*.046,bottom)])
+ for(let i=-2;i<=2;i++)path([project(0,D*.023*i,bottom),project(D,D*.023*i,bottom)])
+ let start=(d.c0-d.h0)/d.up,end=D-(d.cruise-d.end)/d.down
+ let vertices=[[0,0,d.h0],[start,0,d.c0],[end,0,d.cruise],[D,0,d.end]]
+ for(let v of vertices)path([project(...v),project(v[0],0,bottom)],line,2)
+ c.setLineDash([7,5]);path(vertices.map(v=>project(...v)),cyan,3);c.setLineDash([])
+ path(d.history.map(([a,b,h,r])=>project(a,b,r)),gold,2)
+ path(d.history.map(([a,b,h])=>project(a,b,h)),blue,4)
+ let [x,y]=project(d.x,d.y,s.msl)
+ path([[x+14,y-3],[x-10,y-8],[x-5,y],[x-8,y+10]],white,1,true)
+ text(15,19,'FLOWN',blue,15,600,'left');text(110,19,'PLAN',cyan,15,600,'left');text(195,19,'TERRAIN',gold,15,600,'left');text(565,19,'SCALE EXAGGERATED',muted,14,500,'right')
+ text(16,284,'START',muted,15,600,'left');text(564,212,'END',muted,15,600,'right')
+ let rows=[['Range left',km(d.rem)],['Cross-track',num(Math.abs(d.y))+' m '+(d.y<0?'L':'R')],['Descent in',km(Math.max(0,d.tod))],['Brake estimate',km(d.stop)]]
+ for(let i=0;i<4;i++){let yy=320+i*35;path([[5,yy-22],[570,yy-22]]);text(6,yy,rows[i][0],muted,18,500,'left');text(570,yy,rows[i][1],white,20,600,'right')}
+}
+function frame(now){
+ if(!sim&&d&&now-fresh>650){s=null;stop('Telemetry frozen')}
+ if(sim&&d&&!paused){
+ let dt=Math.min(.2,(now-prev)/1000)*Number($('rate').value)
+ while(dt>0&&d){let q=Math.min(.1,dt);elapsed+=q;dt-=q;s=demo(elapsed);try{d.step(s)}catch(e){stop(e.message)}}
+ }
+ prev=now
+ $('conn').textContent=sim?'SIMULATION':s?'LIVE  /  '+(s.mode===1?'NAV':'SCM'):'OFFLINE'
+ $('scale').textContent=$('rate').value+'×'
+ $('cue').textContent=d?d.cue:'AWAITING CAPTURE';$('cue').style.color=d?.warning?red:gold
+ $('hint').textContent=d?d.phase+'   /   Initial heading '+deg(d.heading)+'   /   Start '+num(d.h0-d.g0)+' m AGL · '+num(d.h0)+' m MSL':msg||check(s)||'Point the ship at your destination. Stop below 2 m/s, then capture.'
+ let metrics=[['Speed',s?num(s.v)+' m/s':'—'],['Raw AGL',s?num(s.agl)+' m':'—'],['Altitude MSL',s?num(s.msl)+' m':'—'],['Terrain filtered',d?num(d.g)+' m':'—'],['Cruise MSL',d?num(d.cruise)+' m':'—'],['Arrival MSL',d?num(d.end)+' m':'—']]
+ $('stats').innerHTML=metrics.map(([label,v])=>'<div><small>'+label+'</small><strong>'+v+'</strong></div>').join('')
+ guidance();route();requestAnimationFrame(frame)
+}
+if(sim)s=demo(0);else sample()
+requestAnimationFrame(frame)
+</script>

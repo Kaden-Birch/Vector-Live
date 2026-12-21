@@ -1,0 +1,21 @@
+VECTOR LIVE 3.15   |   PRIVATE WINDOWS PREVIEW
+
+Vector is an independent, unofficial Star Citizen companion. RSI and Cloud Imperium Games do not endorse or support it.
+
+Vector reads game telemetry for cockpit displays, estimates, guidance and optional haptics. Some readings can be missing, approximate or stale. The Flight Director never flies the ship. Supported game actions require permission and a deliberate request. You remain responsible for flying.
+
+On this PC
+Vector opens Control Center in your browser and a separate local dashboard port. Keep the Control Center URL private. Windows protects saved API keys and telemetry credentials for this account. Settings, Atlas notes, optional recordings and service logs are local files. Backups do not include everything. Exit Vector before copying your profile.
+
+Sharing and voice
+LAN access has no login or transport encryption. Anyone who can reach the enabled port can see the dashboard, including wallet data if visible, and use enabled controls. Sharing Atlas can expose chat and permit PC microphone use and paid requests. Use only a trusted private network. Never forward the port.
+
+OpenAI is optional. Submitted audio, requests, recent dialogue templates and saved notes may be sent to OpenAI when enabled. Provider charges and retention policies can apply. The local microphone meter does not upload audio. Optional neural voice model installation downloads files separately.
+
+Hardware and startup
+Enabling vibration or testing a motor can move physical hardware. Review your grip selection. An existing profile can restore motor, microphone and LAN preferences. A recognized 3.14 Windows sign-in entry moves to 3.15. Startup is optional for new installs.
+
+Removal
+Uninstall keeps %LOCALAPPDATA%\Vector Live for other versions. To erase local data, close all versions and remove that folder, portable profiles, exports and backups you no longer need. Remove or revoke any external keys separately.
+
+Read README.txt, CIG-LICENSE.txt and RELEASE-REVIEW.md. This unsigned test build has no public support service. For private testing, report problems to the person who supplied this build without sharing secrets, recordings or the Control Center URL.

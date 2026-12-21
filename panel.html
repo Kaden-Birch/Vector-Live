@@ -1,0 +1,2143 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vector Live 3.15.0 • Flight deck</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#010509;color:#edfaff;font:600 22px 'Segoe UI',Arial,sans-serif;user-select:none;overflow:hidden;--c:#66e4ff;--g:#63efbd;--d:#85acbf;--l:#255067;--a:#ffc362}
+main{width:1920px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center;background:#040e17;overflow:hidden}
+button{font:inherit;letter-spacing:1.3px;cursor:pointer;color:inherit;background:linear-gradient(155deg,#112b3c,#091c2b);border:1.6px solid #365c71;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;text-transform:uppercase}
+button:hover,button:focus-visible{border-color:var(--c);background:#133849}button:active{transform:scale(.97)}button.on{color:var(--g);background:#0b302f;border-color:#287465}button.sel{color:var(--c);border-color:var(--c);background:#103243}
+header,footer,.row,.modes{display:flex;align-items:center;justify-content:space-between}
+header{height:72px;background:#0a1c29;border-bottom:2px solid #376079;padding:0 15px;gap:14px}
+header button{height:54px;min-height:0;padding:0 19px}header b{font-size:24px}em{font-style:normal;color:var(--c)}small{font-size:17px;font-weight:600;color:var(--d);letter-spacing:2px}i{font-style:normal;color:var(--g)}.amb{color:var(--a)}
+section{display:grid;grid-template-columns:repeat(3,640px)}
+article{height:648px;position:relative;border-right:2px solid var(--l);background:radial-gradient(ellipse at 50% 42%,#0c2536,#040e17 76%)}
+article:last-child{border:none}.body{height:558px;padding:16px 22px 0;position:relative}
+footer{height:90px;border-top:1px solid var(--l);padding:9px 17px;gap:10px}
+footer button{width:100px;height:70px;color:var(--c)}footer button:nth-child(2){flex:1;color:white;font-size:23px}
+svg{display:block}svg text{font-family:'Segoe UI',Arial,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;height:476px;margin-top:18px}
+.grid button{flex-direction:column;gap:6px;font-size:22px}
+.grid button small{font-size:18px}.on small{color:var(--g)}
+.row{height:42px;letter-spacing:1.8px}.row button{min-height:42px;font-size:16px;padding:0 18px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:10px}
+.read div{border-top:2px solid var(--l);padding:12px 0;font-size:29px}.read small{display:block;margin-bottom:6px}
+.list{display:grid;gap:9px;margin-top:14px}.list button,.line{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:70px;border-bottom:1px solid var(--l)}
+.bar{height:9px;background:#183446;margin:0 0 14px}.bar div{height:100%;background:var(--c)}
+dialog{width:min(1000px,96vw)!important;max-height:95vh;overflow:auto;padding:28px;width:1000px;border-radius:12px;border:2px solid #437994;background:#071622;color:white;position:absolute;margin:auto;inset:0}
+dialog::backdrop{background:#000b}dialog .grid{height:auto;margin:22px 0}dialog button{min-height:90px}dialog .row button{min-height:50px}
+#toast{position:absolute;top:82px;background:#102b39;padding:14px 30px;left:50%;transform:translateX(-50%);border:1px solid var(--c);border-radius:5px;pointer-events:none}
+.scroll{height:472px;overflow:auto;touch-action:pan-y;scrollbar-color:#48788b #071522}.scroll *{touch-action:pan-y}.scroll .line{font-size:19px;gap:15px;overflow-wrap:anywhere;height:auto;min-height:63px}.scroll i{text-align:right}
+@media(max-height:550px){dialog{zoom:.7}}
+button:disabled{opacity:.47;cursor:default}
+header button{font-size:19px;padding:0 12px}header small{letter-spacing:1px}
+.row small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:410px}
+.grid button{font-size:20px}
+.amb{color:#ffc362} .danger{color:#ff9076}
+.line{height:64px} .read div{font-size:26px} .read small{letter-spacing:1px}
+#personal{position:absolute;inset:0;background:radial-gradient(ellipse at 16% 32%,#163b39,transparent 47%),#081414;color:#eef9f6;--c:#70eecc;--g:#70eecc;--l:#254642;--d:#9dbcb6;padding:0 42px;letter-spacing:.3px}
+#personal button{background:#1a3633;border:1px solid #517a70;color:var(--g);min-height:54px;padding:0 22px;font-size:19px}
+#personal .banner{height:101px;display:flex;align-items:center;gap:26px;border-bottom:1px solid #385a52}
+.banner strong{font-size:37px}.banner .where{flex:1;text-align:right;font-size:25px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#personal .mid{height:487px;display:grid;grid-template-columns:510px 630px 1fr;gap:48px;align-items:center}
+#personal .line{padding:0;height:57px;font-weight:500;font-size:23px}
+#personal .line em{font-weight:600}
+#personal .legend{font-size:18px;letter-spacing:3px;color:#9fc7ba;margin:5px 0 19px}
+#personal .objective{background:#112524;padding:21px 25px;border-left:4px solid #67ebc1;margin-top:22px;height:162px;overflow:hidden;font-weight:400}
+.objective strong{display:block;font-size:26px;margin:9px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#personal .supply{display:flex;align-items:center;gap:30px;border-top:1px solid #385a52;height:126px}
+.supply div{flex:1;font-size:29px}.supply small{display:block;margin-bottom:7px}
+#personal .pill{background:#173631;color:#8ff3cf;font-size:19px;padding:10px 17px}
+#personal .meter{height:12px;background:#24413e;margin:8px 0 19px}
+#personal .meter b{display:block;height:100%;background:#6ce9c1}
+dialog{width:min(1100px,97vw)!important;max-height:96vh;overflow:auto;touch-action:pan-y}
+dialog .grid{gap:9px} dialog .grid button{font-size:19px;min-height:73px}
+dialog button{min-height:58px;font-size:18px}.edit{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.edit button{padding:8px;font-size:18px}
+#toast{z-index:4}
+#personal .danger{color:#ff9a78}
+#personal .modes small{display:block;margin-bottom:8px}
+#personal .modes div{font-size:27px}
+#personal .modes{padding:0 44px}
+.objective{overflow-wrap:anywhere}
+#personal .objective{font-size:20px}
+.themes,.groups,.fxnames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.groups{grid-template-columns:repeat(5,1fr)}.groups button{font-size:15px;min-height:48px}
+.fxbody{display:grid;grid-template-columns:40% 58%;gap:2%}.fxnames{grid-template-columns:1fr 1fr}.fxnames button{min-height:45px;font-size:16px}
+.fxright p{min-height:54px;font-weight:400;font-size:20px}
+.tune{display:grid;align-items:center;grid-template-columns:175px 1fr 105px;gap:10px;height:62px;font-size:20px;width:100%}
+.modes .tune{width:76%}
+.tune input{width:100%;height:45px;accent-color:var(--c);touch-action:none}
+.tune b{color:var(--c);text-align:right}
+#levels{height:55px}#diag{height:min(396px,53vh)}#diag .line{min-height:46px;font-size:18px}
+#diag b{max-width:50%;text-align:right}
+main:not(.drive):not(.hover) article{background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--c) 13%,#05121d),#040e17 76%)}
+main header,main footer{border-color:color-mix(in srgb,var(--c) 40%,#081923)}
+main article button{border-color:color-mix(in srgb,var(--c) 36%,#081923)}
+main article button.on{border-color:var(--g)}
+dialog .grid button{min-height:59px}.fxnames button{min-height:40px}.fxnames{gap:7px}.themes button{min-height:49px}
+dialog{max-height:98vh}
+dialog:has(.themes){padding:18px 24px}
+dialog:has(.themes) .tune{height:52px}
+dialog:has(.themes) p{margin:10px 0}
+dialog:has(.themes) .themes{gap:6px;margin:9px 0}
+dialog:has(.themes) button{min-height:48px}
+dialog:has(.themes) .themes button{min-height:45px}
+.fxnames button{min-height:38px}
+@media(min-height:551px) and (max-height:674px){dialog{zoom:.84}}
+
+header{gap:8px}header button{padding:0 13px}header small{letter-spacing:1px}
+.fxnames{grid-template-columns:repeat(3,1fr)}.fxnames button{padding:0 4px}
+.console25 button,.console25 select{min-height:51px;font-size:17px;padding:0 13px}
+.console25 select{background:#0b2634;color:white;border:1px solid var(--c)}
+.console25 p,.console25 .tune{font-size:18px}
+.console25 .modes{min-height:53px;gap:6px}
+#cpLine{font-size:24px;color:var(--c)}#heard,#cpLine{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#action{justify-content:center;margin:9px 0}
+.commands{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.commands button{min-height:58px}
+.session25{margin:10px 0}.session25 button:first-child{flex:1;text-align:left}
+.events25{font-size:17px;line-height:23px;height:47px;color:var(--a)}
+.summary25{display:grid;grid-template-columns:repeat(6,1fr);font-size:20px;gap:5px;margin:6px 0}
+.summary25 div{background:#102737;padding:3px 12px}
+.summary25 small{font-size:14px;letter-spacing:1px}
+dialog:has(.console25){padding:14px 24px}
+main{--bg:#040e17;--panel:#0c2536;--key:#112b3c;--edge:#365c71;--ink:#edfaff;--tone:#168ac5;color:var(--ink);background:var(--bg)}
+main header,main footer{background:linear-gradient(105deg,var(--panel),var(--bg));border-color:var(--edge)}
+main article,main:not(.drive):not(.hover) article{background:radial-gradient(ellipse at 50% 42%,var(--panel),var(--bg) 80%)}
+main button,main article button,.console25 select{background:linear-gradient(158deg,var(--key),var(--panel));border-color:var(--edge);color:var(--ink)}
+main button.sel,main button:hover,main button:focus-visible{background:color-mix(in srgb,var(--tone) 27%,var(--bg));border-color:var(--c);color:var(--c)}
+main button.on,main article button.on{background:color-mix(in srgb,var(--c) 17%,var(--bg));color:var(--c);border-color:var(--c)}
+main button.danger{color:#ff967e}
+main footer button{color:var(--c)}
+main footer button:nth-child(2){color:var(--ink)}
+main dialog,#toast{background:var(--bg);color:var(--ink);border-color:var(--edge)}
+main .summary25 div,main .bar{background:var(--key)}
+main .scroll{scrollbar-color:var(--edge) var(--bg)}
+header button:first-child{gap:8px;font-size:18px}
+.brandIcon[alt=Kruger],.brandIcon[alt=Mirai]{filter:none;background:var(--ink);border-radius:4px}.brandIcon{width:59px;height:49px;object-fit:contain;filter:brightness(0) invert(1)}
+#powerScreen:not([hidden]){position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:1fr 640px 1fr;align-items:center;padding:0 72px;background:radial-gradient(ellipse at center,var(--panel),var(--bg) 75%);color:var(--ink);cursor:pointer;overflow:hidden}
+#powerScreen:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--l) 1px,transparent 1px),linear-gradient(var(--l) 1px,transparent 1px);background-size:64px 64px;opacity:.15}
+.rail{position:absolute;left:72px;right:72px;display:flex;align-items:center;justify-content:space-between;gap:28px;letter-spacing:4px;font-size:17px;color:var(--d);text-transform:uppercase}
+.rail.top{top:44px}.rail.bottom{bottom:44px}
+.rail div{height:1px;flex:1;background:var(--edge)}
+.rail b{color:var(--c)}
+#powerScreen .centre{text-align:center;position:relative}
+.plate{margin:0 auto 26px;position:relative;display:flex;align-items:center;justify-content:center;background:var(--ink);width:356px;height:244px;clip-path:polygon(0 24px,24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%)}
+.plate img{width:270px;height:240px;object-fit:contain}
+.centre h1{margin:0 0 14px;font-size:38px;letter-spacing:4px;text-transform:uppercase}
+.centre small{letter-spacing:4px;display:block;max-width:580px;margin:auto;text-transform:uppercase}
+.module{position:relative;margin:0 40px}
+.module h2{font-size:17px;letter-spacing:5px;color:var(--c);padding-bottom:20px;border-bottom:2px solid var(--edge)}
+.testrow{display:flex;align-items:center;gap:17px;height:72px;border-bottom:1px solid var(--l);font-size:23px;font-weight:500;animation:reveal .35s both}
+.testrow strong{color:var(--d);margin-left:auto;letter-spacing:2px;font-size:17px}
+.testrow strong.up{color:var(--c)}
+.testrow b{width:8px;height:8px;background:var(--edge)}
+.testrow:has(.up) b{background:var(--c);box-shadow:0 0 10px var(--c)}
+.track{width:460px;background:var(--l);height:6px;margin:34px auto 0;mask:repeating-linear-gradient(90deg,black 0 14px,transparent 14px 18px)}
+.track div{height:100%;background:var(--c);transform-origin:left;animation:fillup 3.5s linear both}
+.down .track div{animation:fillup 2.3s linear reverse both}
+.down .module{animation:fadeout .55s 1.82s both}
+#powerScreen.idle{background:#010203}
+.idle .module,.idle .plate,.idle .track,.idle:before{visibility:hidden}
+.idle .centre{position:absolute!important;inset:295px 0 auto;opacity:.63}
+.idle .rail{opacity:.55}
+.idle h1{font-size:26px}
+@keyframes reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes fadeout{to{opacity:0}}
+@keyframes fillup{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#powerScreen *{animation:none!important}}
+dialog:has(.themes) .themes{grid-template-columns:repeat(6,1fr)}
+dialog:has(.themes) .themes button{font-size:15px;padding:0 5px;gap:7px}
+dialog:has(.themes) .modes button{font-size:16px}
+#atlas27 .scroll{height:258px;margin:8px 0;padding:4px 12px;background:var(--panel);overflow-wrap:anywhere}
+#thread27>div{padding:11px 14px;font-size:20px;line-height:1.35;font-weight:500;max-width:93%;border-left:3px solid var(--c);margin:8px 0}
+#thread27>div.pilot27{margin-left:auto;text-align:right;border:0;color:var(--d)}
+#thread27 small{display:block;color:var(--c);font-size:14px}
+#atlas27 button{min-height:46px}
+#atlas27 .commands button{min-height:44px;font-size:15px}
+#atlas27 small{letter-spacing:1px;font-size:15px}
+#atlas27 #action{min-height:47px;margin:4px 0}
+#query27{flex:1;min-width:0;background:var(--key);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:12px;font:inherit;user-select:text}
+#jobs27 .modes{padding:10px;border-bottom:1px solid var(--edge)}
+#toast{max-height:150px;overflow:hidden;max-width:850px}
+dialog:has(.console25) p{margin:10px 0}
+dialog:has(.console25) .tune{height:53px}
+#voiceInput{display:block;max-width:755px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#surge28{opacity:0;position:absolute;inset:0;box-shadow:inset 0 0 80px 12px currentColor;pointer-events:none;z-index:20}
+main.emerg28 header{box-shadow:inset 0 -5px #ff583c;background:#35191a}
+.widget28{white-space:nowrap}.widget28 small{font-size:15px}.widget28 b{font-size:21px}header{gap:5px}header button{font-size:18px}
+section.solo28 footer button:nth-child(2){flex:0 0 260px;font-size:18px}section.solo28 footer button:nth-child(3){flex:1}section.solo28{grid-template-columns:1920px}section.solo28 .body{max-width:1520px;width:100%;margin:auto}
+.guns28 .read{margin-top:14px}.guns28 .row{font-size:18px}
+.rack28{height:270px;margin:10px 0}.mount28{width:100%;display:grid;grid-template-columns:29px 1fr 140px 82px;gap:6px;font-size:18px;letter-spacing:0;text-align:left;margin-bottom:4px;min-height:63px;border-color:var(--l);background:var(--key);padding:5px 12px}
+.mount28>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mount28 small{font-size:15px;display:block;letter-spacing:1px}.mount28>span small{margin-top:3px}.selected28{border-left:4px solid var(--c)}
+.panel28 .modes{margin:18px 0}.panel28 input,.panel28 select{font:inherit;background:var(--key);color:white;padding:10px;border:1px solid var(--d);border-radius:6px;width:135px}.panel28 select{width:190px;background:#112b3c}
+.tags28{display:grid;gap:9px;grid-template-columns:repeat(4,1fr)}.tags28 button,.panel28 .groups button{font-size:17px;min-height:52px}
+.keypad28{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}#num28{position:fixed;z-index:99;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:490px;background:#071622;padding:22px;border:2px solid var(--c);box-shadow:0 0 0 200vw #000b}
+#num28 .keypad28{grid-template-columns:repeat(3,1fr)}
+.stage29{width:594px;height:406px;position:relative;margin:auto;touch-action:none;cursor:grab;isolation:isolate}
+.stage29:active{cursor:grabbing}
+.stage29 *{pointer-events:none;touch-action:none}
+.top29 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:75%;color:var(--c);font-size:21px;letter-spacing:1.5px}
+.display29,.face29,.display29 canvas,.grid29{position:absolute;inset:0;width:100%;height:100%}
+.grid29{background:linear-gradient(90deg,var(--l) 1px,transparent 1px),linear-gradient(var(--l) 1px,transparent 1px);background-size:36px 36px;background-position:center;opacity:.28;mask-image:radial-gradient(ellipse,#000,transparent 80%)}
+.label29{position:absolute;width:84px;text-align:center;line-height:1.1;filter:drop-shadow(0 0 7px var(--bg))}
+.label29 small,.base29 small{font-size:15px;letter-spacing:1.4px}
+.label29 b{display:block;color:var(--face);font-size:25px;font-variant-numeric:tabular-nums}
+.label29>div{background:var(--l);height:4px;margin:6px 0 0}
+.label29>div>div{height:4px;background:var(--face);transition:width .12s}
+.l290,.l291{left:calc(50% - 42px)}.l290{top:0}.l291{bottom:9px}
+.l292,.l293{top:43%}.l292{left:0}.l293{right:0}
+.base29{position:absolute;bottom:10px;width:100%;display:flex;justify-content:space-between}
+.solo28 .stage29{transform:scale(1.24);transform-origin:center;z-index:1}
+.solo28 .label29{transform:scale(.87)}.solo28 .l290{top:17px}.solo28 .l291{bottom:24px}
+.wide29{display:none}
+.solo28 .base29{bottom:42px;width:94%;left:3%}
+.solo28 .stats29{display:none}
+.solo28 .wide29{display:flex;position:absolute;inset:102px 24px auto;justify-content:space-between;pointer-events:none}
+.wide29>div{width:320px}.wide29 .line{height:67px;font-size:21px;padding:0}
+.wide29>div>small{display:block;padding-bottom:14px;border-bottom:2px solid var(--l);color:var(--c)}
+.comp30{font-variant-numeric:tabular-nums;max-width:900px;margin:auto}
+.comp30 small{font-size:16px;letter-spacing:1.4px;text-transform:uppercase}
+.comp30 .row{height:46px}
+.cells30{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border-block:1px solid var(--l);padding:10px 0}
+.cells30.measured312{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}.cells30 div{display:grid;gap:4px;padding-left:13px;border-left:1px solid var(--l)}
+.cells30 div:first-child{border:0;padding:0}
+.cells30 b{font-size:24px;white-space:nowrap}
+.big30 b{font-size:30px;color:var(--c)}
+.hot30,.comp30 .hot30 b{color:#ff8276!important}
+.comp30 .line30{height:36px;display:grid;align-items:center;grid-template-columns:95px 1fr 75px 110px 125px;font-size:19px;text-align:right}
+.line30 span{text-align:left;text-transform:uppercase;letter-spacing:1px}
+.line30 div{background:var(--l);height:8px;border-radius:2px;overflow:hidden}
+.line30 div div{background:currentColor}
+.chart30{width:100%;height:78px;position:static}
+.comp30 .caption30{height:34px;display:flex;justify-content:space-between;align-items:center;font-size:17px;letter-spacing:1px}
+.comp30 .note30{font-size:17px;color:var(--d);line-height:36px}
+.comp30 .flight30{padding:15px 0}
+.comp30 .flight30 b{font-size:25px}
+dialog .feel30{grid-template-columns:repeat(4,1fr);margin:10px 0}
+dialog .feel30 button{min-height:48px}
+/* Vector 3.1 • panel geometry stays fixed in 1920 × 720 design coordinates */
+main{--tile31:color-mix(in srgb,var(--c) 5%,var(--bg));--lit31:color-mix(in srgb,var(--c) 14%,var(--bg));--rim31:color-mix(in srgb,var(--c) 27%,var(--bg));--cut:4px;--rule:2px;--corner:14px;--type:"Bahnschrift","Segoe UI",Arial,sans-serif;font-family:var(--type);font-variant-numeric:tabular-nums;transition:filter .32s}
+main[data-skin=heavy]{--cut:1px;--rule:4px;--corner:26px;--type:"Bahnschrift SemiCondensed","Arial Narrow",Arial,sans-serif}
+main[data-skin=sleek]{--cut:16px;--rule:1px;--corner:0px;--type:"Segoe UI",Arial,sans-serif}
+main button,main article button,main dialog button{font-family:inherit;border-radius:var(--cut);border:1px solid var(--rim31);background:var(--tile31);letter-spacing:1px;transition:background-color .12s}
+main button:active,main article button:active{transform:none;background:var(--lit31);box-shadow:inset 0 0 0 2px var(--c)}
+main button.on,main article button.on,main button.sel{background:var(--lit31);border-color:var(--c);color:var(--c)}
+main button:disabled{opacity:.52}
+main button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sr31{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main header{display:flex;gap:8px;background:var(--bg);padding:0 14px;border-bottom:1px solid var(--rim31)}
+main header button{height:54px;min-height:54px;white-space:nowrap;font-size:17px;gap:9px;padding:0 14px;letter-spacing:1px}
+header .brand31,header .strip31{background:transparent;border:0}
+header .brand31{justify-content:flex-start;gap:15px;padding:0 12px 0 2px;min-width:249px;color:var(--c)}
+header .brand31 span,.nav31,.widget28{display:grid;gap:3px;text-align:left;text-transform:uppercase;font-size:20px}
+header .brand31 small,.nav31 small,.widget28 small{font-size:14px;letter-spacing:2px;color:var(--d)}
+header .brand31 small{color:var(--c)}
+header .brand31 small:before{content:'';display:inline-block;width:8px;height:8px;background:var(--c);margin-right:8px;border-radius:50%;box-shadow:0 0 8px var(--tone)}
+header .brand31 img{width:78px;height:48px}
+.nav31{font-size:17px;letter-spacing:1.3px;min-width:158px;border-inline:1px solid var(--rim31);padding:0 19px}
+header .strip31{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;padding:0 22px}
+.strip31 .widget28{font-size:18px;position:relative;gap:0;height:52px;align-content:start}
+.strip31 .widget28 b{font-size:23px;font-weight:600;letter-spacing:.3px}
+.rail31{height:4px;background:var(--l);position:absolute;bottom:0;left:0;right:0;overflow:hidden}
+.rail31 b{display:block;height:100%;background:currentColor;color:var(--c)}
+.strip31 .rail31{mask:repeating-linear-gradient(90deg,black 0 10px,transparent 10px 12px)}
+.state31{display:flex;justify-content:center;align-items:center;width:190px;border-left:1px solid var(--rim31);font-size:17px;letter-spacing:1px;height:42px}
+header .full31{width:57px;padding:0}
+header .settings31{color:var(--c)}
+header .auto31{color:var(--c);width:129px}
+header .manual31{color:var(--a);border-color:var(--a)}
+header .voice31 svg{color:var(--c)}
+main article,main:not(.drive):not(.hover) article{position:relative;background:linear-gradient(180deg,var(--tile31),transparent 26%),var(--bg);border-color:var(--rim31)}
+main article:before{content:"";position:absolute;inset:0 20px auto;height:var(--rule);background:linear-gradient(90deg,var(--c) 0 13%,var(--l) 13% 97%,var(--c) 97%);opacity:.94}
+main[data-skin=heavy] article:before{background:repeating-linear-gradient(-60deg,var(--tone) 0 6px,transparent 6px 9px);height:6px}
+main[data-skin=sleek] article{background:radial-gradient(ellipse at top,var(--panel),var(--bg) 78%)}
+.body>.row:first-child,.comp30>.row:first-child,.guns28>.row:first-child{font-weight:600;letter-spacing:1.5px;text-transform:uppercase;font-size:18px}
+.body>.row:first-child small,.comp30>.row:first-child small,.guns28>.row:first-child small{color:var(--c);font-size:17px}
+.body>.row:first-child button,.comp30>.row:first-child button,.guns28>.row:first-child button{background:transparent;border-color:var(--rim31)}
+.body .line{padding:0 10px;font-size:21px;color:var(--d)}
+.body .line em{font-size:25px;color:var(--ink)}
+.body .line i{color:var(--c)}
+.body .read{gap:8px}
+.body .read div{padding:10px 0;background:linear-gradient(var(--tile31),transparent);border-top:2px solid var(--rim31);font-size:27px}
+.body .read div small{font-size:15px;letter-spacing:1.8px}
+.body .grid{gap:10px;margin-top:13px}
+.body .grid button{position:relative;background:linear-gradient(135deg,var(--tile31),var(--panel));border:1px solid var(--rim31);gap:10px;clip-path:polygon(0 0,calc(100% - var(--corner)) 0,100% var(--corner),100% 100%,0 100%)}
+.body .grid button svg{color:var(--c);width:37px;height:37px}
+.body .grid button small{font-size:16px;letter-spacing:1.7px}
+.body .grid button:before{content:"";position:absolute;top:12px;left:12px;width:19px;height:4px;background:var(--rim31)}
+.body .grid button.on:before{background:var(--c);box-shadow:0 0 10px var(--tone)}
+.body .grid button.on{background:var(--lit31);border-color:var(--c)}
+.body .grid button.on small{color:var(--ink)}
+main footer{height:90px;padding:10px 16px;gap:8px;background:var(--bg);border:0}
+main footer button{height:68px;background:var(--tile31)}
+main footer button.arrow31{width:80px;border-color:var(--rim31)}
+main footer button.page31{display:flex;gap:14px;padding:0 16px;font-size:21px;justify-content:flex-start;color:var(--ink);border-color:var(--rim31);background:linear-gradient(95deg,var(--lit31),var(--tile31))}
+footer .page31 svg{color:var(--c);flex-shrink:0}
+footer .page31 svg:last-child{margin-left:auto;color:var(--d)}
+footer .page31 .num31{font-size:16px;color:var(--c);padding-right:13px;border-right:1px solid var(--rim31);letter-spacing:2px}
+main footer .page31.fixed31{border-color:var(--a)}
+footer .fixed31 svg:last-child{color:var(--a)}
+.grid29{opacity:.52;background-size:32px 32px}
+.grid29:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at center,transparent 0 48px,var(--rim31) 49px 50px)}
+.body .stats29 .line{font-size:17px}
+.body .stats29 .line em{font-size:19px}
+.cells30{background:linear-gradient(90deg,var(--tile31),transparent);border-color:var(--rim31)}
+.cells30 div:first-child{padding-left:9px}
+.comp30 .big30{margin-top:7px}
+.comp30 .note30{line-height:27px;font-size:16px}
+.comp30 .line30{font-variant-numeric:tabular-nums}
+.comp30 .line30 div{border-radius:0}
+.comp30 .line30:not(.amb):not(.hot30)>div div{background:var(--c)}
+.body .mount28{border-radius:var(--cut);background:var(--tile31)}
+.body .mount28.selected28{border-left:5px solid var(--c)}
+.tiles31{height:474px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:10px;margin-top:14px}
+.tiles31>div{display:grid;position:relative;align-content:center;gap:10px;padding:18px;background:var(--tile31);border:1px solid var(--rim31);border-radius:var(--cut);overflow:hidden}
+.tiles31 small{color:var(--c);text-transform:uppercase}
+.tiles31 .rail31{bottom:12px;left:18px;right:18px}
+.tiles31 .warn31{--c:var(--a);color:var(--a)}
+.solo28 .tiles31{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+.solo28 .tiles31 strong{font-size:54px!important}
+main dialog{border:1px solid var(--rim31);border-top:3px solid var(--c);border-radius:var(--cut);box-shadow:0 20px 80px #000a;background:linear-gradient(var(--panel),var(--bg) 145px)}
+main dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
+main dialog>.row:first-child{height:48px;letter-spacing:2px;font-size:21px;color:var(--c)}
+main dialog>.row:first-child button{min-width:120px}
+main dialog .tune{color:var(--ink)}
+main dialog p{font-size:20px;line-height:1.4;color:var(--d)}
+main dialog select,main dialog input:not([type=range]){background:var(--tile31);border:1px solid var(--edge);color:var(--ink)}
+dialog:has(.desk31),dialog:has(.pages31),dialog:has(.metrics31){width:min(1320px,97vw)!important}
+.desk31{display:grid;grid-template-columns:240px 1fr;gap:30px;margin-top:18px}
+.contexts31{display:grid;gap:6px;border-right:1px solid var(--rim31);padding-right:22px}
+.contexts31 button{justify-content:flex-start;padding:0 18px;min-height:53px;color:var(--d)}
+.contexts31 button.on{border-left-width:5px;color:var(--ink)}
+.work31{min-width:0}
+.work31 small{font-size:16px;letter-spacing:1.4px}
+.slots31,.metrics31,.pages31,.links31{display:grid;gap:10px;margin:14px 0;grid-template-columns:repeat(3,1fr)}
+.slots31 button{touch-action:none;cursor:grab;position:relative;display:grid;justify-content:stretch;padding:14px 18px;align-content:start;height:134px;gap:20px;background:var(--panel)}
+.slots31 button small{display:flex;justify-content:space-between;color:var(--c);align-items:center;font-size:15px}
+.slots31 button small span{font-size:24px}
+.slots31 button b{display:flex;align-items:center;gap:14px;font-size:20px;text-align:left}
+.slots31 button b svg{color:var(--c)}
+.slots31 button.drag31{opacity:.6}
+.slots31 button.drop31{color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.editTiles31{grid-template-columns:repeat(2,1fr)}
+.editTiles31 button{height:117px;gap:10px}
+.barSlots31{grid-template-columns:repeat(4,1fr)}
+.links31,.metrics31{grid-template-columns:repeat(5,1fr);margin:23px 0;border-top:1px solid var(--rim31);padding-top:21px}
+.links31 button,.metrics31 button{font-size:16px;min-height:62px}
+.pages31{grid-template-columns:repeat(4,1fr);margin:19px 0}
+.pages31 button{gap:13px;justify-content:flex-start;padding:0 15px;min-height:64px;font-size:17px}
+.pages31 svg{color:var(--c)}
+#personal{background:radial-gradient(ellipse at 16% 48%,#10332f,transparent 52%),#040e10;--rim31:#245248}
+#personal .banner{height:86px;gap:22px}
+#personal .banner strong{font-size:30px;color:var(--c);letter-spacing:2px}
+#personal .mid{height:508px;gap:35px;grid-template-columns:500px 600px 1fr}
+#personal .mid>div:nth-child(2){border-inline:1px solid var(--l);padding:0 35px}
+#personal .legend{color:var(--c);font-size:20px}
+#personal .meter{height:12px;border-radius:0;mask:repeating-linear-gradient(90deg,black 0 12px,transparent 12px 15px)}
+#personal .objective{background:#0d2525;border-radius:3px}
+#personal .supply{height:126px}
+#personal .supply>div{padding-left:22px;border-left:1px solid var(--l)}
+#personal button{background:#0c2525;border-radius:4px}
+@media(prefers-reduced-motion:reduce){main,main button{transition:none}}
+.comp30 .flight30{padding:13px 0}
+.systems31{display:grid;gap:6px;margin-top:14px}
+.systems31>div{display:grid;grid-template-columns:50px 1fr 80px 8px;align-items:center;height:62px;background:var(--tile31);padding:0 22px;color:var(--d)}
+.systems31 i{height:24px;background:var(--l)}
+.systems31 .lit31 i{background:var(--c);box-shadow:0 0 12px var(--tone)}
+.systems31 .lit31 :is(b,svg){color:var(--c)}
+.systems31 .lit31 span{color:var(--ink)}
+.systems31 b{font-size:18px;letter-spacing:1px}
+.body .rack28{display:grid;align-content:start;background:repeating-linear-gradient(transparent 0 66px,var(--l) 66px 67px)}
+.body .rack28 p{margin:20px}
+.guns28 .row small{font-size:15px;letter-spacing:1px}
+.guns28 .row small:last-child{max-width:43%;text-align:right}
+@media (hover:none){main button:not(.on,.sel):hover{background:var(--tile31);color:var(--ink);border-color:var(--rim31)}}
+
+#idle32{position:absolute;inset:0;background:black;z-index:90;touch-action:none}
+#ring32{position:absolute;inset:0;border:5px solid var(--c);border-radius:55%;box-shadow:0 0 50px var(--c),inset 0 0 50px var(--c);opacity:0;pointer-events:none;z-index:18}
+main{overflow:hidden}
+main[data-wear="1"] article:after,main[data-wear="2"] article:after{content:'';position:absolute;inset:14px 0 90px;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 12px,var(--c) 12px 13px);opacity:.08;animation:wear32 4s linear infinite;mask:linear-gradient(90deg,#000,transparent 18%,transparent 82%,#000)}
+main[data-wear="2"] article:after{opacity:.23;animation-duration:1.8s}
+@keyframes wear32{to{background-position-y:65px}}
+main.emerg28{--c:#ff907e!important;--rim31:#8c493d;--tile31:#221011;--g:#ffcbb8!important}
+main.emerg28 header{transition:background .6s;box-shadow:inset 0 -3px #ff6745}
+main.emerg28 .tiles31 strong{color:#fff}
+main.faded32 article{opacity:.76}
+main article{transition:opacity .8s}
+main.still32 *,main.still32{animation:none!important;transition:none!important}
+.check32,.grid32,.healthGrid32,.opts32{display:grid;gap:9px}
+.check32{grid-template-columns:repeat(4,1fr);text-align:center}
+.check32>div,.grid32>div{padding:12px;background:var(--tile31);border-bottom:2px solid var(--rim31);font-size:22px;min-width:0}
+.check32 small,.grid32 small,.fleet32 small{display:block;letter-spacing:1.1px;font-size:15px;text-transform:uppercase;margin-bottom:6px}
+.ok32{color:var(--c)}
+.cap32{display:flex;align-items:center;justify-content:space-between;height:46px;font-size:19px;letter-spacing:.6px}
+.trip32{display:grid;gap:10px;margin-top:8px}
+.places32{font-size:21px;line-height:1.3;color:var(--c);height:54px;overflow:auto;overflow-wrap:anywhere}
+.grid32{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.grid32 b,.task32 strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task32{position:relative;height:152px;padding:0 12px;background:linear-gradient(90deg,var(--lit31),transparent)}
+.task32 strong{font-size:24px}
+.task32>div:nth-child(3){font-size:19px;line-height:1.35;margin-top:7px;max-height:54px;overflow:auto;overflow-wrap:anywhere;touch-action:pan-y}
+.task32 .rail31{height:5px}
+.opts32{grid-template-columns:repeat(3,1fr);margin-top:16px}
+.healthGrid32{grid-template-columns:1fr 1fr}
+.healthGrid32>div{display:flex;justify-content:space-between;background:var(--tile31);font-size:19px;padding:14px}
+.healthGrid32 em{white-space:nowrap;max-width:260px;text-overflow:ellipsis;overflow:hidden}
+#health32{margin:10px 0 22px}
+#tools32 .links31{margin:10px 0;padding:0;border:0}
+.tabs32{margin-top:15px;gap:8px}
+.tabs32 button{flex:1;min-height:45px;font-size:16px}
+.fleet32{height:435px;max-height:435px}
+.unit32{padding:8px 15px 20px;border:1px solid var(--rim31);margin-bottom:14px}
+.unit32 .cells30{padding:8px 0}
+#play32{height:356px}
+#play32 .cells30{padding:13px 0}
+body:not(.editing39) #forgetCount,body:not(.editing39) .sPrivacy{display:none}
+body.editing39 main>header,body.editing39 main>section,body.editing39 #personal,body.editing39 #quick353,body.editing39 #powerScreen{visibility:hidden}
+body.editing39 main,body.editing39{background:#0e202e}
+body.editing39 dialog::backdrop{background:#0e202e}
+main[data-narrow=yes] section:not(.solo28){grid-template-columns:640px 640px}
+main[data-narrow=yes] section:not(.solo28) article:last-child{grid-column:1/3;justify-self:center;width:640px}
+main[data-narrow=yes] section.solo28{transform:scale(.6666);transform-origin:top left}
+main[data-narrow=yes] header .nav31,main[data-narrow=yes] header .strip31{display:none}
+main[data-narrow=yes] header .state31{flex:1}
+main[data-narrow=yes] #sGrid{grid-template-columns:1fr 1fr;height:auto;grid-template-rows:542px 542px}
+main[data-narrow=yes] #sGrid>div:nth-child(2){grid-area:2/1/3/3}
+main[data-narrow=yes] #sNotice{position:absolute;top:74px;left:28px}
+main[data-narrow=yes] #sGrid{margin-top:42px}
+main[data-narrow=yes] #sFoot{flex-wrap:wrap}
+@media(max-width:1000px){main dialog{zoom:.72}}@media(max-width:650px){main dialog{zoom:.48}}
+</style><link rel="stylesheet" href="/suit353.css"><script src="/suit353.js"></script>
+<style>
+#short39{display:none}
+@media (min-aspect-ratio:118/100) and (max-aspect-ratio:21/10){
+ body:not(.editing39) #short39:not([hidden]){display:flex;position:absolute;top:calc(50% + 19.9vw);width:100%;justify-content:center;gap:1vw}
+ #short39 button{font-size:clamp(12px,1.35vw,22px);min-height:0;height:min(6vw,8vh);padding:0 1.7vw}
+}
+</style><div id=short39 hidden></div><main><div hidden id="quick353"></div><header></header><section></section><div hidden id=personal></div><div id=powerScreen hidden></div><dialog></dialog><div hidden id=toast></div><div id="renderError" role="alert" hidden style="position:absolute;top:80px;left:50%;transform:translateX(-50%);z-index:10;background:#381714;color:#ffdec6;border:1px solid #ff926c;padding:12px 24px;pointer-events:none">Display error · retrying</div></main>
+<style>
+.f311 .row{font-size:19px}.f311 .row em{font-size:17px}
+.c311{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px 0}
+.c311>div{border-top:1px solid var(--l);padding:11px 0}
+.c311 small,.trend311 small{display:block;font-size:15px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.c311 b{font-size:24px}.note311{color:var(--d);font-size:17px;line-height:1.38;margin-top:5px}.note311 button{float:right;font-size:16px;min-height:48px;margin:0 0 6px 10px}
+.trend311>div{display:grid;align-items:center;grid-template-columns:1fr 32% 32%;border-bottom:1px solid var(--l);height:87px}
+.trend311{margin:10px 0}.trend311 em{text-align:right;font-size:21px}
+.pages31 button{min-height:51px!important}
+</style><script src="/forecast311.js"></script><script src="/instruments38.js"></script><script src="/holo.js"></script><script>
+const $=s=>document.querySelector(s), main=$('main'),modal=$('dialog');let C='#66e4ff',G='#63efbd',A='#ffc362',D='#89afc3',W='#edfaff',L='#285167'
+const remote39=document.documentElement.dataset.deck,preview311=!remote39&&parent!==window&&location.hash.endsWith('!preview'),editing39=!remote39&&window.parent!==window&&!preview311
+let previewState311,modeCandidate311=-1,modeSince311=0
+function screen311(){return preview311?previewState311?.screen||0:remote39&&location.hash==='#tablet1'?2:remote39&&location.hash==='#tablet2'?3:aux31?1:0}
+document.body.classList.toggle('editing39',editing39)
+if(editing39)modal.addEventListener('close',()=>setTimeout(()=>{if(!modal.open&&!modeView39)parent.document.querySelector('dialog')?.close()},100))
+let modeView39=false
+function resize(){
+ const narrow=!modeView39&&!editing39&&innerWidth/innerHeight<1.18
+ const w=narrow?1280:1920,h=narrow?1380:720
+ main.dataset.narrow=narrow?'yes':'no'
+ main.style.width=w+'px';main.style.height=h+'px'
+ main.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/w,innerHeight/h)+')'
+}
+onresize=resize;resize()
+const names=['Space','Atmosphere','Landing','Quantum','Combat','Hangar','Vehicle status','Controls','Systems','Route'],icons=[
+'M12 2v13m-5-5 5 5 5-5M4 20h16M5 13v7m14-7v7',
+'M3 12h18M8 7h8m-8 10h8M4 5v14m16-14v14',
+'M8 15h8M4 15H2m18 0h2M6 12a6 6 0 0112 0v3H6zM12 2v2M3 6l2 2m16-2-2 2M9 19h6',
+'M4 21V4l11-2v19zM15 5h5v16h-5M11 12v1',
+'M5 10h14v11H5zM8 10V7a4 4 0 018 0v3m-4 4v3',
+'M3 18a10 10 0 1118 0M12 15l5-6M5 12l2 1m5-8v2',
+'M12 13v8M8 17l4-4 4 4M7 6a6 6 0 000 9M17 6a6 6 0 010 9M4 3a10 10 0 000 15M20 3a10 10 0 010 15',
+'M3 4h18l-3 6H6zM9 10v11h6V10M6 21h12M12 4V1',
+'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17',
+'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+'M15 4l-8 8 8 8','M9 4l8 8-8 8','M4 5h16v14H4zM8 2v6m8 8v6M2 12h5m10 0h5']
+const icon=(n,w=41)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24"><path d="${icons[n]}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>`
+function say(s){if(modal.open){let node=document.createElement('div');node.textContent=s;node.style.cssText='position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:var(--panel);color:var(--ink);padding:14px 25px;border:1px solid var(--c);pointer-events:none;z-index:10';modal.appendChild(node);setTimeout(()=>node.remove(),1800);return}let el=$('#toast');el.hidden=false;el.textContent=s;clearTimeout(notice);notice=setTimeout(()=>el.hidden=true,1800)}
+const btn=(s,f,c='')=>{
+ if(remote39&&!model.remoteAtlas&&f==='assistant()')return ''
+ if(editing39&&['settings()','editor(editing)','dashboard28()','bar31()','healthPanel32()','motorPanel()'].includes(f))return ''
+ if(!editing39){
+  if(c==='brand31'||c==='strip31')return '<button tabindex="-1" style="pointer-events:none" class="'+c+'">'+s+'</button>'
+  if(/^(settings|bar31|setup29|effects32|limits30|studio31|tuning28|voicePanel|dashboard28|config|editor31|grip32|motors|alerts28)\(/.test(f)||f==='Suit353.wallet()'||f==="Suit353.show('alerts')")return ''
+ }
+ return `<button class="${c}" onclick="${f}">${s}</button>`}
+function pop(title,html){modal.innerHTML='<div class=row>'+title+btn('Close ×','modal.close()')+'</div>'+html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+const txt=(x,y,s,z=20,c=W,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" font-size="${z}">${s}</text>`,
+path=(d,c=D,w=2,f='none')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${f}" stroke-linejoin="round"/>`,
+circle=(x,y,r,c=L,w=2,f='none',more='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${w}" ${more}/>`,
+repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''),
+rot=(a,s)=>`<g transform="rotate(${a})">${s}</g>`,
+read=(...a)=>'<div class=read>'+a.map(([s,v])=>'<div><small>'+s+'</small>'+v+'</div>').join('')+'</div>',
+row=(s,v)=>'<div class=row><small>'+s+'</small>'+v+'</div>',
+val=(s,v)=>'<div class=line>'+s+'<em>'+v+'</em></div>',
+sin=Math.sin,cos=Math.cos,R=Math.round,age=()=>t-start
+function svg(s,h=403){return `<svg width="100%" height="${h}" viewBox="-295 -200 590 400">${s}</svg>`}
+function dial(){return circle(0,0,187,L,1)+circle(0,0,175,L,2)+repeat(4,j=>rot(j*90+45,path('M-19 -178h38',C,3)))+circle(0,0,167,L,1,'var(--bg)')+repeat(72,j=>rot(j*5,path('M0 -167v'+(j%6?6:13),j%6?L:D,j%6?2:3)))}
+function full(){if(navigator.userAgent.includes('QtWebEngine'))return say('Native window • close using the tray menu');if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>say('Use F11 for fullscreen'))}
+let notice,start=0,t=0
+const [key,test]=remote39?['deck',remote39]:location.hash.slice(1).split('!')
+const replay=test==='replay'
+const title=['Space','Atmosphere','Landing','Quantum','Alerts','Landed','Vehicle status','Controls','Systems','Pilot','Weapons','Environment','Drive','Hover','Mission','Braking','Flight computer','Defence','Custom A','Custom B','Custom C','Approach','Stop profile','Fuel range','Trends']
+let pages=[6,0,7],follow=true,mode=0,atmo=false,stable=0,lastShip='',lastDraw='',holdUntil=0,busy=false,brake=0
+let model={},ship={},f={},x={},state={},qt={},power={},alarms=[],shipID=''
+const esc=s=>String(s??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const num=(x,d=0)=>Number.isFinite(x)?x.toFixed(d):'—',pct=v=>v==null?'—':num(v*100)+'%',unit=(n,u,d=0)=>n==null?'—':num(n,d)+' '+u
+const yes=b=>b==null?'—':b?'<i>ON</i>':'OFF',gear=n=>['—','UP','MOVING','DOWN','RAISING'][n]||'—'
+const tools=['Gear','VTOL','Lights','Doors','Locks','Limiter','Ping','ATC','Starmap']
+let kind=0,reason='',currentKey=''
+const overrides=new Map()
+let seatOnly=false,manual353=0
+function switch353(n){
+ if(n===0&&currentKey)overrides.delete(currentKey)
+ manual353=n;prev='';solo=-1
+ if(modal.open)modal.close()
+ apply(model)
+}
+function personal353(){return manual353===1||(!manual353&&!seatOnly&&!model.ship&&(['ON FOOT','EVA','PERSONAL','SEATED'].includes(model.status)||!!model.journey?.suit?.life))}
+function preset353(){return seatOnly?[9,11,14]:layouts[mode]||[6,9,7]}
+
+function classify(){
+ if(manual353>=2){
+  currentKey=ship.class_name||ship.name||'';seatOnly=!model.ship;kind=manual353;reason='Manual dashboard';return
+ }
+ seatOnly=!model.ship && model.status==='SEATED' && model.role===1 &&
+   /^ANVL_(Spartan|Auxilia)_SCItem_Seat_Driver(?:_\d+)?$/i.test(model.seat||'')
+ if(seatOnly){currentKey='';kind=2;reason='Anvil driver seat + pilot role';return}
+ currentKey=ship.class_name||ship.name||''
+ const aux=/auxilia(?![a-z])/i.test((ship.name||'')+' '+(ship.class_name||''))
+ const manual=currentKey&&overrides.get(currentKey)
+ reason=!model.ship?'No vehicle frame':manual?'Manual selection':aux?'Auxilia name / class':'Reported vehicle type'
+ kind=manual||(aux?2:ship.type)
+}
+function setKind(value){
+ manual353=0
+ if(!currentKey)return
+ if(value)overrides.set(currentKey,value);else overrides.delete(currentKey)
+ browsing391.fill(false);pins.fill(false);modal.close();apply(model)
+}
+function info(){
+ const types=['Unspecified','Spacecraft','Ground','Gravlev','Boat']
+ const display=s=>esc(String(s||'—').slice(0,65))
+ pop('VEHICLE DETECTION   /   SNAPSHOT',
+ '<div style="font-size:20px;overflow-wrap:anywhere">'+val('Vehicle',display(ship.name))+val('Class',display(ship.class_name))+
+ val('Reported type',model.ship?display(types[ship.type]||'Unknown')+' ('+num(ship.type)+')':'No vehicle frame')+
+ val('Seat / role',display(model.seat)+' / '+(['Unknown','Pilot','Gunner','Crew'][model.role]||'—'))+
+ val('Active page set',model.ship||seatOnly?contexts[mode]:esc(model.status))+val('Detection source',reason)+'</div>'+
+ (currentKey?'<p><small>OVERRIDE FOR THIS MODEL UNTIL RELOAD</small></p><div class=modes>'+['Auto','Spacecraft','Ground','Gravlev'].map((v,i)=>btn(v,'setKind('+i+')',(overrides.get(currentKey)||0)===i?'sel':'')).join('')+'</div>':seatOnly?'<p>Ground layout from the driver seat. Waiting for vehicle readings.</p>':'<p>No vehicle identifier. Take the driver’s seat and check again.</p>'))
+}
+function chooseMode(){
+ const cfg=model.profile?.prefs.studio
+ const now=performance.now()
+ if(shipID!==lastShip){modeCandidate311=-1;combatUntil=0}
+ if(lastShip!==shipID){lastShip=shipID;atmo=false;stable=0;brake=0}
+ const density=x.atmospheric_density??0
+ const next=atmo?density>.0001:density>=.0005
+ if(next===atmo)stable=0
+ else if(!stable)stable=performance.now()
+ else if(performance.now()-stable>=(cfg?0:650)){atmo=next;stable=0}
+ if(kind===2)return 6
+ if(kind===3)return 7
+ if(state.is_landed){modeCandidate311=-1;return 5}
+ if(model.gunfire>.02)combatUntil=now+4500
+ const active=[true,atmo,[2,3].includes(state.gear),[3,4].includes(qt.state),model.motors?.prediction?.combat||now<combatUntil||alarms.includes('MISSILE')||alarms.includes('HIT')]
+ const desired=(cfg?.order||[3,2,4,1]).find(i=>active[i])??0
+ if(modeCandidate311!==desired){modeCandidate311=desired;modeSince311=now}
+ const delay=cfg?.delays[desired]||0
+ return mode>=0&&mode<=4&&prev==='vehicle'+currentKey+':'+kind&&now-modeSince311<delay?mode:desired
+}
+const contexts=['Space','Atmosphere','Landing','Quantum','Combat','Landed','Ground vehicle','Gravlev']
+const defaults=[[6,16,7],[16,1,7],[16,2,7],[14,3,8],[6,17,10],[8,5,7],[11,12,7],[6,13,11]]
+const copy=x=>x.map(r=>r.slice())
+let layouts=copy(defaults),draft,editing=0,prev='',pins=[false,false,false],held=null
+// A browse is local to one flight context. Only explicit pins survive a mode change.
+const browsing391=[false,false,false]
+function browse391(i,n){
+ pages[i]=(n+title.length)%title.length
+ browsing391[i]=!pins[i]&&pages[i]!==preset353()[i]
+}
+function control312(i){
+ return i>=0&&i<9&&(!(kind===2||kind===3)||i>=2)
+}
+function showPage312(n){
+ if(n===15)return false
+ if(seatOnly)return [9,11,14].includes(n)
+ if(n===12||n===13)return kind===n-10
+ if(n===10)return !!model.combat?.rows?.length
+ if(n===4)return !!ship.annunciators
+ if(n===3&&!Object.keys(qt).length&&mode!==3)return false
+ if([0,1,2,16,21,22,23,24].includes(n)&&!Number.isFinite(x.speed))return false
+ if(n===23&&x.hydrogen_fuel==null)return false
+ if(n===7)return !!model.controls&&model.allowed?.some(control312)
+ if(n===9)return !!model.vitals?.health
+ if(n===17)return !!ship.shields||ship.health!=null
+ if(n===8)return Object.keys(power).length>0
+ if(kind===2||kind===3)return ![1,2,3,5,16,21,22,23,24].includes(n)
+ return true
+}
+function stepPage312(i,dir){
+ for(let j=1;j<=title.length;j++){
+  const n=(shown312()[i]+j*dir+title.length)%title.length
+  if(showPage312(n))return pin(i,n)
+ }
+}
+function pin(i,n){browse391(i,n===15?22:n);modal.close();draw()}
+function keep391(i){pins[i]=true;browsing391[i]=false;modal.close();draw()}
+function follow391(previous){
+ if(mode!==previous)browsing391.fill(false)
+ const preset=preset353()
+ pages=pages.map((n,i)=>pins[i]||browsing391[i]?n:preset[i])
+}
+function release(i){browsing391[i]=false;pins[i]=false;pages[i]=preset353()[i];modal.close();draw()}
+function toggle(){browsing391.fill(false);pins.fill(false);if(model.ship||seatOnly)pages=preset353().slice();draw()}
+function pick(i){pick31(i)}
+function scenes(){pop('OFFLINE REPLAY  /  SELECT SCENE','<div class=grid style="grid-template-columns:repeat(4,1fr)">'+['Space','Aligning','Quantum','Atmosphere','Landing','Landed','Combat','On foot','Ground vehicle','Gravlev','EVA','Boost + brake','Shield loss','Drake test','Low pass','Final approach','Power cycle','Departure','Cannon pair','Repeaters','Mixed battery','3D · four faces','3D · two faces','3D · bubble','Flight training','Defence','Mixer','Damage','Auto cycle'].map((s,i)=>btn(s,'scene('+(i===28?-1:i)+')')).join('')+'</div>')}
+async function scene(i){
+ try{
+ const r=await fetch('/scene',{method:'POST',headers:{'X-Vector':key,'X-Vector-Deck':'1','Content-Type':'application/json'},body:JSON.stringify(i)})
+ if(!r.ok)throw Error()
+ modal.close();toggle()
+ }catch{say('Replay unavailable')}
+}
+let hc,hw
+async function motorCall(op,extra={}){
+ let r=await fetch('/motors',{method:'POST',headers:{'Content-Type':'application/json','X-Vector':key,'X-Vector-Deck':'1'},body:JSON.stringify({op,...extra})})
+ if(!r.ok)throw Error('USB request failed')
+ hw=await r.json()
+}
+async function motors(op='status',extra={}){
+ try{
+ await motorCall(op,extra)
+ if(op==='status'||op==='save'){hc=structuredClone(hw.cfg);motorId=profile.id}
+ motorPanel()
+ if(op==='save')say('Vibration settings saved')
+ }catch{say('Could not apply • check USB and folder permissions')}
+}
+function connectMotor(k){
+ if(!hw[k]){
+ pop('CONFIRM GRIP', '<p>Enable USB vibration output for '+(k==='stick'?'ViperAce F-16 EX with shaker (BEA8)':'dual F-15EX throttle grips (BD64)')+'?</p><p>The base ID cannot confirm the grip revision. Leave unsupported grips off. Stop other vibration software first.</p><div class=modes>'+btn('Back','motorPanel()')+btn('Enable output',"motorOpen('"+k+"')",'on')+'</div>')
+ }else motorOpen(k)
+}
+function motorOpen(k){motors('enable',{stick:k==='stick'?!hw.stick:hw.stick,throttle:k==='throttle'?!hw.throttle:hw.throttle})}
+const brands={
+ "RSI": [
+  "Roberts Space Industries",
+  "#69dcff",
+  "#168ac5",
+  "RSI.svg"
+ ],
+ "Drake": [
+  "Drake Interplanetary",
+  "#ffd069",
+  "#dc7713",
+  "Drake.svg"
+ ],
+ "Anvil": [
+  "Anvil Aerospace",
+  "#cfeea0",
+  "#81a453",
+  "Anvil.svg"
+ ],
+ "Aegis": [
+  "Aegis Dynamics",
+  "#ff9993",
+  "#d64546",
+  "Aegis.svg"
+ ],
+ "Origin": [
+  "Origin Jumpworks",
+  "#ffe2a0",
+  "#b99456",
+  "Origin.svg"
+ ],
+ "Crusader": [
+  "Crusader Industries",
+  "#92bdff",
+  "#3771ed",
+  "Crusader.svg"
+ ],
+ "ARGO": [
+  "ARGO Astronautics",
+  "#ff995b",
+  "#f15b12",
+  "ARGO.svg"
+ ],
+ "MISC": [
+  "Musashi Industrial and Starflight Concern",
+  "#63eddd",
+  "#1a978f",
+  "MISC.svg"
+ ],
+ "Mirai": [
+  "Mirai",
+  "#ff7089",
+  "#e5234a",
+  "Mirai.svg"
+ ],
+ "CNOU": [
+  "Consolidated Outland",
+  "#89f4dc",
+  "#28bd8c",
+  "CNOU.svg"
+ ],
+ "Tumbril": [
+  "Tumbril Land Systems",
+  "#f4d294",
+  "#b6965b",
+  "Tumbril.svg"
+ ],
+ "Greycat": [
+  "Greycat Industrial",
+  "#ffb443",
+  "#e28d13",
+  "Greycat.svg"
+ ],
+ "Kruger": [
+  "Kruger Intergalactic",
+  "#e6eaff",
+  "#8198ba",
+  "Kruger.webp"
+ ],
+ "Esperia": [
+  "Esperia",
+  "#ffab8a",
+  "#b95334",
+  "Esperia.svg"
+ ],
+ "Gatac": [
+  "Gatac Manufacture",
+  "#da9bff",
+  "#9248c5",
+  "Gatac.svg"
+ ],
+ "Aopoa": [
+  "Aopoa",
+  "#ceff65",
+  "#81b90c",
+  "Aopoa.svg"
+ ],
+ "Banu": [
+  "Banu Souli",
+  "#f8c687",
+  "#c98d32",
+  "Banu.svg"
+ ]
+}
+
+const palettes=Object.fromEntries(Object.entries(brands).map(([k,b])=>[k,b[1]]))
+const aliases={RSI:'RSI',AEGS:'Aegis',ANVL:'Anvil',ORIG:'Origin',CRUS:'Crusader',DRAK:'Drake',ARGO:'ARGO',MISC:'MISC',MRAI:'Mirai',MIRAI:'Mirai',CNOU:'CNOU',TMBL:'Tumbril',TUMBRIL:'Tumbril',GRIN:'Greycat',GREY:'Greycat',KRIG:'Kruger',KRGI:'Kruger',ESPR:'Esperia',GAMA:'Gatac',GATC:'Gatac',XNAA:'Aopoa',BANU:'Banu'}
+function identify(s){
+ const name=(s.manufacturer||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(),id=(s.class_name||'').toUpperCase()
+ if(/mirai/i.test(name)||/^MISC_(FURY|PULSE|GUARDIAN)(_|$)/.test(id)&&!name)return 'Mirai'
+ if(aliases[name.toUpperCase()])return aliases[name.toUpperCase()]
+ for(let [k,b] of Object.entries(brands))if(name.split(/[ .-]/)[0]===b[0].split(' ')[0].toLowerCase()||name===k.toLowerCase())return k
+ return aliases[id.split('_')[0]]||''
+}
+let maker='',paletteKey='',audioCtx,stageTimer,previewing=false,phase26='',powerKey='',priorPower=null,candidate=null,sincePower=0
+const overlay=$('#powerScreen')
+function tint26(theme){
+ if(paletteKey===theme)return
+ paletteKey=theme
+ const [_,accent,base]=brands[theme]||['','#9dc2d5','#55859c']
+ function blend(a,b,t){
+  return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')
+ }
+ C=accent;L=blend('#101318',base,.36);W=blend('#ffffff',C,.15);D=blend('#a1a9ad',C,.34);G=blend(C,'#ffffff',.24)
+ let vars={c:C,l:L,d:D,ink:W,g:G,tone:base,bg:blend('#030507',base,.058),panel:blend('#05090f',base,.178),key:blend('#0b1017',base,.265),edge:blend('#172027',C,.37)}
+ for(let [k,v] of Object.entries(vars))main.style.setProperty('--'+k,v)
+}
+const localMarks315=new Set(/*LOCAL_MARKS*/[])
+function mark(k,small=false){
+ if(brands[k]&&!localMarks315.has(brands[k][3]))return small?'':`<span style="font-size:2em;letter-spacing:.08em;color:var(--c)">${esc(brands[k][0])}</span>`
+ return brands[k]?`<img class="${small?'brandIcon':'mark'}" alt="${k}" src="/logos/${brands[k][3]}">`:''
+}
+// Touch activation happens on release. A touch pointerdown is too early.
+function primeSound(event){
+ if(!event.isTrusted||navigator.userActivation?.isActive===false)return
+ if(event.type==='pointerdown'&&event.pointerType!=='mouse')return
+ if(event.type==='keydown'&&(event.key==='Escape'||event.repeat))return
+ try{
+  if(!audioCtx||audioCtx.state==='closed')audioCtx=new AudioContext()
+  if(audioCtx.state==='suspended'||audioCtx.state==='interrupted')audioCtx.resume().catch(()=>{})
+ }catch{}
+}
+for(const type of ['pointerdown','pointerup','touchend','click','keydown']){
+ document.addEventListener(type,primeSound,{capture:true,passive:true})
+}
+function tone26(up){
+ if(aux31||!audioCtx||audioCtx.state!=='running')return
+ let start=audioCtx.currentTime
+ for(let [j,freq] of (up?[392,587.33,784]:[587.33,392,196]).entries()){
+  let osc=audioCtx.createOscillator(),amp=audioCtx.createGain(),t=start+j*.15
+  osc.frequency.value=freq*Math.pow(2,({Drake:-5,Anvil:-3,ARGO:-4,Aegis:-2,Origin:5,Crusader:3,Mirai:7}[paletteKey]||0)/12);osc.connect(amp);amp.connect(audioCtx.destination)
+  amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(.045,t+.024)
+  amp.gain.exponentialRampToValueAtTime(.0001,t+.48);osc.start(t);osc.stop(t+.5)
+ }
+}
+const rows26=[[['powerplants','Power plants'],['coolers','Cooling'],['life_support','Life support'],['gravity_generators','Gravity']],[['engines','Engines'],['sensors','Sensors'],['shield_generators','Shields'],['weapons','Weapons']]]
+function updatePowerRows(){
+ for(let el of overlay.querySelectorAll('[data-pwr]')){
+  let v=power[el.dataset.pwr],label=v==null?'—':v?'ON':'OFF'
+  if(label!==el.textContent){el.textContent=label;el.className=v?'up':''}
+ }
+}
+function end26(back=true){
+ if(profile?.prefs.motion&&!reduced32()&&phase26==='up'&&!previewing&&back&&state.is_landed&&x.speed<2&&!cp.pending&&!alarms.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.querySelectorAll('article').forEach((node,i)=>node.animate([{opacity:.4},{opacity:1}],{duration:250,delay:[70,0,140][i],fill:'backwards'}))
+ }
+ clearTimeout(stageTimer);overlay.hidden=true;overlay.innerHTML='';phase26=''
+ if(previewing){
+  previewing=false
+  tint26(profile?.prefs.theme==='Auto'?maker:profile?.prefs.theme)
+  if(back&&editId===profile?.id)showConfig()
+ }
+}
+function run26(phase,preview=false){
+ if(preview&&model.ship&&(!state.is_landed||!(x.speed<2)||cp.pending||alarms.some(a=>['MISSILE','HIT'].includes(a))))return say('Park before previewing a power sequence')
+
+ end26(false)
+ previewing=preview
+ let up=phase==='up',idle=phase==='idle',pr=preview?editProfile:profile.prefs
+ let brand=preview&&pr.theme!=='Auto'?pr.theme:maker
+ if(preview){modal.close();tint26(brand)}
+ let title=brands[brand]?.[0]||ship.manufacturer||'Unidentified manufacturer'
+ let label=idle?'Standby':up?'Starting displays':'Shutting down'
+ function side(i){
+  return `<div class=module><h2>0${i+1} &nbsp; / &nbsp; ${i?'FLIGHT SYSTEMS':'CORE SYSTEMS'}</h2>${rows26[i].map(([k,s],j)=>`<div class=testrow style="animation-delay:${(j*2+i)*.23}s"><b></b>${s}<strong data-pwr="${k}"></strong></div>`).join('')}</div>`
+ }
+ overlay.className=phase;phase26=phase
+ overlay.innerHTML=`<div class="rail top"><b>${preview?'PREVIEW':replay?'REPLAY':'LIVE'} &nbsp; / &nbsp; VECTOR 3.15.0</b><div></div>${esc((ship.name||ship.class_name||'Display test').slice(0,46))}</div>
+ ${side(0)}<div class=centre>${brands[brand]?'<div class=plate>'+mark(brand)+'</div>':''}<h1>${label}</h1><small>${esc(title)}</small><div class=track><div></div></div></div>${side(1)}
+ <div class="rail bottom">${idle?'Power plants off':'System telemetry'}<div></div><b>${idle?'Tap for instruments':'Tap anywhere to skip'}</b></div>`
+ overlay.hidden=false;updatePowerRows()
+ if(!idle){
+  if(pr.chime)tone26(up)
+  stageTimer=setTimeout(()=>{if(!preview&&!up&&power.powerplants===false)run26('idle');else end26()},up?3800:2550)
+ }
+}
+overlay.onclick=()=>end26()
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)end26()})
+function tick26(){
+ const now=performance.now(),id=model.ship&&model.role===1?(ship.class_name||ship.name||''):''
+ const safe=state.is_landed===true&&Number.isFinite(x.speed)&&x.speed<2&&!alarms.some(a=>['MISSILE','HIT'].includes(a))&&!cp.pending
+ if(previewing){
+  if((editId!==profile?.id)||model.ship&&!safe||!model.ship&&model.status!=='ON FOOT'&&model.status!=='EVA')end26(false)
+  else updatePowerRows()
+  return
+ }
+ if(id!==powerKey){
+  end26(false);powerKey=id;priorPower=candidate=null
+ }
+ if(window.parent!==window||manual353||!model.flying||!id||typeof power.powerplants!=='boolean'||!profile||profile.id!==id){
+  if(phase26)end26(false)
+  candidate=null;return
+ }
+ if(phase26&&(!safe||modal.open||!profile.prefs.sequence))end26(false)
+ const on=power.powerplants
+ if(on!==candidate){candidate=on;sincePower=now}
+ if(phase26)updatePowerRows()
+ if(on===priorPower||now-sincePower<350)return
+ const first=priorPower===null
+ priorPower=on
+ if(!profile.prefs.sequence||modal.open)return
+ if(!safe){
+  if(!first&&!cp.pending)say(on?'Power plants online':'Power plants offline')
+  return
+ }
+ run26(on?'up':first?'idle':'down')
+}
+
+let profile=null,profileKey='',editId='',editProfile=null,fxName='Load',motorId='',group='vehicle',lastRaw={},lit={},nextDiag=0,fetching=false
+const zone=()=>model.motors?.air==='air'?'air':'vac'
+function applyProfile(pr){
+ if(!pr)return
+ const prev31=profile
+ let changed=profileKey!==pr.id+'#'+pr.rev
+ profile=pr
+ if(changed){
+  profileKey=pr.id+'#'+pr.rev
+  const display=screen311()
+  let newer=copy((display>=2?pr.prefs.studio?.tablets[display-2]:display===1?pr.prefs.aux:pr.prefs.layouts)||(display===1?alt31:defaults))
+  newer=newer.map(r=>r.map(k=>k===15?22:k))
+  if(!prev31||prev31.id!==pr.id||prev31.prefs.auto!==pr.prefs.auto||JSON.stringify(newer)!==JSON.stringify(layouts)){
+  const changedLayout=JSON.stringify(newer)!==JSON.stringify(layouts)
+  layouts=newer
+  browsing391.fill(false);pins.fill(false)
+  if(changedLayout&&mode<8)pages=preset353().slice()
+  if(!pr.prefs.auto)pins.fill(true)
+  if(!pr.prefs.auto)pages=layouts[mode]?[...layouts[mode]]:[...layouts[0]]
+  }
+  if(modal.open&&editId&&editId!==pr.id&&!$('#diag')){modal.close();say('Model changed • settings switched')}
+ }
+ maker=seatOnly&&!manual353?'Anvil':identify(ship)
+ if(!previewing)tint26(pr.prefs.theme==='Auto'?maker:pr.prefs.theme)
+ skin31(pr.prefs)
+ const sta=pr.stats[zone()]
+ brake=pr.prefs.manual||(sta.count>=2?sta.rate:0)
+ if(changed&&pr.error)say(pr.error)
+}
+async function savePart(delta,clear=false){
+ let r=await fetch('/profile',{method:'POST',headers:{'Content-Type':'application/json','X-Vector':key,'X-Vector-Deck':'1'},body:JSON.stringify({id:editId,delta,clear})})
+ if(!r.ok)throw Error()
+}
+function slide(label,id,value,min,max,step,u,code){
+ return '<label class=tune><span>'+label+'</span><input type=range min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" oninput="'+code+';this.nextElementSibling.textContent=this.value+\''+u+'\'"><b>'+value+u+'</b></label>'
+}
+function config(){
+ editProfile=structuredClone(profile.prefs)
+ showConfig()
+}
+function showConfig(){
+ let e=editProfile,stats=profile.stats
+ pop('FLIGHT MODEL  /  '+esc(editId.slice(0,40)),
+ slide('Low pass','dist',e.range||model.rangeHint||35,10,100,1,' m','editProfile.range=+this.value')+
+ '<div class=modes><small>MODEL PRESET · '+(model.rangeHint||35)+' m</small>'+btn(e.range?'Restore auto':'Auto range','editProfile.range=0;showConfig()',e.range?'':'on')+'</div>'+
+ slide('Manual braking','manual',e.manual,0,150,1,' m/s²','editProfile.manual=+this.value')+
+ '<div class=modes>'+btn(e.learning?'Learning on':'Learning off','editProfile.learning=!editProfile.learning;showConfig()',e.learning?'on':'')+btn('Clear samples','forgetStats()')+'</div>'+
+ '<div class=modes style="margin:10px 0">'+btn(e.sequence?'Sequence on':'Sequence off','editProfile.sequence=!editProfile.sequence;showConfig()',e.sequence?'on':'')+btn(e.chime?'Chime on':'Chime off','editProfile.chime=!editProfile.chime;showConfig()',e.chime?'on':'')+btn('Preview startup',"run26('up',true)")+btn('Preview shutdown',"run26('down',true)")+'</div>'+
+ '<div class=modes>'+['vac','air'].map(k=>'<span>'+(k==='vac'?'Space':'Air')+' · '+stats[k].count+' samples · '+unit(stats[k].rate,'m/s²',1)+'</span>').join('')+'</div><br><div class=modes>'+btn('Back','editor(editing)')+btn('Save profile','keepProfile()','on')+'</div>')
+}
+async function keepProfile(){
+ let {manual,learning,range,sequence,chime}=editProfile
+ try{await savePart({manual,learning,range,sequence,chime});modal.close();say('Model profile saved')}catch{say('Save failed • check model and folder')}
+}
+async function forgetStats(){try{await savePart({},true);modal.close();say('Flight learning cleared')}catch{say('Reset failed')}}
+function motorPanel(){
+ const rows=['stick','left','right'].map((k,i)=>'<div class=modes>'+slide(['Stick','Left throttle','Right throttle'][i],k,hc[k],0,100,1,'%','hc.'+k+'=+this.value')+'<button style="width:195px" '+((i?hw.throttle:hw.stick)?'':'disabled')+' onclick="motors(\'test\',{i:'+i+'})">TEST '+['STICK','LEFT','RIGHT'][i]+'</button></div>').join('')
+ pop('ORION 2  /  '+esc(hw.note),'<div class=modes style="margin:12px 0">'+btn('Devices','grip32()')+btn('Scan USB',"motors('scan')")+btn('Stick '+(hw.stick?'ON':'OFF'),"connectMotor('stick')",hw.stick?'on':'')+btn('Throttle '+(hw.throttle?'ON':'OFF'),"connectMotor('throttle')",hw.throttle?'on':'')+btn('Stop all',"motors('stop')",'danger')+'</div>'+rows+
+ '<div class=modes style="margin:14px 0">'+btn(hc.space?'Space FX on':'Space silent','hc.space=!hc.space;motorPanel()',hc.space?'on':'')+btn(hc.spaceG?'G in space · on':'G in space · off','hc.spaceG=!hc.spaceG;motorPanel()',hc.spaceG&&hc.space?'on':'')+btn('Mixer','mix30()')+btn('Tune effects','effectPanel()','sel')+'</div>'+
+ '<div id=levels></div><div class=modes>'+btn('Back','editor(editing)')+(replay?btn('Preview collapse','confirmDemo()'):'')+btn('Save settings',"motors('save',{cfg:hc,id:motorId})",'on')+'</div><small>TESTS USE SAVED LIMITS UP TO 35% · SPACE SILENT OVERRIDES G IN SPACE</small>')
+ levels()
+}
+function confirmDemo(){pop('REPLAY  /  MOTOR TEST','<p>Trigger a real shield collapse pulse on all enabled grips at saved intensity, up to 100%?</p><div class=modes>'+btn('Cancel','motorPanel()')+btn('Play once',"motors('preview',{id:motorId})",'danger')+'</div>')}
+function levels(){
+ const el=$('#levels'),m=model.motors
+ if(m&&$('#mix30live'))update($('#mix30live'),['Stick','Throttle'].map((n,i)=>val(n+' · '+(m.leaders[i]||'Quiet'),num(100*m.dips[i])+'% attenuation')).join('')+val('Airframe timing',num(m.mass,2)+'×'))
+ if(!el||!m)return
+ el.innerHTML='<div class=row><small>CALCULATED  /  '+(m.active.join(' + ')||'IDLE')+'</small><em>'+m.output.map(v=>R(v/2.55)+'%').join(' · ')+'</em></div>'
+}
+const descriptions={VTOL:'Pulse on VTOL transition.',Missile:'Triple pulse on missile warning.',Idle:'Landed engine rumble. Set a grip above zero to enable.',Angular:'Angular resistance and damping mapped to vibration. Off by default.',Linear:'Linear resistance and damping mapped to vibration. Off by default.',Travel:'Gear motor while the landing gear is moving.',Instability:'Simulated engine roughness based on hull damage below 65%.',Recharge:'Shields have returned to full after dropping below 90%.',Critical:'Double pulse at or below the model hull limit.',Reentry:'Air pressure rumble while descending faster than 30 m/s.',Liftoff:'A rising kick as the landing gear leaves the surface.',Skim:'Proximity rumble below the profile height. Onset sets the minimum speed.',Load:'Load above onset ramps up to full strength at the upper G limit.',Shaker:'Simulator stick shaker signal in atmosphere.',Accel:'Estimated rate of speed increase. Fades after onset.',Brake:'Estimated speed loss, including reverse thrust. No key binding.',Boost:'Initial kick plus sustained thrust while boost is engaged.',Buffet:'Simulated airframe vibration from estimated dynamic pressure.',Recoil:'Gunfire pulses capped by weapon cadence. Tune RPM in Preferences → Weapons.',Impact:'Shield loss per update or incoming hit indicator.',Collapse:'All grips surge, then fade in uneven pulses as shields reach zero.',Damage:'Loss of vehicle health per update.',Gear:'Double clunk as landing gear finishes moving.',Touchdown:'Landing impact scales with the last descent rate.',Spool:'Rising rumble when quantum alignment starts.',Entry:'Surge as quantum travel begins. Cruise falls silent after the pulse.',Arrival:'Fading rumble when quantum transit ends.',Start:'Engine start ramp.',Stop:'Engine shutdown fade.'}
+function effectPanel(){
+ let k=fxName,v=hc.fx[k],idx=['Load','Accel','Brake','Shaker','Buffet','Recoil','Impact','Damage','Touchdown','Skim'].indexOf(k)
+ let unitName=[' g',' g',' g','',' kPa','',' %',' %',' m/s',' m/s'][idx],max=[Math.min(10,hc.fullG-.1),10,10,1,50,1,20,20,10,40][idx]
+ let set='hc.fx[fxName]'
+ pop('EFFECTS  /  '+k.toUpperCase(),'<div class=fxbody><div class=fxnames>'+Object.keys(descriptions).filter(n=>!['Angular','Linear','Shaker','Recoil'].includes(n)||model.channels?.includes(n)).map(n=>btn(n,"fxName='"+n+"';effectPanel()",n===k?'sel':'')).join('')+'</div><div class=fxright><p>'+descriptions[k]+'</p>'+
+ slide('Stick','',v[0],0,100,1,'%',set+'[0]=+this.value')+slide('Throttles','',v[1],0,100,1,'%',set+'[1]=+this.value')+
+ slide(['Idle','Angular','Linear','Load','Brake','Shaker','Buffet','Skim','Travel','Instability','Critical','Reentry'].includes(k)?'Response':'Duration','',v[2],20,3000,10,' ms',set+'[2]=+this.value')+
+ (idx>=0?slide('Onset','',v[3],0,max,idx===3||idx===5?.01:.1,unitName,set+'[3]=+this.value'):'')+
+ (k==='Load'?slide('Full strength','',hc.fullG,2,20,.1,' g','hc.fullG=+this.value'):'')+
+ '</div></div><div class=modes>'+btn('Back','motorPanel()')+(replay?btn('Preview','fxDemo()'):'')+btn('Mute effect','hc.fx[fxName][0]=hc.fx[fxName][1]=0;effectPanel()')+btn('Save settings',"saveEffects()",'on')+'</div>')
+}
+function saveEffects(){if(hc.fullG<=hc.fx.Load[3])return say('Full G must exceed onset');motors('save',{cfg:hc,id:motorId})}
+// A native select popup would be a separate HWND, outside the panel guard.
+function panelChoice293(select){
+ if(!select.isConnected||select.disabled||document.getElementById('choice293'))return
+ const dlg=document.createElement('dialog')
+ dlg.id='choice293'
+ const bar=document.createElement('div'),close=document.createElement('button')
+ bar.className='row';bar.textContent='SELECT OPTION'
+ close.textContent='Cancel';close.onclick=()=>dlg.close()
+ bar.append(close);dlg.append(bar)
+ const list=document.createElement('div');list.className='scroll'
+ for(const option of select.options){
+  const item=document.createElement('button')
+  item.disabled=option.disabled;item.textContent=option.textContent
+  item.style.cssText='width:100%;margin:6px 0;padding:10px;text-transform:none;overflow-wrap:anywhere'
+  if(option.selected)item.className='sel'
+  item.onclick=()=>{
+   dlg.close()
+   if(!select.isConnected||option.selected)return
+   select.selectedIndex=option.index
+   for(const name of ['input','change'])select.dispatchEvent(new Event(name,{bubbles:true}))
+  }
+  list.append(item)
+ }
+ dlg.append(list);document.body.append(dlg)
+ dlg.onclose=()=>dlg.remove()
+ dlg.showModal();list.querySelector('.sel')?.scrollIntoView({block:'center'})
+}
+document.addEventListener('mousedown',e=>{
+ if(model?.touchPanel&&e.target instanceof HTMLSelectElement)e.preventDefault()
+},true)
+document.addEventListener('click',e=>{
+ if(model?.touchPanel&&e.target instanceof HTMLSelectElement){
+  e.preventDefault();panelChoice293(e.target)
+ }
+},true)
+
+function touchReport293(){
+ const a=model.touchPanel
+ return a?row(a.error?'TOUCH ERROR':'WINDOW TOUCH ISOLATION',esc(a.error||a.taps+' contacts · '+a.moves+' moves · '+(a.promoted||0)+' filtered · '+(a.focus||''))):row('STANDARD TOUCH','Desktop input')
+}
+function diagnostics(){
+ lastRaw={};lit={};nextDiag=0
+ pop('LIVE DIAGNOSTICS  /  '+esc(model.status),'<div id=touch293>'+touchReport293()+'</div><div class=groups>'+['vehicle','actor','weapons','force_feedback','game','events','header','turret','computed'].map(g=>btn(g.replace('_',' '),"group='"+g+"';diagnostics()",group===g?'sel':'')).join('')+'</div><div id=diag class=scroll></div>')
+ refreshDiag()
+}
+async function refreshDiag(){
+ let el=$('#diag');if(!el||fetching||Date.now()<nextDiag)return
+ if($('#touch293'))$('#touch293').innerHTML=touchReport293()
+ nextDiag=Date.now()+220;fetching=true
+ try{
+ let raw=group==='computed'?{computed:{...model.motors,cfg:undefined,braking:model.profile.stats}}:await (await fetch('/diagnostics',{headers:{'X-Vector':key},signal:AbortSignal.timeout(1200)})).json()
+ if(el!==$('#diag'))return
+ let items={},top=el.scrollTop
+ function walk(v,k){if(v&&typeof v==='object')Object.entries(v).forEach(([a,b])=>walk(b,k?k+'.'+a:a));else if(v!==undefined)items[k]=String(v)}
+ if(group==='force_feedback'&&!raw.force_feedback){
+  const live=!!raw.game
+  el.innerHTML=live?'<p class=amb>No force-feedback data from the game.</p><p>The 5.0 SDK lists this feed as unfilled. Gunfire, stick shaker and axis feedback are unavailable. Other flight effects use separate readings.</p>'+btn('Recoil settings','tuning28()','sel'):'<p>Waiting for a fresh game frame.</p>'
+  return
+ }
+ walk(raw[group],'')
+ el.innerHTML=Object.entries(items).map(([k,v])=>{if(k in lastRaw&&v!==lastRaw[k])lit[k]=Date.now()+650;return '<div class=line style="color:'+(lit[k]>Date.now()?G:D)+'"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>'}).join('')||'<p>No fields reported in this frame.</p>'
+ el.scrollTop=top;lastRaw=items
+ }catch{el.textContent='Feed unavailable'}finally{fetching=false}
+}
+let limitsDraft
+function limits30(reset=true){
+ if(reset){if(!profile)return say('Waiting for profile');editId=profile.id;limitsDraft=structuredClone(profile.prefs.advisory)}
+ const d=limitsDraft
+ pop('FLIGHT COMPUTER  /  MODEL LIMITS',
+ [['brake','Brake margin',1,15,' s'],['seconds','Shield failure',2,30,' s'],['shield','Shield low',1,90,'%'],['hull','Hull low',1,90,'%'],['switch','Combat loss',1,20,' pts']].map(([k,s,l,h,u])=>slide(s,k,d[k],l,h,1,u,'limitsDraft.'+k+'=+this.value')).join('')+
+ '<p>Combat loss counts points lost within 3 seconds. Gear and quantum take priority. Gunfire and game alerts still use the existing combat rules.</p><div class=modes>'+
+ btn('Damage switch · '+(d.auto?'on':'off'),'limitsDraft.auto=!limitsDraft.auto;limits30(false)',d.auto?'on':'')+
+ btn('Atlas estimates · '+(d.speech?'on':'off'),'limitsDraft.speech=!limitsDraft.speech;limits30(false)',d.speech?'on':'')+btn('Save limits','saveLimits30()','sel')+'</div>')
+}
+async function saveLimits30(){
+ try{await savePart({advisory:limitsDraft});modal.close();say('Model limits saved')}catch{say('Check active vehicle and try again')}
+}
+function mix30(){
+ pop('ORION 2  /  PRIORITY MIXER',slide('Master output','',hc.master,0,100,1,'%','hc.master=+this.value')+slide('Ducking','',hc.duck,0,100,1,'%','hc.duck=+this.value')+
+ '<p>Ducking softens lower priority effects during stronger cues. Each grip keeps its own output limit. Live values use saved settings.</p><div id=mix30live></div><div class=modes style="margin-top:18px">'+btn('Back','motorPanel()')+btn('Airframe','shapePanel()')+btn('Tune effects','effectPanel()')+btn('Save settings','saveEffects()','sel')+'</div>')
+ levels()
+}
+function cells30(c,cl=''){
+ return '<div class="cells30 '+cl+'">'+c.map(([s,v,k])=>'<div class="'+(k||'')+'"><small>'+s+'</small><b>'+v+'</b></div>').join('')+'</div>'
+}
+function computer30(def){
+ const p=model.motors?.prediction,a=profile.prefs.advisory,f=p?.flight
+ const head=row(def?'DEFENCE  /  INTEGRITY':'FLIGHT  /  '+(!f?'STANDBY':f.qt?'QUANTUM':f.land?'LANDED':f.zone==='air'?'ATMOSPHERE':'SPACE'),def?btn('Limits','limits30()'):btn('Envelope','envelope38()'))
+ return '<div class=comp30>'+head+(!f?row('AWAITING FRESH PILOT DATA','—'):def?defence30(p,a):flight30(f,a))+'</div>'
+}
+function flight30(f,a){
+ const time=n=>unit(n,'s',1),acc=n=>unit(n,'m/s²',1)
+ const braking=f.manual?'Manual':f.brake?'Learned':'Learning'
+ const warn=f.margin!=null&&f.margin<=a.brake
+ const adjacent=solo<0&&pages.includes(1)
+ const strip=profile?.prefs.studio?.bars[screen311()]?.map(i=>fields28[i])||opt().bar
+ const dynamics=[['Speed change',acc(f.accel)],['Typical accel',acc(f.typical)]]
+ if(adjacent)dynamics.push(['Dynamic pressure',unit(f.pressure,'kPa',1)])
+ else dynamics.push(['Air density',unit(x.atmospheric_density,'kg/m³',3)])
+ const descent=adjacent?[['Terrain closure',unit(f.closure,'m/s',1)],['Sink limit',unit(f.sinkLimit,'m/s',1)],['Est. contact',time(f.contact)]]:[['Radar AGL',unit(f.agl,'m')+Forecast311.hint(2)],['Vertical',unit(f.vs,'m/s',1)+Forecast311.hint(3)],['Est. contact',time(f.contact)]]
+ const available=(items,cl)=>{
+  const values=items.filter(([,v])=>v!=null&&!String(v).startsWith('—'))
+  return values.length?cells30(values,cl+' measured312'):''
+ }
+ return available([['Speed',unit(f.speed,'m/s')+Forecast311.hint(1)],['Est. stop',f.distance>=10000?unit(f.distance/1000,'km',1):unit(f.distance,'m')],['Stop time',time(f.stop)]],'big30')+
+ row('BRAKING  /  '+braking.toUpperCase()+' · '+f.samples+' RUNS',f.brake?'<em>'+acc(f.brake)+'</em>':'')+
+ available(dynamics,'flight30')+
+ (f.burn||!strip.includes('H₂')?available([['Hydrogen',unit(f.fuel,'%',1)],['Burn · '+(f.recent?'live':f.burn?'saved':'avg'),unit(f.burn,'%/min',2)],['Endurance',unit(f.minutes,'min',1)]],'flight30'):'')+
+ (f.agl!=null?(row('DESCENT  /  +'+(profile?.prefs.studio?.seconds||5)+'s  ·  '+(f.vertical?'LEARNED BRAKE':'LEARNING BRAKE'),f.vertical?'<em>'+acc(f.vertical)+'</em>':'')+
+ (f.agl!=null?available(descent,'flight30'):'')+
+ (f.margin!=null?row('EST. BRAKING MARGIN','<b class="'+(warn?'hot30':'')+'">'+(f.margin!=null&&f.margin<=0?'BRAKE NOW':time(f.margin))+'</b>'):'')+
+ '<div class=note30>'+(f.vertical?'Assumes steady descent and level terrain.':'Learn with two sustained descent recoveries.')+'</div>' ):'')
+}
+function defence30(p,a){
+ const sh=p.shield,pc=n=>n==null?'—':num(n)+'%',low=(n,l)=>n!=null&&n<=l?'hot30':''
+ const rate=r=>r.rate==null?'—':(r.rate>0?'+':'')+num(r.rate,1)+'/s'
+ const eta=r=>r.eta==null?'—':(r.rate>0?'Full ':'Fail ')+num(r.eta,1)+' s'
+ const cap=(x,y)=>'<div class=caption30>'+x+y+'</div>'
+ let lines=''
+ for(const [j,col] of [[2,'#ffc362'],[1,'var(--c)']]){
+  let d='',draw=false
+  for(const r of p.history){if(r[j]==null){draw=false;continue}d+=(draw?'L':'M')+num(590-r[0]*9.8,1)+' '+num(74-r[j]*.7,1);draw=true}
+  lines+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="3"/>'
+ }
+ const faces=p.faces.map(r=>{
+  const hit=p.worst===r.name
+  return '<div class="line30 '+(low(r.value,a.shield)||(hit?'amb':''))+'"><span>'+(hit?'▸ ':'')+r.name+'</span><div><div style="width:'+(r.value||0)+'%"></div></div><b>'+pc(r.value)+'</b><span style="text-align:right">'+rate(r)+'</span><b class="'+(r.eta&&r.rate<0&&r.eta<=a.seconds?'hot30':'')+'">'+eta(r)+'</b></div>'
+ }).join('')
+ return cells30([['Shield',pc(sh.value),low(sh.value,a.shield)],[p.online?rate(sh)+'  · EST.':'Offline',eta(sh),sh.rate<0&&sh.eta&&sh.eta<=a.seconds?'hot30':''],['Hull',pc(p.hull),low(p.hull,a.hull)]],'big30')+
+ (faces?cap('<small>Faces · points/s</small>',p.worst?'<span class=amb>HEAVIEST LOSS · '+p.worst.toUpperCase()+'</span>':'<small>LAST 3 S</small>'):'')+
+ '<div style="max-height:146px;overflow:auto">'+faces+'</div>'+
+ cap('<span><em>SHIELD</em>　<span style="color:#ffc362">HULL</span></span>','<small>60 S  /  '+Math.floor(p.span)+' S RECORDED</small>')+
+ '<svg class=chart30 viewBox="0 0 592 78" preserveAspectRatio="none"><path stroke="var(--l)" d="M0 4H592M0 39H592M0 74H592M296 0V78M493 0V78"/>'+lines+'</svg>'+
+ cap('<small>Loss · percentage points</small>','<small>SHIELD / HULL</small>')+
+ cells30(p.losses.map(([s,h],i)=>[[10,30,60][i]+' s', '<em>'+(sh.value==null?'—':num(s,1))+'</em> / <span style="color:#ffc362">'+(p.hull==null?'—':num(h,1))+'</span>']))
+}
+function brakePage(){
+ let rate=brake,vel=x.speed,m=model.motors,st=profile.stats[zone()]
+ return row('BRAKING  /  '+(zone()==='air'?'AIR':'SPACE'),'<em>'+(profile.prefs.manual?'MANUAL':rate?'LEARNED':'LEARNING')+'</em>')+
+ val('Speed',unit(vel,'m/s',1))+val('Speed change',m.fresh?unit(m.acceleration,'m/s²',1):'—')+
+ val('Braking rate',rate?unit(rate,'m/s²',1):'—')+val('Estimated stop',rate&&vel!=null?unit(vel*vel/(2*rate),'m'):'—')+val('Time to stop',rate&&vel!=null?unit(vel/rate,'s',1):'—')+
+ val('Samples',st.count+' / 9')+val('Dynamic pressure',m.fresh?unit(m.pressure,'kPa',1):'—')
+}
+function settings(){if(!profile)return say('Waiting for link');editId=profile.id;draft=copy(layouts);editing=model.ship||seatOnly?mode:0;editor(editing)}
+function editor(n){editor31(n)}
+function changePage(i){pick31(i,true)}
+async function saveLayouts(){
+ const pending=copy(draft)
+ try{await savePart(aux31?{aux:pending}:{layouts:pending});layouts=pending;toggle();modal.close();say('Layouts saved for this model')}
+ catch{say('Save failed • check active vehicle')}
+}
+window.getDirector39=()=>model?.director39
+function init(){if(preview311){
+ function renderPreview(){
+  previewState311=parent.studioPreview311?.()
+  if(!previewState311)return
+  apply(previewState311.frame)
+ }
+ renderPreview();return setInterval(renderPreview,180)
+ }if(remote39)return stream39();if(!key)return apply({status:'OPEN VECTOR LIVE'});poll()}
+function ratio(gauge){
+ if(!Number.isFinite(gauge?.current)||!Number.isFinite(gauge?.max)||gauge.max<=0)return null
+ return Math.min(1,Math.max(0,gauge.current/gauge.max))
+}
+function box(s,v){return '<div><small>'+s+'</small>'+v+'</div>'}
+let supply=[null,null,null,null],editingSupply=[],slot=0,numstr=''
+const fields=['Rounds loaded','Reserve rounds','Used SCU','Capacity SCU']
+function tracker(){editingSupply=supply.slice();editItem(0)}
+function editItem(n){slot=n;numstr=String(editingSupply[n]??'');pad()}
+function pad(){pop('MANUAL LOADOUT   /   THIS SESSION ONLY','<div class=edit>'+fields.map((s,i)=>btn(s+'<br>'+(i===slot?numstr||'—':editingSupply[i]??'—'),'editItem('+i+')',i===slot?'sel':'')).join('')+'</div><div class=grid>'+['1','2','3','4','5','6','7','8','9','.','0','⌫'].map((s,j)=>btn(s,'digit('+j+')')).join('')+'</div><div class=modes>'+btn('Clear all','editingSupply=[null,null,null,null];editItem(0)')+btn('Save loadout','keepSupply()','on')+'</div><small id=error></small>')}
+function digit(i){let c='123456789.0'[i];if(i===11)numstr=numstr.slice(0,-1);else if(numstr.length<9&&(c!=='.'||slot>=2&&!numstr.includes('.')))numstr+=c;editingSupply[slot]=numstr&&numstr!=='.'?Number(numstr):null;pad()}
+function keepSupply(){if(editingSupply[3]!=null&&editingSupply[2]>editingSupply[3])return $('#error').textContent='Used space exceeds capacity';supply=editingSupply.slice();modal.close();draw()}
+function extra(n){
+ if(n===10)return guns28()
+ if(n===11){let e=model.env||{},v=model.vitals||{};return row('LOCAL CONDITIONS',esc(model.location?.at(-1)?.slice(0,19)||'—'))+val('Outside',unit(e.external_temperature,'°C',1))+val('Breathable air',e.breathable_atmosphere==null?'—':e.breathable_atmosphere?'YES':'NO')+val('Gravity',unit(v.gravity,'g',2))+val('Pressure',unit(v.pressure,'atm',2))+val('Radiation rate',num(e.ambient_radiation_rate,3))+val('Armistice',yes(model.safe))+val('CrimeStat',model.crime??'—')}
+ if(n===14)return journey32()
+ const hover=n===13,col=C
+ let s=dial()+txt(0,-85,'HDG  '+num(x.heading)+'°',22,col)+txt(0,-22,hover?'RADAR ALT · M':'SPEED · KM/H',18,D)+txt(0,50,hover?num(x.radar_altitude,1):num(x.speed*3.6),61,W)+txt(0,99,unit(x.speed,'m/s',1),22,col)
+ if(Number.isFinite(x.heading))s+=rot(x.heading,path('M0 -170l-10 22h20Z',col,2,col))
+ return row(hover?'GRAVLEV':'DRIVE',esc(ship.name?.slice(0,20)))+svg(s)+read(hover?['VERTICAL',unit(x.vertical_speed_indicator,'m/s',1)]:['LIGHTS',yes(ship.lights_enabled)],['BOOST',pct(x.boost?.reserves)],['HULL',pct(ship.health)])
+}
+function apply(d){
+ const previousMode391=mode
+ if(manual353&&(!d.seated||model.seat&&d.seat&&model.seat!==d.seat)){
+  manual353=0;prev='';solo=-1
+ }
+ model=d;ship=d.ship||{};shipID=ship.class_name||'';f=ship.flight||{};x=f.instruments||{};state=f.state||{};qt=ship.quantum_travel||{};power=ship.power||{}
+ alarms=Object.entries(ship.annunciators||{}).filter(([,v])=>v>=3).sort((a,b)=>b[1]-a[1]).map(([k])=>({misl:'MISSILE',hit:'HIT',prox:'PROXIMITY',pwr:'POWER',wpn:'WEAPONS',thr:'THRUST',shld:'SHIELDS',qdrv:'QUANTUM',cool:'COOLING',radr:'RADAR'}[k]||'ALERT'))
+ classify();mode=seatOnly?(kind===3?7:6):d.ship?chooseMode():9
+ if(!d.ship){lastShip='';stable=0;atmo=false}
+ if(preview311&&previewState311)mode=previewState311.mode
+ applyProfile(d.profile)
+ Forecast311.observe()
+ let identity=seatOnly?'seat:'+model.seat:d.ship?'vehicle'+currentKey+':'+kind:d.status
+ if(prev!==identity){solo=-1;offset28=0;combatUntil=0;browsing391.fill(false);pins.fill(profile?.prefs.auto===false);if(mode<8)pages=preset353().slice();prev=identity;if(!d.ship&&!seatOnly)pages=[6,9,7]}
+ if(d.ship||seatOnly)follow391(previousMode391)
+ sample29();axisTick29()
+ if(preview311){pages=preset353().slice();cp=d.copilot||{}}else copilotTick(d.copilot)
+ graphUpdate28()
+ tick26()
+ draw()
+}
+function update(el,html){if(el._last!==html && !(el.matches(':active')&&el.querySelector('button:active'))){el.innerHTML=html;el._last=html}}
+function shown312(){
+ if(!preview311&&(model.ship||seatOnly)){
+  const used=new Set(pages.filter(showPage312))
+  return pages.map(n=>{
+   if(n===15&&showPage312(22))return 22
+   if(showPage312(n))return n
+   const choices=seatOnly?[9,11,14]:n===7?[8,14,11,9,6]:n===10?[4,8,14,11,9]:[16,6,14,11,9,8,4]
+   const backup=choices.find(v=>showPage312(v)&&!used.has(v))??choices.find(showPage312)??14
+   used.add(backup);return backup
+  })
+ }
+ return pages
+}
+function draw(){
+ const requested=pages
+ pages=shown312()
+ try{draw312()}finally{pages=requested}
+}
+function draw312(){
+ let person=personal353()
+ if(!person&&modal.open&&$('#detail353')){
+  if(editing39&&$('#detail353').dataset.panel==='alerts')Suit353.detail('alerts')
+  else modal.close()
+ }
+ $('#quick353').hidden=!model.seated||(!manual353&&!!model.ship&&kind===1&&model.flying)
+ update($('#quick353'),['Auto','On foot','Ground','Grav-lev'].map((v,i)=>btn(v,'switch353('+i+')',i===manual353?'current353':'')).join(''))
+ $('#personal').hidden=!person
+ $('#short39').hidden=person||modeView39||editing39
+ if(!$('#short39').hidden)update($('#short39'),pages.map((p,i)=>btn((solo===i?'Restore':'0'+(i+1)+' · '+esc(title[p])),'expand28('+(solo===i?-1:i)+')',solo===i?'on':'')).join('')+btn('Flight Director','openDirector()'))
+ $('header').style.display=$('section').style.display=person?'none':''
+ main.className=mode===6?'drive':mode===7?'hover':''
+ fx28();refresh38()
+ if(person){clean29();Suit353.render();return}
+ let c=f.settings?.ifcs_coupled,nav=['—','NAV','SCM','STEALTH'][ship.master_mode?.mode]||'—'
+ let tag=manual353?(replay?'REPLAY · MANUAL':'MANUAL'):replay?'REPLAY':seatOnly?'LIVE':model.ship?'LIVE':model.status||'LINK'
+ let status=model.motors?.prediction?.flight?.terrainWarn?'<span class=danger>▲ TERRAIN</span>':seatOnly?'<span class=amb>SEAT ONLY</span>':alarms.length?'<span class=danger>▲ '+alarms[0]+'</span>':model.ship?'<i>● '+(model.controls&&model.allowed?.length?'MANUAL':'READ ONLY')+'</i>':'<small>STANDBY</small>'
+ update($('header'),head31(tag,nav,c,status))
+ $('section').classList.toggle('solo28',solo>=0)
+ const widths=solo<0&&main.dataset.narrow!=='yes'&&profile?.prefs.studio?.widths[screen311()]?.[mode]
+ const split=widths&&widths.join()!= '33,34,33'
+ const columns=split?widths.map(v=>v+'%').join(' '):''
+ if(main.dataset.columns!==columns){
+  main.dataset.columns=columns;$('section').style.gridTemplateColumns=columns
+  $('section').querySelectorAll('article').forEach((node,i)=>{
+   node.style.minWidth='0'
+   node.style.width=split?'640px':''
+   node.style.transformOrigin='top left'
+   node.style.transform=split?'scaleX('+(widths[i]*.03)+')':''
+  })
+ }
+ pages.forEach((n,i)=>{
+ let a=document.querySelectorAll('article')[i]
+ a.hidden=solo>=0&&solo!==i;if(a.hidden)return
+ const emergency=critical32()&&solo<0&&i===pins.findIndex((v,j)=>!v&&![2,7].includes(pages[j]))
+ transition31(a,emergency?-1:n)
+ update(a.lastElementChild,emergency?foot31(i,n).replace('<span>'+title[n]+'</span>','<span>Emergency</span>'):foot31(i,n))
+ if(emergency)update(a.firstElementChild,emergency32())
+ else if(n!==6||!status29(a.firstElementChild))update(a.firstElementChild,page(n))
+ })
+ clean29()
+}
+function shield(){
+let faces=ship.shields?.faces||[],v=faces.length===4?[faces[0],faces[3],faces[1],faces[2]]:faces.length===2?[faces[0],null,faces[1],null]:[faces[0]??ship.shields?.level,null,null,null]
+let s=circle(0,0,144,L,1)+path('M-190 0H190M0 -153V153',L,1)
+for(let k=0;k<4;k++){let level=faces.length===4?v[k]:faces.length===2?faces[k<2?0:1]:v[0]
+s+=rot(k*90-(faces.length===2?84:39),repeat(20,j=>rot(j*4,path('M0 -150v-11',j<Math.round(level*20)?(level<.35?A:C):L,7))))}
+let half=path('M0 -129L13 -113 22 -66 35 -33 95 -9 95 21 40 12 34 47 94 77 94 99 19 85 13 111H0',C,2,'var(--key)')+path('M0 -115L9 -98 13 -65 0 -49M0 85H18L23 40 15 -17 0 -40M20 -55L30 -8 70 6M26 54L73 82M0 65H19M0 -8H16M0 28H20',D,1.5)+[-86,42].map(y=>`<g transform="translate(67 ${y})">`+path('M-15 12L-9 0H9L15 12V65L10 73H-10L-15 65Z',C,2,'var(--key)')+path('M-14 16H14M-14 55H14M-9 22H9V49H-9ZM0 0V-13',D,1.5)+path('M-10 76H10',G,4)+'</g>').join('')
+if(kind===2)half=path('M0 -104H42L54 -88V95H0',C,2,'var(--key)')+path('M0 -67H38L31 -20H0M0 12H39V83H0M55 -78H70V-35H55M55 28H70V77H55',D,3)
+if(kind===3)half=path('M0 -121L19 -74 20 -32 58 -61 49 16 25 32 22 92 10 111H0',C,2,'var(--key)')+path('M0 -53L12 -38V26H0M0 46H14L9 88H0',D,2)
+return svg(s+half+'<g transform="scale(-1 1)">'+half+'</g>'+v.map((z,i)=>z==null?'':txt([0,223,0,-223][i],[-172,9,194,9][i],pct(z),25)).join(''))}
+const label=['POWER','WEAPONS','THRUST','SHIELDS','COOLING','QUANTUM','RADAR','PROXIMITY','HIT','MISSILE']
+function page(n){
+ if(n===9){let v=model.vitals||{};return row('PILOT',esc(model.status))+'<div class=list>'+['health','oxygen','hunger','thirst'].filter(k=>v[k]?.max).map(k=>val(k.toUpperCase(),pct(v[k].current/v[k].max))).join('')+'</div>'}
+ if(seatOnly){
+  if(n===11||n===14)return extra(n)
+  if(n===7)return row('QUICK CONTROLS','<span class=amb>LOCKED</span>')+'<div class=grid>'+tools.map((s,i)=>'<button disabled>'+icon(i)+s+'</button>').join('')+'</div>'
+  if(n===12||n===13)return row(n===13?'GRAV-LEV':'DRIVE','<em>'+(manual353?'MANUAL':'SEAT ONLY')+'</em>')+svg(dial()+txt(0,-63,n===13?'RADAR ALT · M':'SPEED · KM/H',18,D)+txt(0,12,'—',55,A)+txt(0,70,'NO VEHICLE DATA',17,A))+read(['DRIVER HP',pct(ratio(model.vitals?.health))],['OXYGEN',pct(ratio(model.vitals?.oxygen))],['PULSE',unit(model.vitals?.heart_rate,'bpm')])
+  return row(kind===3?'GRAV-LEV':'GROUND VEHICLE','<em>STANDBY</em>')+svg(dial()+txt(0,-8,'NO VEHICLE DATA',21,A)+txt(0,30,'TELEMETRY REQUIRED',17,D))
+ }
+ if(!model.ship)return row('VECTOR / LINK','<em>STANDBY</em>')+svg(dial()+txt(0,0,'NO SHIP DATA',24,D)+txt(0,36,'CONTROLS LOCKED',16,A))+row('TELEMETRY',esc(model.status))
+ if(n===1)return atmosphere31()
+ if(n===2)return landPage()
+ if(n>=21)return Forecast311.render(n)
+ if(n>=18)return boardPage31(n-18)
+ if(n===16||n===17)return computer30(n===17)
+ if(n===15)return Forecast311.render(22)
+ if(n>=10)return extra(n)
+ if(n===6)return row(esc(ship.name||shipID||'SHIP'),'<em>SHIELDS</em>')+shield()+read(['POWER',yes(power.powerplants)],['ENGINES',yes(power.engines)],['WEAPONS',yes(power.weapons)])
+ if(n===7){
+ let l=f.settings?.ifcs_speed_limiter,states=[gear(state.gear),(['—','OFF','MOVING','ON','MOVING'][state.vtol]||'—'),ship.lights_enabled?'ON':'OFF',['—','OPEN','CLOSED'][ship.doors?.open_state],['—','FREE','LOCKED'][ship.doors?.lock_state],l?.enabled?l.active?'ON':'OFF':'—','SCAN','REQUEST','OPEN MAP']
+ return row('QUICK CONTROLS',model.allowed?.length?'<i>TAP TO SEND</i>':'<small>READ ONLY</small>')+'<div class=grid>'+tools.map((s,j)=>{
+ if(!preview311&&(!control312(j)||!model.allowed?.includes(j)))return ''
+ let enabled=model.controls&&model.allowed?.includes(j)&&!(j<6&&(!states[j]||['—','RAISING','MOVING'].includes(states[j])))
+ return '<button '+(enabled?'onclick="send('+j+')"':'disabled')+' class="'+(j<6&&['DOWN','ON','LOCKED','OPEN'].includes(states[j])?'on':'')+'">'+icon(j)+s+'<small>'+(states[j]||'—')+'</small></button>'}).join('')+'</div>'}
+ if(n===8)return system31()
+ if(n===5)return row(cp.landing?.touch?esc(cp.landing.touch.grade)+' / '+unit(cp.landing.touch.rate,'m/s',1):'SURFACE',state.is_landed?'<i>LANDED</i>':'IN FLIGHT')+val('Landing gear',gear(state.gear))+val('VTOL',(['—','OFF','MOVING','ON','MOVING'][state.vtol]||'—'))+val('Power',yes(power.powerplants))+val('Engines',yes(power.engines))+val('Shields',pct(ship.shields?.level))+val('Doors',['—','OPEN','CLOSED'][ship.doors?.open_state]||'—')+val('Lights',yes(ship.lights_enabled))
+ if(n===4)return row('ANNUNCIATORS','<em>'+alarms.length+' ACTIVE</em>')+'<div class=grid style="grid-template-columns:1fr 1fr">'+label.map((k,j)=>'<div style="display:grid;place-items:center;border:1px solid '+(alarms.includes(k)?A:L)+';color:'+(alarms.includes(k)?A:ship.annunciators?D:L)+'">'+k+'</div>').join('')+'</div>'
+ return gauge(n)
+}
+function gauge(n){
+ let s=dial(),m,head,right,vs=x.vertical_speed_indicator,vel=x.speed
+ if(n===3){
+ head=esc(qt.destination?.display_name||'Quantum drive');right=['—','OFF','IDLE','ALIGNING','IN TRANSIT','COOLDOWN'][qt.state]||'—'
+ let dist=qt.remaining_distance_m
+ s+=circle(0,0,137,C,9,'none','transform="rotate(-90)" stroke-dasharray="'+((qt.spool_ratio||0)*860.8)+' 900"')+circle(0,0,121,G,6,'none','transform="rotate(-90)" stroke-dasharray="'+((qt.calibration_ratio||0)*760)+' 900"')+txt(0,-48,'ETA',19,D)+txt(0,13,unit(qt.eta_seconds,'s'),37)+txt(0,59,dist>=1e9?unit(dist/1e9,'Mkm',2):dist!=null?unit(dist/1000,'km'):'—',23,C)
+ m=[['SPOOL',pct(qt.spool_ratio)],['CALIBRATION',pct(qt.calibration_ratio)],['QT FUEL',pct(x.quantum_fuel)]]
+ }else if(n===0){
+ head='VELOCITY';right='HDG '+num(x.heading)+'°'
+ if(x.boost?.reserves!=null)s+=circle(0,0,142,G,6,'none','transform="rotate(-90)" stroke-dasharray="'+(892*x.boost.reserves)+' 900"')
+ s+=txt(0,-70,'SPEED',19,D)+txt(0,13,num(vel),56)+txt(0,52,'m/s',23,C)+txt(0,104,'BOOST '+pct(x.boost?.reserves),19,G)
+ m=[[brake?'EST. STOP':'GEAR',vel!=null&&brake?unit(vel*vel/(2*brake*1000),'km',2):gear(state.gear)],[brake?'EST. TIME':'IFCS CRUISE',vel!=null&&brake?unit(vel/brake,'s',1):f.settings?.ifcs_cruise_mode?.enabled?yes(f.settings.ifcs_cruise_mode.active):'—'],['G LOAD',unit(x.g_meter?.current,'g',1)]]
+ }else{
+ let landing=n===2
+ head=landing?'GEAR  /  '+gear(state.gear):'HDG  /  '+num(x.heading)+'°';right=landing?'VTOL '+(['—','OFF','MOVING','ON','MOVING'][state.vtol]||'—'):unit(x.atmospheric_density,'kg/m³',4)
+ let scale=landing?10:100
+ s+=txt(0,-100,landing?'RADAR ALT':'ALTITUDE',18,D)+txt(0,-41,unit(landing?x.radar_altitude:x.altitude,'m'),37)+path('M-215 0H215',D,2)+txt(0,59,unit(vs,'m/s',1),34,vs< -5&&landing?A:G)+txt(0,98,'VERTICAL',18,D)
+ for(let sign of [-1,1]){let a=sign*197;s+=path('M'+a+' -135v270',L,3)+repeat(11,j=>path('M'+a+' '+(j*27-135)+'h'+sign*(j%5?9:20),D))+txt(sign*243,-128,'+'+scale,18,D)+txt(sign*243,141,'−'+scale,18,D)
+ if(vs!=null)s+='<g transform="translate('+a+' '+(-135*Math.max(-1,Math.min(1,vs/scale)))+') scale('+sign+' 1)">'+path('M-15 -9L0 0-15 9Z',A,2,A)+'</g>'}
+ m=[['SPEED',unit(vel,'m/s')],[landing?'HDG':'RADAR ALT',landing?num(x.heading)+'°':unit(x.radar_altitude,'m')],['BOOST',pct(x.boost?.reserves)]]
+ }
+ return row(head,'<em>'+right+'</em>')+svg(s)+read(...m)}
+async function send(index){
+ if(busy||!model.allowed?.includes(index)||remote39&&performance.now()-liveTick39>400)return
+ busy=true
+ try{let r=await fetch('/tap',{method:'POST',headers:{'X-Vector':key,'X-Vector-Deck':'1','Content-Type':'application/json'},body:JSON.stringify({index,ship:shipID,seat:model.seat}),signal:AbortSignal.timeout(2200)})
+ say(tools[index]+' • '+await r.json())}catch{say('No confirmation • check ship')}
+ finally{busy=false}}
+
+let cp={},serial=0
+function landPage(){return landing32()}
+function shapePanel(){
+ let fields=[['curve','Response curve',50,200],['attack','Attack',0,40],['sustain','Hold',0,40],['decay','Decay curve',50,200]]
+ pop('VIBRATION  /  AIRFRAME', '<div class="grid feel30">'+['Auto','Light fighter','Heavy fighter','Industrial','Snub','Freighter','Capital'].map((s,i)=>btn(s,'hc.feel='+i+';shapePanel()',hc.feel===i?'on':'')).join('')+'</div>'+fields.map(([k,s,a,b])=>slide(s,k,hc[k],a,b,5,'%','hc.'+k+'=+this.value')).join('')+'<p>Lower response values amplify light inputs. Attack and hold use a share of each pulse. Higher decay values keep the pulse strong longer.</p><div class=modes>'+btn('Back','motorPanel()')+btn('Reset','Object.assign(hc,{curve:100,feel:0,attack:0,sustain:0,decay:100});shapePanel()')+btn('Save settings','saveEffects()','on')+'</div>')
+}
+function fxDemo(){
+ pop('PREVIEW  /  '+fxName,'<p>This runs real motors at saved levels up to 100%. Enable the grips in Vibration first.</p><div class=modes>'+btn('Cancel','effectPanel()')+btn('Play once',"motors('preview',{id:motorId,effect:fxName})",'danger')+'</div>')
+}
+async function request25(route,obj){
+ let r=await fetch('/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-Vector':key,'X-Vector-Deck':'1'},body:JSON.stringify(obj)})
+ if(!r.ok)throw Error()
+ return r.json()
+}
+let micList=[]
+async function micSetup(){
+ if(cp.recordingMic||cp.busy)return say('Finish the current request first')
+ try{
+  const data=await request25('copilot',{op:'inputs'})
+  if(!modal.open)return
+  micList=data.items
+  let chosen=micList.findIndex(d=>JSON.stringify(d.choice)===JSON.stringify(data.choice))
+  let missing=data.choice!==null&&chosen<0
+  pop('ATLAS  /  MICROPHONE INPUT',`<div class=console25>
+  <p>Choose the input for push-to-talk, Speak and the Atlas wake word. Saving or testing turns off open mic. Enable it again in Voice setup when ready.</p>
+  <div class=modes><select aria-label="Input device" id=micList style="width:78%" onchange="channels272(1)">
+  ${missing?'<option selected value="-2">Saved device unavailable</option>':''}
+  <option value="-1">Windows default input</option>
+  ${micList.map((d,i)=>'<option value="'+i+'" '+(i===chosen?'selected':'')+'>'+esc(d.name)+' · '+esc(d.host)+'</option>').join('')}</select>
+  <select id=inputCh aria-label="Channel" style="width:20%"></select></div>
+  <div class=modes><small id=inputName></small><em id=peak272></em></div>
+  <div style="background:var(--key);height:26px;border-radius:4px;overflow:hidden"><div id=signal272 style="height:100%;background:var(--c);width:0%;transition:width .08s"></div></div>
+  <div id=inputHint style="margin:18px 0;min-height:55px"></div>
+  <div class=modes>${btn('Back','back272()')}${btn('Save input','save272(false)','sel')}<button class=on id=test272 onclick="cp.input.test?talk({op:'level',on:false}):save272(true)">Save & test</button></div>
+  <p><small>15 SECOND LOCAL TEST · NO API CALLS · RESTART AFTER CONNECTING NEW HARDWARE</small></p></div>`)
+  channels272(data.channel);meter272(cp)
+ }catch{say('Cannot list microphone inputs')}
+}
+function channels272(n){
+ let d=micList[+$('#micList').value]
+ $('#inputCh').innerHTML=Array.from({length:d?.channels||1},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===n?'selected':'')+'>Channel '+(i+1)+'</option>').join('')
+}
+function meter272(c){
+ let m=c.input
+ if(!m)return
+ if($('#voiceInput'))$('#voiceInput').textContent=m.error||('Input · '+m.name)
+ if(!$('#signal272'))return
+ $('#inputName').textContent='Saved · '+m.name.slice(0,48)+' / CH '+m.channel
+ $('#test272').textContent=m.test?'Stop test · '+m.test+' s':'Save & test'
+ $('#signal272').style.width=Math.max(0,100+m.db*100/60)+'%'
+ $('#peak272').textContent=m.peak<=-90?'—':'Peak '+m.peak+' dBFS · '+m.rate+' Hz · '+m.db+' dBFS now'
+ $('#inputHint').textContent=m.error||(!micList.length?'No microphones detected. Check Windows microphone permissions.':m.test&&m.age>1?'Audio stalled. Reconnect the input and restart.':m.test?(m.peak>=-1?'Clipping possible. Lower the microphone gain.':m.peak>-45?'Signal detected. Speak normally and watch the meter.':'Speak into the mic. If the bar stays low, check mute, gain and input channel.'):m.active?'Listening on the saved input.':'Select a device and press Save & test. Try Windows WASAPI first.')
+}
+async function save272(test){
+ let i=+$('#micList').value
+ if(i===-2)return say('Select an available input')
+ try{
+  let data=await request25('copilot',{op:'input',choice:micList[i]?.choice??null,channel:+$('#inputCh').value})
+  copilotTick(data)
+  if(test&&modal.open&&$('#signal272'))await talk({op:'level',on:true})
+  else say('Microphone saved')
+ }catch{say('Unable to save input. Check the device and folder permissions.')}
+}
+function back272(){if(cp.input.test)talk({op:'level',on:false},voicePanel);else voicePanel()}
+modal.addEventListener('close',()=>{if(cp.input?.test)talk({op:'level',on:false})})
+
+function copilotTick(c){
+ cp=c||{}
+ if(!c)return
+ if(modal.open){meter272(c);wakeStatus(c)}
+ if(serial!==c.counter){
+  serial=c.counter
+  if(c.recent){
+   if(aux31&&c.screen)return
+   if(c.screen==='layout')toggle()
+   else if(c.screen&&model.ship){
+    const target=({landing:2,braking:22,shields:6,quantum:3})[c.screen]
+    if(Number.isInteger(target))browse391(1,target)
+   }
+   if(c.screen&&!c.pending&&modal.open&&$('#cpLine'))modal.close()
+   if(!$('#cpLine')||!modal.open||!$('#thread27')&&!c.pending)say(c.caption)
+  }
+ }
+ if($('#atlas27')&&modal.open){
+  $('#forgetCount').textContent='Forget · '+c.notes+' notes'
+  let mic=$('#mic')
+  mic.textContent=c.recordingMic?'Stop & send':c.busy?'Thinking…':c.provider==='off'?'Mic off':'Speak / '+opt().bind.label
+  mic.disabled=c.provider==='off'||c.busy
+  $('#activity27').textContent=c.recordingMic?'LISTENING':c.busy?'THINKING':c.wake?(c.awake?'WAKE · ATLAS':'STARTING MIC'):c.provider==='off'?'MIC OFF':'PUSH TO TALK'
+  $('#count27').textContent='Queue · '+c.jobs.length
+  $('#cost27').textContent=c.provider.toUpperCase()+'   /   '+c.clips+' CLIPS   /   '+c.requests+' CHATS   /   '+c.tokens+' TEXT TOKENS'
+  let thread=$('#thread27')
+  if(thread&&thread.dataset.n!==String(c.counter)){
+   thread.dataset.n=c.counter
+   thread.innerHTML=c.chat.map(([u,v])=>(u?'<div class=pilot27><small>PILOT</small>'+esc(u)+'</div>':'')+'<div><small>ATLAS</small>'+esc(v)+'</div>').join('')||'<div><small>ATLAS</small>Standing by. Ask for a ship report, advice, or a departure plan.</div>'
+   thread.scrollTop=thread.scrollHeight
+  }
+  let list=$('#jobs27')
+  if(list)update(list,c.jobs.map(j=>'<div class=modes><span><small>#'+j.id+' &nbsp; '+esc(j.label.toUpperCase())+(j.missing?' · NO READING':j.ready?' · DUE':' · WATCHING')+'</small><br>'+esc(j.message||j.task)+'</span>'+btn('Remove',"talk({op:'remove',id:"+j.id+"})")+'</div>').join('')||'<p>No pending instructions. Select Departure plan to queue gear up after liftoff and quantum mode at 15 km above sea level.</p>')
+  update($('#action'),c.pending?btn('Confirm '+esc(c.pending),"issue('confirm')",'on')+btn('Cancel',"issue('cancel')",'danger'):'<small>GAME ACTIONS REQUIRE CONFIRMATION</small>')
+ }
+}
+async function talk(r,next){
+ try{copilotTick(await request25('copilot',r));if(next)next()}catch{say('Copilot unavailable • check microphone mode and API key')}
+}
+function issue(text){talk({op:'command',text})}
+function changeVoice(key,value){talk({op:'set',key,value},voicePanel)}
+function ask27(text){
+ if(cp.busy||cp.recordingMic||!text.trim())return
+ talk({op:'ask',text})
+}
+function assistant(tab='chat'){
+ if(remote39&&!model.remoteAtlas)return
+ if(!cp.jobs)return say('Waiting for link')
+ let commands=['Prepare for landing','Status','Fuel','Gear status','Altitude','Stopping distance','Show landing','Show shields','Show braking','Auto layout','Request landing','Ping','Gear down','Gear up','VTOL on','VTOL off','Lights on','Lights off','Doors open','Doors closed','Doors locked','Doors unlocked','Quantum mode','Show quantum']
+ let body=tab==='chat'?'<div id=thread27 class=scroll></div><div class=modes>'+['Ship report','Any advice','What changed','Landing advice','My notes'].map(t=>btn(t,"ask27('"+t+"')")).join('')+'</div>':tab==='queue'?'<div id=jobs27 class=scroll></div><div class=modes>'+btn('Departure plan',"ask27('departure plan')",'sel')+btn('Clear queue',"ask27('cancel all')",'danger')+'</div>':'<div class=commands>'+commands.map(s=>btn(s,"issue('"+s+"')")).join('')+'</div>'
+ pop('ATLAS &nbsp; / &nbsp; <small id=activity27></small>',`<div class=console25 id=atlas27><div class=modes>
+ ${btn('Chat',"assistant()",tab==='chat'?'sel':'')}<button id=count27 class="${tab==='queue'?'sel':''}" onclick="assistant('queue')"></button>
+ ${btn('Commands',"assistant('controls')",tab==='controls'?'sel':'')}${btn('Voice setup','voicePanel()')}<button id=mic class=on onclick="talk({op:'mic',on:!cp.recordingMic})"></button></div>
+ <div id=cpLine hidden></div><div id=action class=modes></div>${body}
+ <div class=modes style="margin-top:10px"><input id=query27 maxlength=500 placeholder="Ask Atlas or say ‘remember that …’" onkeydown="if(event.key==='Enter')send27()">${btn('Send','send27()','on')}</div>
+ <div class=modes><small id=cost27></small><button id=forgetCount onclick="forget27()">Forget</button></div></div>`)
+ copilotTick(cp)
+}
+function send27(){
+ let input=$('#query27')
+ if(cp.busy||cp.recordingMic)return
+ let t=input.value;input.value=''
+ if(!$('#thread27'))assistant()
+ ask27(t)
+}
+function forget27(){
+ pop('CLEAR MEMORY?', '<p>Erase the current conversation and saved preferences on this PC? Queued instructions remain active.</p><div class=modes>'+btn('Back','assistant()')+btn('Erase memory',"talk({op:'forget'},()=>assistant())",'danger')+'</div>')
+}
+function wakeStatus(c){
+ const label=$('#wakeInfo')
+ if(!label)return
+ const testing=c.wakeTest>0
+ $('#wakeSwitch').textContent=c.wake&&!testing?'Open mic · on':'Open mic · off'
+ $('#wakeSwitch').disabled=testing
+ $('#wakeSwitch').className=c.wake&&!testing?'danger':''
+ $('#wakeCheck').textContent=testing?'Stop test':'Test wake word'
+ $('#wakeCheck').disabled=c.wake&&!testing
+ label.textContent=c.wakeError||c.input.error||(testing?(c.awake?'Say “Atlas” once · '+c.wakeTest+' s · local only':'Loading local test…'):c.wake?(c.awake?'Ready · say Atlas, wait for beep':'Loading wake engine…'):c.wakeResult||c.error||'Wake word · Atlas')
+}
+modal.addEventListener('close',()=>{if(cp.wakeTest)talk({op:'wakeTest',on:false})})
+function wake27(){
+ if(cp.wake)return changeVoice('wake',false)
+ if(cp.provider==='off')return say('Choose a speech provider first')
+ pop('OPEN MICROPHONE', '<p>The local Atlas detector listens for “Atlas”. Pause for the beep, then speak one request. With OpenAI selected, the clip after the beep goes to OpenAI. False wake-ups can capture nearby speech. Enabling this saves your choice and restarts listening on future launches. Use a headset. Confirm ship actions by push-to-talk or touch.</p><div class=modes>'+btn('Back','voicePanel()')+btn('Enable open mic',"changeVoice('wake',true)",'danger')+'</div>')
+}
+function leaveSpeech(){if(cp.wakeTest)talk({op:'wakeTest',on:false},()=>assistant());else assistant()}
+function voicePanel(){
+ let c=cp
+ let defaults=c.autoLimit?0:c.limit
+ pop('COPILOT  /  SPEECH & ALERTS',`<div class=console25>
+ <div class=modes>${btn(c.speak?'Speech on':'Speech off',"changeVoice('speak',!cp.speak)",c.speak?'on':'')}${btn('Test voice',"talk({op:'speak'})")}</div>
+ <p>Hold ${esc(opt().bind.label)} or tap Speak twice. OpenAI receives submitted audio, recent dialogue templates, user text and saved notes. ${c.available?'Key loaded.':'Add your API key in Control Center → Atlas.'}</p>
+ <div class=modes><button id=wakeSwitch onclick="wake27()">Open mic · off</button><button class=sel id=wakeCheck onclick="talk({op:'wakeTest',on:!cp.wakeTest})">Test wake word</button>${btn(c.neural?'Neural · AI voice':'Windows voice',c.ready?"changeVoice('neural',!cp.neural)":"say('Run Install-Voice.cmd first')",c.neural?'on':'')}<button class=sel onclick="micSetup()">Microphone input</button></div>
+ <div class=modes><button onclick="ptt28()">Push to talk</button><button onclick="alerts28()">Alerts</button>${Object.keys(c.groups).map(k=>btn(k+" "+(c.groups[k]?'on':'off'),"changeVoice('"+k+"',!cp.groups."+k+")",c.groups[k]?'on':'')).join('')}</div>
+ <div class=modes style="margin-top:12px"><select onchange="changeVoice('voice',+this.value)">${c.names.map((n,i)=>'<option value="'+i+'" '+(i===c.voice?'selected':'')+'>'+esc(n)+'</option>').join('')||'<option>System voice</option>'}</select><small id=wakeInfo style="max-width:55%;letter-spacing:.5px;overflow-wrap:anywhere"></small></div>
+ ${[['volume','Volume',c.volume,100,0,1,'%'],['rate','Voice speed',c.rate,5,-5,1,''],['limit','Soft landing',defaults,10,0,.5,' m/s']].map(([k,s,v,m,a,d,u])=>slide(s,k,v,a,m,d,u,'void 0').replace('oninput=',"onchange=\"changeVoice('"+k+"',+this.value)\" oninput=")).join('')}
+ <div class=modes><small><span id=voiceInput></span></small>${btn('Back to Atlas','leaveSpeech()','on')}</div></div>`)
+ wakeStatus(c)
+}
+
+
+const clock25=t=>Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0')
+let rev25,metric25='speed',reviewSeq=0
+async function book(doToggle=false,remove=null,offset=0){
+ try{
+ ++reviewSeq
+ if(doToggle){let active=await request25('log',{op:'record',enable:!cp.recording});cp.recording=active;if(!active)cp.flight=null}
+ if(remove)await request25('log',{op:'delete',id:remove})
+ let rows=await request25('log',{op:'list',offset})
+ pop('BLACK BOX  /  '+(replay?'REPLAY':'LOCAL FLIGHTS'),`<div class=console25><div class=modes><p>Local flight history · stored until deleted.</p>${btn(cp.recording?'Stop recording':'Start recording','book(true)',cp.recording?'danger':'on')}${btn('Fleet','fleet32()')+(offset?btn('Newer','book(false,null,'+(offset-100)+')'):'')+(rows.length===100?btn('Older','book(false,null,'+(offset+100)+')'):'')+btn('Refresh','book()')}</div>
+ <div class=scroll>${rows.map(r=>'<div class="modes session25">'+btn('#'+r.id+'  /  '+esc(r.name)+'    ·    '+new Date(r.start*1000).toLocaleString()+'    ·    '+clock25(r.duration),'review25('+r.id+')')+(cp.recording&&r.id===cp.flight?'<i>REC</i>':btn('Delete','erase25('+r.id+')','danger'))+'</div>').join('')||'<p>No saved flights yet. Recording starts when you take the pilot seat.</p>'}</div></div>`)
+ }catch{say('Check local storage or stop the active recording first')}
+}
+function erase25(id){pop('DELETE FLIGHT #'+id+'?', '<div class=modes>'+btn('Keep','book()')+btn('Delete permanently','book(false,'+id+')','danger')+'</div>')}
+async function review25(id,end){
+ let ticket=++reviewSeq
+ try{
+ let data=await request25('log',{op:'review',id,end})
+ if(ticket!==reviewSeq||!modal.open)return
+ rev25={id,...data};chart25()
+ }catch{say('Flight unavailable')}
+}
+function chart25(k=metric25){
+ metric25=k
+ let {id,end,duration,points,stats:s}=rev25,begin=Math.max(0,end-60)
+ let fields={speed:'Speed',g:'Load',radar:'Radar',alt:'Altitude',vs:'Vertical',shield:'Shields',hull:'Hull',h2:'H₂',qf:'QT fuel'}
+ let units={speed:'m/s',g:'g',alt:'m',radar:'m',vs:'m/s'},fmt=v=>units[k]?unit(v,units[k],1):pct(v)
+ let vs=points.map(v=>v[k]).filter(Number.isFinite),min=Math.min(0,...vs),max=Math.max(0,...vs),span=max-min||1
+ let xx=t=>10+975*(t-begin)/Math.max(1,end-begin),yy=v=>132-(v-min)*120/span
+ let last=-10,line='',marks='',events=[]
+ for(let v of points){
+ if(Number.isFinite(v[k])){line+=(v.t-last>.65?'M':'L')+xx(v.t)+' '+yy(v[k]);last=v.t}
+ if(v.events.length){marks+=path('M'+xx(v.t)+' 4v132',A,1);events.push(clock25(v.t)+' '+v.events.join(' / '))}
+ }
+ let touch=s.landings.at(-1)
+ pop('FLIGHT #'+id+'  /  '+clock25(begin)+' – '+clock25(end)+'   OF   '+clock25(duration),`<div class=console25>
+ <div class=modes>${Object.entries(fields).map(([a,b])=>btn(b,"chart25('"+a+"')",a===k?'sel':'')).join('')}</div>
+ <div class=modes><small>${vs.length?'RANGE  '+fmt(min)+' – '+fmt(max):'NO DATA'}</small><em>${fields[k]}  /  ${fmt(points.at(-1)?.[k])}</em></div>
+ <svg viewBox="0 0 996 142" width="100%" height="142" style="background:var(--panel)">${[12,52,92,132].map(y=>path('M10 '+y+'h975',L,1)).join('')+marks+(line?path(line,C,3):'')}</svg>
+ <div class=modes>${btn('−60 s','review25('+id+','+Math.max(.1,end-60)+')')}<input style="width:64%;height:46px;accent-color:var(--c);touch-action:none" aria-label="Review time" type=range min=0 max="${duration}" value="${end}" step=.1 oninput="this.nextElementSibling.textContent=clock25(this.value)" onchange="review25(${id},+this.value)"><b>${clock25(end)}</b>${btn('Latest','review25('+id+')')}</div>
+ <div class="scroll events25">${esc(events.reverse().join('   •   ')||'No events in this window')}</div>
+ <div class=summary25>${[['Flight',clock25(s.flight)],['Quantum',clock25(s.qt)],['Non-QT',unit(s.distance,'km',1)],['Peak',unit(s.peakSpeed,'m/s')],['Load',unit(s.peakG,'g',1)],['H₂ used',pct(s.h2)],['QT used',pct(s.qf)],['Min hull',pct(s.hull)],['Min shield',pct(s.shield)],['Hits',s.hits],['Shield losses',s.failures],['Landings',s.landings.length]].map(([a,b])=>'<div><small>'+a+'</small><br>'+b+'</div>').join('')}</div>
+ <div class=modes><span>${touch?esc(touch.grade)+'  /  '+unit(touch.rate,'m/s',1):'No touchdown'}</span><div class="scroll events25" style="max-width:52%">${esc(Object.entries(s.warnings).map(([a,b])=>a.toUpperCase()+' × '+b).join(' · ')||'No annunciator warnings')}</div>${btn('Play','play32('+id+','+begin+')','on')+btn('Flights','book()')}</div></div>`)
+}
+
+
+let linkRate39=0,liveTick39=0
+async function stream39(){
+ const abort=new AbortController()
+ let seen=performance.now(),samples=[],watch=setInterval(()=>{if(performance.now()-seen>1300)abort.abort()},250)
+ try{
+  const r=await fetch('/live',{signal:abort.signal,headers:{'X-Vector-Deck':'1'}})
+  if(!r.ok)throw Error('Link offline')
+  let buf='',reader=r.body.getReader(),decoder=new TextDecoder()
+  while(true){
+   const {done,value}=await reader.read();if(done)break
+   buf+=decoder.decode(value,{stream:true})
+   let end
+   while((end=buf.indexOf('\n'))>=0){
+    const frame=JSON.parse(buf.slice(0,end));buf=buf.slice(end+1)
+    liveTick39=seen=performance.now();samples.push(seen)
+    if(samples.length>81)samples.shift()
+    if(samples.length>10)linkRate39=Math.round((samples.length-1)*1000/(seen-samples[0]))
+    apply(frame);$('#renderError').hidden=true
+   }
+  }
+ }catch(e){if(!abort.signal.aborted)console.warn('Deck stream',e)}
+ finally{
+  clearInterval(watch);abort.abort();liveTick39=0
+  $('#renderError').textContent='Deck disconnected · reconnecting';$('#renderError').hidden=false
+  setTimeout(stream39,1200);apply({status:'LINK OFFLINE'})
+ }
+}
+async function poll(){
+ const startPoll=performance.now()
+ let packet
+ try{
+  const r=await fetch('/state',{headers:{'X-Vector':key,'X-Editor':editing39?'1':'0'},signal:AbortSignal.timeout(1200)})
+  if(!r.ok)throw Error('Bridge response '+r.status)
+  packet=await r.json()
+ }catch(e){packet={status:'LINK OFFLINE'}}
+ const warning=$('#renderError')
+ try{
+  apply(packet)
+  levels()
+  await refreshDiag()
+  warning.hidden=true
+ }catch(e){
+  if(warning.hidden)console.error('Display update failed',e)
+  warning.textContent='Display error · '+(packet?.status||'unknown state')+' · retrying'
+  warning.hidden=false
+ }finally{setTimeout(poll,Math.max(0,50-(performance.now()-startPoll)))}
+}
+let field28,digits28=''
+modal.addEventListener('click',e=>{
+ if(!e.target.matches('.panel28 input[type=number]'))return
+ field28=e.target;digits28=''
+ modal.insertAdjacentHTML('beforeend','<div id=num28><div class=row><span id=digits28>Current · '+field28.value+'</span>'+btn('Cancel',"document.getElementById('num28').remove()")+'</div><div class=keypad28>'+['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>btn(k,"tapNum28('"+k+"')")).join('')+'</div></div>')
+})
+function tapNum28(k){
+ if(k==='OK'){
+ if(!digits28||+digits28<+(field28.min||0)||+digits28>+(field28.max||1000000)){say('Check number range');return}
+ field28.value=digits28;field28.dispatchEvent(new Event('change'));$('#num28').remove();return
+ }
+ digits28=k==='⌫'?digits28.slice(0,-1):(digits28+k).slice(0,7)
+ $('#digits28').textContent=digits28||'—'
+}
+const views29=new Map()
+let unavailable29=false
+let last29=null,rate29={roll:0,pitch:0,yaw:0},scan29=null
+const cap29=x=>Math.max(-1,Math.min(1,x||0))
+function sample29(){
+ const t=performance.now(),old=last29
+ if(model.seq!=null&&old&&old.seq===model.seq&&old.id===shipID)return
+ last29={t,seq:model.seq,id:shipID,h:x.heading,v:x.vertical_speed_indicator||0,s:x.speed||0}
+ const dt=old?(t-old.t)/1000:0
+ if(!old||dt<=0||dt>.6||shipID!==old.id){rate29={roll:0,pitch:0,yaw:0};return}
+ let turn=((x.heading-old.h+540)%360-180)/dt
+ if(Math.abs(turn)>240)turn=0
+ const pitch=cap29((last29.v-old.v)/dt/64+(last29.s-old.s)/dt/220)
+ rate29={roll:cap29(turn/52),yaw:cap29(turn/70),pitch}
+}
+function clean29(){
+ for(let [node,view] of views29){
+  if(node.isConnected&&node.offsetWidth&&node.querySelector('.display29'))continue
+  view.dispose();node._last=null;views29.delete(node)
+ }
+}
+function status29(node){
+ const cfg=model.motion?.cfg
+ if(!cfg||cfg.style==='Classic'||kind!==1||!model.ship)return false
+ if(unavailable29){
+  update(node,row('3D UNAVAILABLE',btn('Setup','setup29()'))+shield()+read(['POWER',yes(power.powerplants)],['ENGINES',yes(power.engines)],['WEAPONS',yes(power.weapons)]));return true
+ }
+ if(!views29.has(node)){
+  update(node,'<div class="row top29"><b></b>'+btn('3D setup','setup29()','sel')+'</div><div class=stage29><div class=grid29></div><div class=display29></div><div class=face29></div><div class=base29></div></div><div class=stats29></div><div class=wide29></div>')
+  try{views29.set(node,Vector3D.create(node.querySelector('.display29')))}
+  catch(e){unavailable29=true;console.warn(e);update(node,row('3D UNAVAILABLE',btn('Setup','setup29()'))+shield()+read(['POWER',yes(power.powerplants)],['ENGINES',yes(power.engines)],['WEAPONS',yes(power.weapons)]));return true}
+ }
+ const a=model.motion,live=a.live,faces=ship.shields?.faces||[],file=a.file
+ const p={file,version:a.version,turn:cfg.turns[file]||0,key,kind:/HAULER/.test(file)||model.rangeHint>=50?2:/SCOUT/.test(file)||model.rangeHint<=20?0:1,
+  color:C,style:cfg.style,faces,show:cfg.shields,motion:reduced32()?0:cfg.motion,time:last29?.t||0,
+  reduced:reduced32(),ripple:!!(opt().damage&&opt().ripple),
+  flying:model.flying&&!state.is_landed,roll:live.roll??rate29.roll,yaw:live.yaw??rate29.yaw,pitch:live.pitch??rate29.pitch,gear:[2,3].includes(state.gear),vtol:[2,3].includes(state.vtol),engines:power.engines,boost:x.boost?.engaged,quantum:[3,4].includes(qt.state)}
+ const source=views29.get(node).update(p)
+ node.querySelector('.top29 b').textContent=ship.name||shipID||'VEHICLE'
+ const names=faces.length===4?['FRONT','REAR','LEFT','RIGHT']:faces.length===2?['FRONT','REAR']:faces.length===1?['BUBBLE']:[]
+ function block(name,v,i){
+  const hit=model.motors?.prediction?.worst?.toUpperCase()===name
+  if(hit)name='▸ '+name
+  const col=v==null?'var(--d)':v*100<=profile.prefs.advisory.shield?'#ff796e':hit||v<.6?'var(--a)':'var(--c)'
+  return '<div class="label29 l29'+i+'" style="--face:'+col+'"><small>'+name+'</small><b>'+pct(v)+'</b><div><div style="width:'+Math.min(100,Math.max(0,(v||0)*100))+'%"></div></div></div>'
+ }
+ update(node.querySelector('.face29'),names.length?names.map((n,i)=>block(n,faces[i],i)).join(''):block('SHIELD',ship.shields?.level,0))
+ update(node.querySelector('.base29'),'<small>'+source+'</small><small>HULL　'+pct(ship.health)+'</small>')
+ if(solo>=0){
+  let col=(name,values)=>'<div><small>'+name+'</small>'+values.map(([k,v])=>val(k,v)).join('')+'</div>'
+  update(node.querySelector('.wide29'),col('FLIGHT SYSTEMS',[['Power',yes(power.powerplants)],['Engines',yes(power.engines)],['Weapons',yes(power.weapons)],['Landing gear',gear(state.gear)],['VTOL',['—','OFF','MOVING','ON','MOVING'][state.vtol]||'—']])+col('INTEGRITY',[['Shields',pct(ship.shields?.level)],['Hull',pct(ship.health)],['Generator',yes(power.shield_generators)],['Emitters',yes(power.shield_emitters)],['Layout',names.length===4?'4 faces':names.length===2?'2 faces':names.length===1?'Bubble':'—']]))
+ }
+ update(node.querySelector('.stats29'),read(['POWER',yes(power.powerplants)],['ENGINES',yes(power.engines)],['WEAPONS',yes(power.weapons)]))
+ return true
+}
+async function set29(delta,back=setup29){
+ unavailable29=false
+ try{
+  model.motion=await request25('motion',{...model.motion.cfg,...delta})
+  draw();back()
+ }catch{say('Unable to save 3D settings')}
+}
+function setup29(){
+ let a=model.motion;if(!a)return say('Waiting for telemetry')
+ let c=a.cfg,k=a.file,turn=c.turns[k]||0
+ pop('VEHICLE STATUS　/　3D VIEW','<div class=panel28><div class=modes>'+['Hologram','Tactical','Wireframe','Classic'].map(s=>btn(s,"set29({style:'"+s+"'})",s===c.style?'on':'')).join('')+'</div>'+
+ '<div class=modes><small>MOTION</small>'+[0,50,100,150].map(v=>btn(v?v+'%':'Off','set29({motion:'+v+'})',v===c.motion?'sel':'')).join('')+btn('Shield shell '+(c.shields?'on':'off'),'set29({shields:!model.motion.cfg.shields})',c.shields?'on':'')+'</div>'+
+ '<p>Drag the model to inspect it. Release to return to the rear view. Shield labels stay fixed. Classic uses a flat diagram.</p>'+
+ row(a.version?'LOCAL MODEL':'ORIGINAL PROXY',esc(k?'models/'+k:'Select a ship first'))+
+ '<p>Place a self-contained GLB at the path above. Use a Y-up model. Rotate its nose toward the front label.</p>'+
+ '<div class=modes>'+btn('Back','dashboard28()')+(k?btn('Rotate · '+turn+'°','turn29()'):'')+btn('Joystick axes','axis29()','sel')+'</div></div>')
+}
+function turn29(){
+ let a=model.motion,t={...a.cfg.turns}
+ t[a.file]=((t[a.file]||0)+90)%360;set29({turns:t})
+}
+async function axis29(){
+ try{
+  await request25('motion','scan')
+  pop('3D MODEL　/　READ-ONLY AXES','<p id=loading29>Looking for connected controllers…</p>')
+  setTimeout(()=>{if(modal.open&&$('#loading29'))axisForm29()},850)
+ }catch{say('Controller scan unavailable')}
+}
+const roles29=['roll','pitch','yaw']
+function axisForm29(){
+ let a=model.motion;if(!a)return setup29();scan29=JSON.parse(JSON.stringify(a.cfg.axes))
+ pop('3D MODEL　/　READ-ONLY AXES','<div class=panel28><p>Move each axis and watch its value. Right bank, nose up and right yaw should read positive. Leave unused axes on Auto.</p>'+
+ roles29.map(r=>{
+  let b=scan29[r]||{}
+  return '<div class=modes><b style="width:82px">'+r.toUpperCase()+'</b><select style="width:380px" id="'+r+'29" onchange="axisPick29(\''+r+'\')"><option value="">Auto · flight readings</option>'+
+  (b.id&&!a.available[b.id]?'<option selected value="'+esc(b.id)+'">Disconnected</option>':'')+Object.entries(a.available).map(([j,[label]])=>'<option value="'+esc(j)+'" '+(j===b.id?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'+
+  '<b style="width:80px" id="'+r+'Value29"></b><label><input style="width:24px;height:24px" id="'+r+'Inv29" type=checkbox '+(b.invert?'checked':'')+'> Invert</label><select style="width:112px" id="'+r+'Dead29">'+[3,6,10,15].map(d=>'<option value="'+d+'" '+((b.dead||6)===d?'selected':'')+'>'+d+'%</option>').join('')+'</select></div>'
+ }).join('')+'<p>Last column sets centre dead zone. Release the stick before centring. Scanning lasts 65 seconds.</p><small id=note29></small><div class=modes>'+btn('Back','setup29()')+btn('Scan again','axis29()')+btn('Centre now','center29()')+btn('Save axes','saveAxes29()','on')+'</div></div>')
+}
+function axisPick29(r){scan29[r]={id:$('#'+r+'29').value,center:0}}
+function axisTick29(){
+ if(!modal.open||!$('#note29')||!model.motion)return
+ const a=model.motion
+ $('#note29').textContent=a.note||(!Object.keys(a.available).length?'Scan again or connect a controller before starting Vector.':'Live input · joystick buttons remain available to the game')
+ for(let r of roles29){
+  let b=scan29[r],v=a.available[b?.id]?.[1]
+  $('#'+r+'Value29').textContent=v==null?'—':Math.round(100*(v-b.center)*($('#'+r+'Inv29').checked?-1:1))+'%'
+ }
+}
+function center29(){
+ for(let b of Object.values(scan29)){
+  if(!b.id)continue
+  let v=model.motion.available[b.id]?.[1]
+  if(v==null||Math.abs(v)>.5)return say('Check connection and release the stick')
+  b.center=v
+ }
+ say('Centre captured · Save axes to keep')
+}
+function saveAxes29(){
+ let axes={}
+ for(let r of roles29)if(scan29[r]?.id)axes[r]={...scan29[r],invert:$('#'+r+'Inv29').checked,dead:+$('#'+r+'Dead29').value}
+ set29({axes})
+}
+
+let solo=-1,lastDamage=null,combatUntil=0,offset28=0
+const fields28=['Shield','Hull','H₂','QT','Speed','G','AGL','Decoy','Noise','Ammo','Altitude','O₂']
+function opt(){return model.combat?.options||{bar:fields28.slice(0,4),warning:25,bind:{label:'F9'}}}
+function cm28(k){
+ let pods=(model.weapons?.countermeasures||[]).filter(v=>v.type===k)
+ return pods.length?pods.reduce((s,v)=>s+v.amount,0):'—'
+}
+function ammo28(r){return Math.max(0,r.capacity-r.used)}
+function widgets28(){
+ let a=(model.combat?.rows||[]).filter(r=>r.capacity>0),ammo=a.length?Math.min(...a.map(r=>ammo28(r)/r.capacity)):null
+ let v=[ship.shields?.level,ship.health,x.hydrogen_fuel,x.quantum_fuel,unit(x.speed,'m/s'),num(x.g_meter?.current,1),unit(x.radar_altitude,'m'),cm28(1),cm28(2),ammo,unit(x.altitude,'m'),ratio(model.vitals?.oxygen)]
+ const items=profile?.prefs.studio?.bars[screen311()]?.map(i=>fields28[i])||opt().bar
+ const bar=items.filter(k=>k!=='Ammo'||(model.channels?.includes('Recoil')&&a.length))
+ if(seatOnly)return ''
+ if(bar.length<items.length){
+  const fallback=fields28.find(k=>k!=='Ammo'&&!bar.includes(k))
+  bar.splice(items.indexOf('Ammo'),0,fallback)
+ }
+ return bar.map(k=>{
+ let j=fields28.indexOf(k),p=[0,1,2,3,9,11].includes(j),warn=p&&v[j]!=null&&v[j]*100<=opt().warning
+ return '<span class=widget28><small>'+k.toUpperCase()+'</small> <b class="'+(warn?'amb':'')+'">'+(p?(j===9&&a.length?'~':'')+pct(v[j]):v[j])+'</b>'+(p&&v[j]!=null?'<span class=rail31><b style="width:'+Math.min(100,Math.max(0,v[j]*100))+'%;color:'+(warn?'var(--a)':'var(--c)')+'"></b></span>':'')+'</span>'
+ }).join('')
+}
+function fx28(){damage32();idle32()}
+function expand28(i){solo=i;modal.close();draw()}
+function trace28(){
+ let t=model.combat?.trace||[]
+ return '<svg width="100%" height="68" viewBox="0 0 592 68" preserveAspectRatio="none">'+repeat(13,i=>path('M'+(i*49)+' 0v66',L,1))+path('M0 46H592',L,1)+path(t.map(([v],i)=>(i?'L':'M')+(592-(t.length-i)*4.9)+' '+(45-v*39)).join(' '),C,2.6)+t.map(([,k],i)=>k?path('M'+(592-(t.length-i)*4.9)+' 52v13',A,3):'').join('')+'</svg>'
+}
+function guns28(){
+ let w=model.weapons||{},c=model.combat||{},rs=c.rows||[],live=c.signal>0,wide=solo>=0
+ if(offset28>=rs.length)offset28=0
+ let title=esc((w.preset_name||'Group '+((w.preset_index??0)+1)).slice(0,23))
+ let rows=rs.slice(offset28,offset28+4).map(r=>{
+ let left=ammo28(r),s=model.channels?.includes('Recoil')&&r.capacity?'~'+left+' · '+Math.floor(left*60/r.rpm)+'s':r.kind?.includes('Laser')?'ENERGY':''
+ return '<button class="mount28 '+(r.active?'selected28':'')+'" onclick="gun28('+r.id+')"><small>'+String(r.id+1).padStart(2,'0')+'</small><span>'+esc(r.name)+'<small>'+(r.source==='Fallback'?'':r.rpm+' RPM')+(wide?'　'+esc(r.kind||'Unclassified')+'　'+unit(r.speed,'m/s')+'　'+unit(r.reach,'m'):'')+'</small></span><span class="'+(model.channels?.includes('Recoil')&&r.capacity&&left/r.capacity<=.2?'amb':'')+'">'+s+'</span>'+(r.ready?'<i>READY</i>':r.powered?'<span class=amb>WAIT</span>':'<small>OFF</small>')+'</button>'
+ }).join('')
+ return '<div class=guns28>'+row('WEAPONS　/　'+title,live?'<span class=amb>FIRING</span>':rs.length+' MOUNTS')+
+ '<div class=rack28>'+(rows||'<p>No weapon frame</p>')+'</div>'+
+ (rs.length>4?btn('Next '+(offset28/4+1)+' / '+Math.ceil(rs.length/4),'offset28+=4;draw()'):'')+read(...[['DECOY',cm28(1)],['NOISE',cm28(2)],['READY',rs.length>1?rs.filter(r=>r.ready).length+' / '+rs.length:'—']].filter(v=>v[1]!=='—'))+'</div>'
+}
+async function save28(key,value,fn){
+ try{await request25('combat',{key,value});if(fn)setTimeout(fn,260)}catch{say('Could not save. Check range and connection.')}
+}
+function select28(items,value,on){return '<select onchange="'+on+'">'+items.map(k=>'<option '+(value===k?'selected':'')+'>'+k+'</option>').join('')+'</select>'}
+function number28(name,k,min,max,unit=''){
+ return '<label>'+name+' <input type=number min='+min+' max='+max+' value="'+opt()[k]+'" onchange="save28(\''+k+'\',+this.value)"> '+unit+'</label>'
+}
+function dashboard28(){
+ let o=opt()
+ pop('FLIGHT DECK　/　PREFERENCES','<div class=panel28><p>Permanent status bar · left to right</p><div class=modes>'+o.bar.map((v,i)=>select28(fields28,v,"let a=opt().bar.slice();a["+i+"]=this.value;save28('bar',a)")).join('')+'</div><div class=modes>'+number28('Amber below','warning',1,100,'%')+btn('Damage & QT effects · '+(o.damage?'on':'off'),"save28('damage',!opt().damage,dashboard28)",o.damage?'on':'')+'</div><p>Ammo shows the lowest estimated remaining magazine percentage.</p><div class=modes>'+btn('Limits','limits30()')+btn('3D view','setup29()','sel')+btn('Weapons','tuning28()','sel')+btn('Atlas & PTT','ptt28()')+btn('Alerts','alerts28()')+btn('Settings','settings()')+'</div></div>')
+}
+function tuning28(){
+ let o=opt(),rs=model.combat.rows
+ pop('FIRE CONTROL　/　RECOIL','<div class=panel28><div class=modes>'+select28(['Hybrid','Edges'],o.sync,"save28('sync',this.value)")+number28('Fallback RPM','fallback',1,3000)+btn('Reset ammo estimate',"save28('reset',true,tuning28)")+'</div><p>Hybrid fills sustained fire at each gun’s RPM. Edges uses signal rises only. Mixed groups assume all selected powered guns fire together. Counts assume a full load at detection.</p><div id=graph28></div><div class=groups>'+rs.map(r=>btn(esc(r.name.slice(0,23))+' · '+r.rpm,'gun28('+r.id+')')).join('')+'</div><div class=modes>'+btn('Back','dashboard28()')+btn('Motor levels','motors()','sel')+btn('Save trace','export28()')+'</div></div>')
+ graphUpdate28()
+}
+function signalName292(){return model.hasFeedback?'GUNFIRE':'NO GUNFIRE FEED'}
+function graphUpdate28(){
+ let e=$('#graph28'),c=model.combat
+ if(e&&modal.open&&c)e.innerHTML=trace28()+row(signalName292()+' / EST. PULSES',model.hasFeedback?'Angular '+pct(c.axis[0])+'　 Linear '+pct(c.axis[1]):'Force feedback unavailable')
+ let a=$('#ptt28')
+ if(a&&modal.open)a.textContent=opt().bind.label+'　'+(cp.ptt||'')
+}
+async function export28(){
+ try{say('Saved '+await request25('combat',{key:'trace'})+' in the Vector folder')}catch{say('Unable to save trace')}
+}
+let editGun28
+function gun28(i){
+ let r=editGun28=model.combat.rows[i];if(!r)return
+ if(!editing39&&r.source==='Fallback')return pop('MOUNT '+(i+1)+'　/　'+esc(r.name),row('Power',yes(r.powered))+row('Ready',yes(r.ready))+row('In preset',yes(r.active)))
+ if(!editing39)return pop('MOUNT '+(i+1)+'　/　'+esc(r.name),row('Weapon',esc(r.kind||'Unknown'))+row('Rate',r.rpm+' RPM')+row('Range',unit(r.reach,'m'))+row('Projectile speed',unit(r.speed,'m/s'))+row('Estimate source',esc(r.source)))
+ pop('MOUNT '+(i+1)+'　/　'+esc(r.name.slice(0,42)),'<div class=panel28>'+row(r.source+'　/　'+esc(r.kind||'Unclassified'),'S'+(r.size||'—')+'　'+unit(r.speed,'m/s')+'　'+unit(r.reach,'m'))+'<p>Applies to all mounts with this name. Capacity 0 hides ammo. Strength scales the Recoil effect.</p><div class=modes>'+['RPM','Capacity','Strength %'].map((s,j)=>'<label>'+s+' <input id=g28'+j+' type=number value="'+[r.rpm,r.capacity||0,r.strength][j]+'"></label>').join('')+'</div><div class=modes>'+btn('Back','tuning28()')+btn('Catalog','catalog28()')+btn('Defaults','commit28(null)')+btn('Save','commit28([0,1,2].map(i=>+document.getElementById(\'g28\'+i).value))','on')+'</div></div>')
+}
+async function commit28(value){
+ try{await request25('combat',{key:'gun',index:editGun28.id,name:editGun28.name,value});setTimeout(tuning28,260)}catch{say('Use 1–3000 RPM, 0–1000000 capacity and 0–100 strength.')}
+}
+async function catalog28(){
+ let db=await request25('combat',{key:'catalog'})
+ pop('5.0 LIVE　/　CHOOSE PROFILE','<p>Match '+esc(editGun28.name)+' to a local weapon. Saves immediately.</p><div class=groups>'+Object.entries(db).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([i,r])=>btn(esc(r.name)+' · S'+r.size+' · '+r.rpm+' RPM', "commit28('"+i+"')")).join('')+'</div>')
+}
+function alerts28(){
+ let tags={prediction:'Estimates',g:'High G',down:'Shields down',shield:'Shields low',hull:'Hull damage',fuel:'Hydrogen',oxygen:'Oxygen',qt:'QT arrival',missile:'Missile',eng:'Engines',land:'Touchdown','GEAR UP':'Gear up','SINK RATE':'Sink rate','10':'10 m','20':'20 m','30':'30 m','40':'40 m','50':'50 m','100':'100 m','200':'200 m','500':'500 m'}
+ pop('ATLAS　/　INDIVIDUAL CALLOUTS','<div class=panel28><div class=modes>'+number28('High G','g',1,25)+number28('Shields','shield',1,100,'%')+number28('Fuel & O₂','low',1,100,'%')+'</div><div class=tags28>'+Object.entries(tags).map(([k,v])=>btn(v+(opt().muted.includes(k)?' · off':''),"mute28('"+k+"')",opt().muted.includes(k)?'':'on')).join('')+'</div><p>Speech and category switches in Voice setup take priority.</p><div class=modes>'+btn('Voice setup','voicePanel()')+btn('Push to talk','ptt28()')+'</div></div>')
+}
+function mute28(k){let a=opt().muted;save28('muted',a.includes(k)?a.filter(x=>x!==k):a.concat(k),alerts28)}
+let devices28
+async function outputs28(){
+ try{
+ let d=devices28=await request25('copilot',{op:'outputs'})
+ let html=['speaker','neuralDevice'].map((k,j)=>{
+ let opts=j?d.neural:d.windows
+ return '<p>'+(j?'Neural voice':'Windows speech')+'</p><select style="width:100%" onchange="talk({op:\'set\',key:\''+k+'\',value:devices28.'+(j?'neural':'windows')+'[this.selectedIndex-1]||\'\'})"><option>System default</option>'+opts.map(v=>'<option '+(v===d[k]?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'
+ }).join('')
+ pop('ATLAS　/　AUDIO OUTPUT','<div class=panel28>'+html+'<p>Use the default if your device changes. Test plays the active voice.</p><div class=modes>'+btn('Back','ptt28()')+btn('Test voice',"talk({op:'speak'})",'sel')+'</div></div>')
+ }catch{say('Audio output list unavailable')}
+}
+function ptt28(){
+ pop('ATLAS　/　PUSH TO TALK','<div class=panel28><p id=ptt28></p><div class=modes>'+btn('Keyboard','keyboard28()')+btn('HOTAS mic button',"talk({op:'capture',on:true})",'sel')+btn('Cancel capture',"talk({op:'capture',on:false})")+btn('Default F9',"bind28(120,'F9')")+'</div><p>Choose a spare button. Binding listens for 12 seconds. Release it before speaking.</p><div class=modes>'+number28('Wake confidence','confidence',50,99,'%')+'</div><p>Silent keeps captions. Lower confidence can cause false wakes. Test locally before enabling open mic.</p><div class=modes>'+btn('Microphone','micSetup()')+btn('Output','outputs28()')+btn('Alerts','alerts28()')+btn('Voice setup','voicePanel()','sel')+'</div></div>')
+ graphUpdate28()
+}
+function bind28(key,label){talk({op:'capture',on:false},()=>save28('bind',{key,label},ptt28))}
+function keyboard28(){
+ pop('ATLAS　/　KEYBOARD','<p id=key28>Select a key or press it in the browser.</p><div class=keypad28>'+[...Array.from({length:12},(_,i)=>112+i),...Array.from({length:26},(_,i)=>65+i),...Array.from({length:10},(_,i)=>48+i)].map(k=>{let s=k>=112?'F'+(k-111):String.fromCharCode(k);return btn(s,"bind28("+k+",'"+s+"')")}).join('')+'</div>')
+}
+window.addEventListener('keydown',e=>{
+ if(!modal.open||!$('#key28')||e.repeat)return
+ if(!/^(Key[A-Z]|Digit[0-9]|F([1-9]|1[0-2]))$/.test(e.code))return
+ e.preventDefault();e.stopImmediatePropagation()
+ bind28(e.keyCode,e.code.replace(/^(Key|Digit)/,''))
+},true)
+
+const aux31=location.hash.endsWith('!aux')||remote39&&location.hash==='#aux'
+const alt31=[[17,18,10],[6,18,17],[6,19,17],[6,14,16],[16,6,19],[17,6,14],[14,9,7],[14,9,7]]
+const defaults31=()=>aux31?alt31:defaults
+const paths31=[
+'M2 12h5l3-8 4 16 3-8h5','M2 12h6l4 3 4-3h6M12 4v4M3 6h4m10 0h4','M3 20h18M12 3v13m-6-6 6 6 6-6','M2 8h20M6 12h12m-8 4h4','M12 3 4 6v5q0 7 8 10 8-3 8-10V6Z','M4 18h16M7 14l5-10 5 10','M12 2l9 6v8l-9 6-9-6V8ZM3 8l9 5 9-5M12 13v9',icons[9],'M14 2 5 14h6l-1 8 9-12h-6Z','M7 12V8a5 5 0 0110 0v4a5 5 0 01-10 0ZM3 21q9-6 18 0','M2 12h6m8 0h6M12 2v6m0 8v6M4 12a8 8 0 1016 0 8 8 0 10-16 0','M3 8h12a3 3 0 10-3-3M2 12h17a2 2 0 110 4M5 16h6a3 3 0 11-3 3',icons[5],'M2 14h20m-16 4h12M3 10l9-5 9 5',icons[8],'M3 7v10m6-10v10m6-10v10m6-10v10',icons[12],'M12 2 3 6v6q1 6 9 10 8-4 9-10V6ZM7 12h3l2-4 2 8 2-4h2',icons[9],icons[9],icons[9],
+'M9 4l1-2h4l1 2 2 1 3 0 2 4-2 2v2l2 2-2 4h-3l-2 1-1 2h-4l-1-2-2-1H4l-2-4 2-2v-2L2 9l2-4h3ZM8 12a4 4 0 108 0 4 4 0 10-8 0',
+'M3 5h5M3 5v5m18-5h-5m5 0v5M3 19h5m-5 0v-5m18 5h-5m5 0v-5',
+'M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4',
+'M3 11a9 9 0 111 6M3 4v7h7',
+'M7 3h10l-1 8 3 4H5l3-4ZM12 15v7']
+function glyph31(i,w=26){return `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24"><path d="${paths31[({21:2,22:15,23:16,24:1})[i]??i]}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+function head31(tag,nav,c,status){
+ if(manual353)tag+=' · MANUAL'
+ if(remote39&&linkRate39)tag+=' · '+linkRate39+' Hz'
+ const follow=pins.some(Boolean)||browsing391.some(Boolean),label=cp.recordingMic?'Listening':cp.pending?'Confirm':cp.busy?'Thinking':cp.wake?'Atlas · mic':cp.jobs?.length?'Atlas '+cp.jobs.length:'Atlas'
+ return btn((mark(maker,true)||glyph31(6,36))+'<span><small>'+esc(tag)+(aux31?' / B':'')+'</small>'+esc((model.ship||seatOnly)?contexts[mode]:'VECTOR')+'</span>','settings()','brand31')+
+ '<div class=nav31><small>'+nav+'</small>'+(c?.enabled?c.active?'Coupled':'Decoupled':'—')+'</div>'+
+ btn(widgets28(),'bar31()','strip31')+'<div class=state31>'+status+'</div>'+
+ btn(glyph31(23)+(cp.recording?'Rec · ':'')+label,'assistant()',cp.pending?'danger':'voice31')+
+ btn(glyph31(24)+(follow?'Reset':'Auto'),'toggle()',follow?'manual31':'auto31')+
+ btn('Director','openDirector()','directorBtn')+
+ btn(glyph31(21)+'Settings','settings()','settings31')+btn(glyph31(22,29)+'<span class=sr31>Fullscreen</span>','full()','full31')
+}
+function foot31(i,n){
+ return btn(icon(10,32)+'<span class=sr31>Previous page</span>','stepPage312('+i+',-1)','arrow31')+
+ (solo===i?btn('Restore three','expand28(-1)'):'')+
+ btn('<span class=num31>0'+(i+1)+'</span>'+glyph31(n,27)+'<span>'+title[n]+'</span>'+(pins[i]?glyph31(25,24):icon(9,19)),'pick('+i+')',pins[i]?'page31 fixed31':'page31')+
+ btn(icon(11,32)+'<span class=sr31>Next page</span>','stepPage312('+i+',1)','arrow31')
+}
+function pick31(i,setup=false){
+ const current=setup?draft[editing][i]:shown312()[i]
+ const action=j=>setup?'draft[editing]['+i+']='+j+';editor(editing)':'pin('+i+','+j+')'
+ pop((setup?contexts[editing]+' PRESET':'DISPLAY 0'+(i+1))+'　/　'+['LEFT','CENTRE','RIGHT'][i],
+ '<div class=pages31>'+title.map((s,j)=>showPage312(j)?btn(glyph31(j)+s,action(j),current===j?'sel':''):'').join('')+'</div><div class=modes>'+
+ (setup?btn('Back','editor(editing)'):btn(pins[i]?'Unpin & follow':'Follow preset','release('+i+')','on')+(pins[i]?'':btn('Pin across modes','keep391('+i+')'))+btn('Edit widgets','studio31('+Math.max(0,current-18)+')')+btn(solo===i?'Restore three':'Expand display','expand28('+(solo===i?-1:i)+')'))+'</div>')
+}
+function editor31(n){
+ editing=n
+
+ pop('SETTINGS　/　'+(aux31?'B':'A')+'　/　'+esc(editId.slice(0,30)),`<div class=desk31>
+ <div class=contexts31>${contexts.map((s,j)=>btn(s,'editor('+j+')',j===n?'on':'')).join('')}</div>
+ <div class=work31><div class=row><small>${contexts[n]}　/　PRESET</small><small>DRAG TO SWAP　·　TAP TO CHANGE</small></div>
+ <div class=slots31>${draft[n].map((p,i)=>slot31(i,['LEFT','CENTRE','RIGHT'][i],glyph31(p,34)+title[p],'changePage('+i+')')).join('')}</div>
+ <div class=modes>${btn('Reset mode','draft[editing]=defaults31()[editing].slice();editor(editing)')+((model.ship||seatOnly)&&mode===n?btn('Use current','draft[editing]=pages.slice();editor(editing)'):'')+btn('Save presets','saveLayouts()','on')}</div>
+ <div id=tools32>${category32(0)}</div>
+ <div class=modes><small>${profile.prefs.auto?'AUTO SWITCHING':'HOLD LAYOUT'}　/　${aux31?'SECONDARY':'PRIMARY'}</small>${btn('Control Center',"request25('center',{op:'open'})",'sel')+btn('Vibration','motors()')+(replay?btn('Test scene','scenes()','sel'):'')}</div></div></div>`)
+ arrange31((a,b)=>{swap31(draft[editing],a,b);editor(editing)})
+}
+function swap31(list,a,b){[list[a],list[b]]=[list[b],list[a]]}
+function slot31(i,label,value,action){
+ return `<button data-slot="${i}" onclick="${action}"><small>${label}<span>⠿</span></small><b>${value}</b></button>`
+}
+function arrange31(swap){
+ for(const b of modal.querySelectorAll('[data-slot]')){
+  b.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return
+   let active=false,target
+   b.setPointerCapture(e.pointerId)
+   b.onpointermove=m=>{
+    if(!active&&Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<10)return
+    active=true;b.classList.add('drag31')
+    target?.classList.remove('drop31')
+    target=document.elementFromPoint(m.clientX,m.clientY)?.closest('[data-slot]')
+    if(target!==b)target?.classList.add('drop31')
+   }
+   function finish(u){
+    b.onpointerup=b.onpointermove=b.onpointercancel=b.onlostpointercapture=null
+    b.classList.remove('drag31');target?.classList.remove('drop31')
+    if(!active)return
+    b.onclick=null
+    if(u.type==='pointerup'&&target&&target!==b)swap(+b.dataset.slot,+target.dataset.slot)
+    else setTimeout(()=>b.onclick=newHandler,350)
+   }
+   const newHandler=b.onclick
+   b.onpointerup=b.onpointercancel=b.onlostpointercapture=finish
+  }
+ }
+}
+let editBar31,deck31,board31=0
+function bar31(reset=true){
+ if(reset&&profile)editId=profile.id
+ if(reset)editBar31=opt().bar.slice()
+ pop('STATUS BAR　/　ALL SHIPS','<p>Drag to reorder or tap a position to choose its reading.</p><div class="slots31 barSlots31">'+editBar31.map((k,i)=>slot31(i,'0'+(i+1),esc(k),'barChoose31('+i+')')).join('')+'</div><div class=modes>'+btn('Reset','editBar31=fields28.slice(0,4);bar31(false)')+btn('Save bar',"save28('bar',editBar31,()=>modal.close())",'on')+'</div>')
+ arrange31((a,b)=>{swap31(editBar31,a,b);bar31(false)})
+}
+function barChoose31(i){
+ pop('STATUS BAR　/　POSITION 0'+(i+1),'<div class=grid>'+fields28.map((s,j)=>btn(s,'editBar31['+i+']=fields28['+j+'];bar31(false)',s===editBar31[i]?'sel':'')).join('')+'</div>'+btn('Back','bar31(false)'))
+}
+const metrics31=['Speed','Vertical speed','G load','Radar altitude','Boost','Heading','Shield','Hull','Hydrogen','Quantum fuel','Est. stop','Time to stop','Gear','VTOL','Air density','Altitude','Contact time','Brake margin','Acceleration','Endurance','Shield rate','Shield ETA','Decoys','Noise','Heart rate','Blood oxygen','Health','Gravity','QT distance','QT time']
+function values31(){
+ const p=model.motors?.prediction||{},a=p.flight||{},s=p.shield||{},v=model.vitals||{},dist=qt.remaining_distance_m
+ const time=n=>unit(n,'s',1)
+ return [unit(x.speed,'m/s'),unit(x.vertical_speed_indicator,'m/s',1),unit(x.g_meter?.current,'g',1),unit(x.radar_altitude,'m'),pct(x.boost?.reserves),x.heading==null?'—':num(x.heading)+'°',pct(ship.shields?.level),pct(ship.health),pct(x.hydrogen_fuel),pct(x.quantum_fuel),a.distance>=10000?unit(a.distance/1000,'km',1):unit(a.distance,'m'),time(a.stop),gear(state.gear)||'—',(['—','OFF','MOVING','ON','MOVING'][state.vtol]||'—')||'—',unit(x.atmospheric_density,'kg/m³',3),unit(x.altitude,'m'),time(a.contact),time(a.margin),unit(a.accel,'m/s²',1),unit(a.minutes,'min',1),unit(s.rate,'pt/s',1),s.eta==null?'—':(s.rate<0?'Fail ':'Full ')+time(s.eta),cm28(1),cm28(2),unit(v.heart_rate,'bpm'),pct(ratio(v.oxygen)),pct(ratio(v.health)),unit(v.gravity,'g',2),dist==null?'—':dist>1e9?unit(dist/1e9,'Mkm',1):unit(dist/1000,'km'),time(qt.eta_seconds)]
+}
+function boardPage31(j){
+ const values=values31()
+ return row('CUSTOM　/　'+String.fromCharCode(65+j),btn('Edit widgets','studio31('+j+')'))+
+ '<div class=tiles31>'+profile.prefs.widgets[j].map((k,i)=>{
+ let value=String(values[k]??'—'),pct31=value.endsWith('%')?parseFloat(value):null
+ let warn=pct31!=null&&pct31<=opt().warning||k===17&&model.motors?.prediction?.flight?.margin!=null&&model.motors.prediction.flight.margin<=profile.prefs.advisory.brake
+ return `<div class="${warn?'warn31':''}"><small>${metrics31[k]}</small><strong style="font-size:${value.length>11?28:value.length>8?35:46}px">${esc(value)}</strong>${pct31!=null?'<div class=rail31><b style="width:'+Math.min(100,pct31)+'%"></b></div>':''}</div>`
+ }).join('')+'</div>'
+}
+function studio31(j=0,reset=true){
+ if(!profile)return say('Waiting for profile')
+ if(reset){editId=profile.id;deck31=structuredClone(profile.prefs.widgets)}
+ board31=j
+ pop('WIDGETS　/　'+esc(editId.slice(0,30)),'<div class=modes style="margin:18px 0">'+['A','B','C'].map((s,i)=>btn('Custom '+s,'studio31('+i+',false)',i===j?'on':'')).join('')+'<small>DRAG TO SWAP　·　TAP TO CHANGE</small></div><div class="slots31 editTiles31">'+deck31[j].map((k,i)=>slot31(i,'0'+(i+1),metrics31[k],'metric31('+i+')')).join('')+'</div><div class=modes><small>SELECT CUSTOM A, B OR C FROM ANY MFD</small>'+btn('Save widgets','store31({widgets:deck31})','on')+'</div>')
+ arrange31((a,b)=>{swap31(deck31[j],a,b);studio31(j,false)})
+}
+function metric31(i){
+ pop('INSTRUMENT　/　SLOT 0'+(i+1),'<div class=metrics31>'+metrics31.map((s,k)=>btn(s,'deck31[board31]['+i+']='+k+';studio31(board31,false)',deck31[board31][i]===k?'sel':'')).join('')+'</div>'+btn('Back','studio31(board31,false)'))
+}
+async function store31(delta){
+ try{await savePart(delta);modal.close();say('Saved for this model')}catch{say('Save failed • check active vehicle')}
+}
+let displayDraft31
+function display31(reset=true){
+ if(reset){editId=profile.id;const {dim,motion}=profile.prefs;displayDraft31={dim,motion}}
+ let d=displayDraft31
+ pop('DISPLAY　/　'+esc(editId.slice(0,30)),
+ '<div class=modes>'+btn('Auto dim · '+(d.dim?'on':'off'),'displayDraft31.dim=!displayDraft31.dim;display31(false)',d.dim?'on':'')+btn('Page motion · '+(d.motion?'on':'off'),'displayDraft31.motion=!displayDraft31.motion;display31(false)',d.motion?'on':'')+'</div><p>Auto dim lowers brightness while parked after 45 seconds without input. Touch, liftoff or an alert restores brightness.</p><div class=modes>'+btn('Back','settings()')+btn('Save display','store31(displayDraft31)','on')+'</div>')
+}
+let activity31=performance.now()
+for(const type of ['pointerdown','keydown'])document.addEventListener(type,()=>activity31=performance.now(),true)
+function skin31(pr){
+ const theme=pr.theme==='Auto'?maker:pr.theme
+ main.dataset.skin=['Drake','ARGO','Tumbril','Anvil','Aegis'].includes(theme)?'heavy':['Origin','Crusader','Mirai','Banu'].includes(theme)?'sleek':'vector'
+ const dim=pr.dim&&model.flying&&state.is_landed&&!modal.open&&!alarms.length&&!cp.pending&&performance.now()-activity31>45000
+ main.style.filter='brightness('+Math.max(30,pr.brightness*(opt().night ? .62 : 1)*(dim ? .58 : 1))+'%)'
+}
+function transition31(a,n){
+ if(a.dataset.page===String(n))return
+ a.dataset.page=n
+ if(profile?.prefs.motion&&!reduced32())
+ a.firstElementChild.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:155,easing:'ease-out'})
+}
+function atmosphere31(){
+ const hdg=x.heading,vs=x.vertical_speed_indicator,vel=x.speed,rad=x.radar_altitude
+ const wrap=h=>((h%360)+360)%360
+ const heading=h=>String(wrap(Math.round(h))).padStart(3,'0')
+ let tape=''
+ if(Number.isFinite(hdg)){
+  for(let j=-11;j<=11;j++){
+   let deg=Math.floor(hdg/5)*5+j*5,u=(deg-hdg)*4.85
+   if(Math.abs(u)>255||Math.abs(u)<44)continue
+   tape+=path('M'+u+' -143v'+(deg%15?6:14),deg%15?L:D,2)
+   if(deg%15===0&&Math.abs(u)>63)tape+=txt(u,-152,heading(deg),17,D)
+  }
+ }
+ let s=path('M-274 -128H274',L)+tape+path('M-40 -186H40V-133L0 -123L-40 -133Z',C,1.5,'var(--panel)')+txt(0,-146,hdg==null?'—':heading(hdg),25,C)
+ const span=Math.max(20,Math.ceil(Math.abs(vs||0)/20)*20)
+ const climb=Number.isFinite(vs)&&vel>1&&Math.abs(vs)<=vel?Math.asin(vs/vel)*180/Math.PI:null
+ const number=v=>v==null?'—':(v>0?'+':'')+num(v,1)
+ const sign=v=>v>0?'+':''
+ const y=30-(vs||0)/span*103
+ for(let i=-4;i<=4;i++){
+  let h=30-i*25.75
+  s+=path('M192 '+h+'h'+(i%2?11:20),i%2?L:D,2)
+  if(i%2===0)s+=txt(228,h+6,sign(i)+i*span/4,17,D,'start')
+ }
+ s+=path('M192 -73V133',L,2)+txt(216,-91,'V/S',16,D)
+ if(vs!=null)s+=path('M190 '+y+'l-17 -9v18Z',C,1,C)
+ const alt=rad
+ s+=txt(-46,-77,'RADAR ALT  /  M',17,D)+txt(-46,-16,num(alt),53,W)
+ s+=ladder38(climb)
+ s+=path('M-266 26H-111l18 16M174 26H19L1 42',C,3)+path('M-64 24l18 10 18-10',W,4)
+ s+=txt(-46,91,number(vs),42,C)+txt(-46,125,'VERTICAL SPEED  /  M/S',17,D)
+ s+=txt(-270,179,'EST. PATH',16,D,'start')+txt(-114,179,climb==null?'—':number(climb)+'°',21,W,'start')+txt(262,179,vs==null?'—':Math.abs(vs)<.5?'LEVEL':vs>0?'CLIMB':'DESCENT',18,C,'end')
+ return row('ATMOSPHERE','<em>'+unit(x.atmospheric_density,'kg/m³',4)+'</em>')+svg(s)+read(['SPEED',unit(vel,'m/s')],['ALT MSL',unit(x.altitude,'m')],['BOOST',pct(x.boost?.reserves)])
+}
+function system31(){
+ const keys=['powerplants','engines','weapons','shield_generators','coolers','life_support','sensors']
+ const names=['Power plants','Engines','Weapons','Shield generators','Coolers','Life support','Sensors']
+ const symbols=[8,5,10,17,11,9,0]
+ return row('SYSTEMS　/　POWER','<em>'+(keys.some(k=>power[k]!=null)?keys.filter(k=>power[k]===true).length+' ON':'NO DATA')+'</em>')+'<div class=systems31>'+keys.map((k,i)=>{
+ const on=power[k]
+ return '<div class="'+(on?'lit31':'')+'">'+glyph31(symbols[i],29)+'<span>'+names[i]+'</span><b>'+(on==null?'—':on?'ON':'OFF')+'</b><i></i></div>'
+ }).join('')+'</div>'
+}
+
+function duration32(t){
+ if(!Number.isFinite(t))return '—'
+ const s=Math.max(0,Math.floor(t))
+ return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')
+}
+function landing32(){
+ const a=cp.landing||{},p=model.motors?.prediction?.flight||{},v=a.vs,h=a.height,l=a.limit||2.5
+ const scale=Math.max(5,Math.ceil(Math.abs(v||0)/5)*5),y=-110*(v||0)/scale
+ const warn=a.warning||(p.margin!=null&&p.margin<=0?'BRAKE NOW':'')
+ const tint=warn||a.status==='HARD'?'#ff866f':a.status==='FIRM'?A:C
+ const label=warn||a.touch?.grade?.toUpperCase()||(['SOFT','FIRM','HARD'].includes(a.status)?a.status+' EST.':a.status)||'STANDBY'
+ let s=path('M-225 -110V110',L,4)+path('M-225 0v'+Math.min(110,110*l/scale),G,8)
+ for(let j=-5;j<=5;j++){
+  const b=-j*22
+  s+=path('M-244 '+b+'h19',j?D:W,2)+txt(-251,b+6,(j>0?'+':'')+j*scale/5,16,j?D:W,'end')
+ }
+ if(v!=null)s+=path('M-219 '+y+'l19 -10v20Z',tint,2,tint)
+ s+=txt(-70,-86,'RADAR ALT  /  M',17,D)+txt(-70,-16,num(h,h<10?1:0),h>=10000?46:62,W)+txt(-70,28,'VERTICAL  /  M/S',16,D)+txt(-70,83,(v>0?'+':'')+num(v,1),40,tint)
+ s+=path('M62 -107V107',L)
+ const right=[['HORIZ. EST.',unit(a.drift,'m/s',1)],[a.land?'IMPACT':'CONTACT EST.',a.land?unit(a.touch?.rate,'m/s',1):unit(p.contact,'s',1)],['BRAKE HEIGHT',unit(p.height,'m',1)]]
+ right.forEach(([k,m],i)=>s+=txt(179,-84+i*75,k,16,D)+txt(179,-51+i*75,m,26,C))
+ const trail=a.trail||[],span=Math.max(5,...trail.map(r=>Math.abs(r[1]||0)))
+ let d='',last
+ for(const [t,z] of trail){
+  if(z==null){last=null;continue}
+  d+=(last==null||last-t>.7?'M':'L')+num(590-t*29,1)+' '+num(39-z/span*34,1)
+  last=t
+ }
+ const check=(key,value,good)=>'<div class="'+(value==null?'':good?'ok32':'amb')+'"><small>'+key+'</small>'+(value??'—')+'</div>'
+ const vt=['—','OFF','MOVING','ON','MOVING'][state.vtol]
+ return row('LANDING　/　'+label,btn('Envelope','envelope38()'))+
+ '<svg width="100%" height="239" viewBox="-295 -120 590 240">'+s+'</svg>'+
+ '<div class=check32>'+check('Gear',gear(state.gear),state.gear===3)+check('VTOL',vt,![2,4].includes(state.vtol))+check('Drift',a.drift==null?null:a.drift<=l?'LOW':'HIGH',a.drift<=l)+check('Sink',v==null?null:v< -l?'FAST':'OK',v>=-l)+'</div>'+
+ '<div class=cap32><small>VERTICAL SPEED　/　20 S</small><em>Target ≤ '+unit(a.target??l,'m/s',1)+' down</em></div>'+
+ '<svg width="100%" height="79" viewBox="0 0 592 78">'+repeat(6,i=>path('M'+(i*116+10)+' 0v78',L,1))+path('M0 39H592',D,1)+path(d,tint,3)+'</svg>'+
+ '<div class=cap32 style="color:'+tint+'"><b>'+label+(a.touch?.score!=null?' · '+a.touch.score+'/100':a.score!=null?' · Approach '+a.score+'/100':'')+'</b><span>Soft limit　'+unit(l,'m/s',1)+'</span></div>'
+}
+function journey32(){
+ const q=model.contract||{},j=model.journey||{},loc=model.location||[],time=q.ends==null?null:(q.ends-Date.now())/1000
+ const cash=n=>n==null?'—':BigInt(n).toLocaleString()
+ const info=(s,v,cl='')=>`<div class="${cl}"><small>${s}</small><b>${esc(v)}</b></div>`
+ return row('JOURNEY　/　'+duration32(j.seconds),'')+
+ `<div class="trip32"><div class="places32">${esc(loc.join('　›　')||'Location unavailable')}</div>
+ <div class=grid32>${info('Jurisdiction',model.jurisdiction||'—')+info('Armistice',model.safe==null?'—':model.safe?'INSIDE':'OUTSIDE')+info('CrimeStat',model.crime,model.crime?'amb':'')}</div>
+ <div class=task32><div class=cap32><small>CONTRACT　${q.total?q.completed+' / '+q.total:''}</small><b class="${time!=null&&time<120?'amb':''}">${time==null?'':time<=0?'TIME ELAPSED':duration32(Math.ceil(time))}</b></div>
+ <strong>${esc(q.title||'No tracked contract')}</strong><div>${esc(q.objective||'')}</div>
+ <div class=rail31><b style="width:${q.total?Math.min(100,q.completed*100/q.total):0}%"></b></div></div>
+ ${q.giver?'<div class=grid32>'+info('Contract giver',q.giver)+'</div>':''}
+ <div class=grid32>${opt().wallet&&j.balance!=null?info('Balance · UEC',cash(j.balance))+info('Change · UEC',(Number(j.net)>0?'+':'')+cash(j.net)):''}</div></div>`
+}
+function reduced32(){return opt().reduced||matchMedia('(prefers-reduced-motion: reduce)').matches}
+function critical32(){
+ return !!(opt().damage&&opt().emergency&&kind===1&&model.flying&&ship.health!=null&&ship.health<=(profile?.prefs.advisory.hull??25)/100)
+}
+function emergency32(){
+ const lowest=(model.motors?.prediction?.faces||[]).filter(r=>r.value!=null).sort((a,b)=>a.value-b.value)[0]
+ return row('EMERGENCY　/　INTEGRITY',btn('Effects','effects32()'))+
+ '<div class=tiles31>'+[['Hull',pct(ship.health)],['Shields',pct(ship.shields?.level)],[lowest?.name||'Weakest',lowest?num(lowest.value)+'%':'—'],['Engines',power.engines==null?'—':yes(power.engines)],['Speed',unit(x.speed,'m/s')],['Radar altitude',unit(x.radar_altitude>0||state.is_landed?x.radar_altitude:null,'m')]].map(([k,v])=>'<div><small>'+k+'</small><strong style="font-size:36px">'+v+'</strong></div>').join('')+'</div>'
+}
+let hitTime32=-1000
+function damage32(){
+ const p=lastDamage,n={id:shipID,h:ship.health,s:ship.shields?.level,q:qt.state,gen:power.shield_generators,mode:ship.master_mode?.mode}
+ lastDamage=model.ship?n:null
+ const o=opt(),active=!!(o.damage&&model.ship),reduced=reduced32()
+ main.classList.toggle('emerg28',critical32())
+ main.classList.toggle('still32',reduced)
+ main.classList.toggle('faded32',active&&o.fade&&power.powerplants===false)
+ main.dataset.wear=active&&o.static&&n.h!=null&&!reduced?(n.h<.5?'2':n.h<.75?'1':'0'):'0'
+ if(!active||!p||p.id!==n.id||reduced){for(const id of ['#ring32','#surge28'])$(id).getAnimations().forEach(a=>a.cancel());return}
+ const now=performance.now(),el=$('#surge28')
+ const struck=o.ripple&&p.s!=null&&n.s!=null&&p.s-n.s>.005&&n.gen!==false&&p.mode===n.mode
+ if(struck&&now-hitTime32>420){
+  hitTime32=now
+  $('#ring32').animate([{opacity:.58,transform:'scale(.45)'},{opacity:0,transform:'scale(1.25)'}],{duration:560,easing:'ease-out'})
+ }
+ const col=n.h!=null&&p.h!=null&&n.h<p.h-.002?'#ff5739':struck&&n.s===0?'#ff9140':(p.q===4)!==(n.q===4)?'#4ddfff':''
+ if(col&&!el.getAnimations().length){el.style.color=col;el.animate([{opacity:0},{opacity:.72,offset:.14},{opacity:0}],870)}
+}
+function effects32(){
+ const o=opt()
+ const switcher=(k,name)=>btn(name+' · '+(o[k]?'ON':'OFF'),"save28('"+k+"',!opt()."+k+",effects32)",o[k]?'on':'')
+ pop('DISPLAY　/　EFFECTS & JOURNEY','<div class=opts32>'+[['damage','Damage & QT'],['ripple','Shield waves'],['static','Interference'],['fade','Power fade'],['emergency','Emergency MFD'],['reduced','Reduce motion'],['night','Night mode'],['oled','OLED idle'],['wallet','Show balance'],['missionVoice','Atlas mission'],['adaptive','Adaptive altitude']].map(v=>switcher(...v)).join('')+'</div><p>Emergency instruments replace the first unpinned panel except Landing and Controls at the hull limit. OLED idle blanks the deck after two quiet minutes parked or disconnected. Tap once to wake.</p><p>UEC change starts when you enable the balance or join a session. The shared deck also shows the balance when enabled. Atlas mission cues use your Systems speech setting.</p><div class=modes>'+number28('Amber below','warning',1,100,'%')+'</div>')
+}
+async function fleet32(){
+ const ticket=++reviewSeq
+ pop('BLACK BOX　/　FLEET','<p>Reading local flights…</p>')
+ try{
+  const rows=await request25('log',{op:'fleet'})
+  if(!modal.open||ticket!==reviewSeq)return
+  pop('BLACK BOX　/　FLEET',`<div class=modes><p>Recorded flights · distance excludes quantum · losses in percentage points</p>${btn('History','book()')}</div><div class="scroll fleet32">${rows.map(s=>'<div class=unit32>'+row(esc(s.name),'<em>'+s.sessions+(s.sessions===1?' session':' sessions')+'</em>')+cells30([['Flight time',duration32(s.flight)],['Quantum time',duration32(s.qt)],['Distance',unit(s.distance,'km',1)]])+cells30([['Peak speed',unit(s.peakSpeed,'m/s')],['Peak load',unit(s.peakG,'g',1)],['Hull lost',unit(s.damage==null?null:s.damage*100,'pt',1)]])+cells30([['Landings',s.landings],['Best / worst',num(s.best,1)+' / '+num(s.worst,1)+' m/s'],['Shield drops',s.failures]])+cells30([['H₂ burn',unit(s.h2==null?null:s.h2*100,'pt',1)],['QT fuel',unit(s.qf==null?null:s.qf*100,'pt',1)],['Latest flight',new Date(s.last*1000).toLocaleDateString()]])+'</div>').join('')||'<p>Enable recording in Black Box to build your history.</p>'}</div>`)
+ }catch{say('Could not read flight statistics')}
+}
+let playing32=null
+async function play32(id,start=0,speed=1){
+ const ticket=++reviewSeq,duration=rev25.duration
+ start=Math.max(0,Math.min(start,duration))
+ if(!duration)return say('This flight has only one sample')
+ const from=Math.floor(start/60)*60
+ let points
+ try{points=await request25('log',{op:'chunk',id,start:from})}catch{return say('Could not load recording')}
+ if(!modal.open||ticket!==reviewSeq)return
+ const p=playing32={id,t:start,speed,stamp:performance.now(),hold:false}
+ pop('PLAYBACK　/　FLIGHT #'+id,`<div class=console25><div id=play32></div>
+ <label class=tune><span id=pos32></span><input id=slider32 aria-label="Playback position" type=range min=0 max="${duration}" step=".1" value="${start}" onpointerdown="playing32.hold=true" onchange="play32(${id},+this.value,playing32.speed)"><b>${duration32(duration)}</b></label>
+ <div class=modes>${btn('Pause','pause32()','playToggle')+btn('Restart','play32('+id+')')+[1,4,16].map(k=>btn(k+'×','play32('+id+',playing32.t,'+k+')',speed===k?'on':'')).join('')+btn('Chart','review25('+id+',playing32.t)')}</div><p>Recorded samples only. Live controls and motors are isolated from playback.</p></div>`)
+ let j=0,last=-1
+ function frame(){
+  if(ticket!==reviewSeq||!modal.open||!$('#play32'))return
+  const now=performance.now()
+  if(!p.hold)p.t=Math.min(duration,p.t+(now-p.stamp)*speed/1000)
+  p.stamp=now
+  if(p.t>=from+60){play32(id,p.t,speed);return}
+  while(j+1<points.length&&points[j+1].t<=p.t)j++
+  let a=points[j]
+  if(a&&a.t>p.t+.25||a&&p.t-a.t>1)a=null
+  if(last!==a){
+   last=a
+   $('#play32').innerHTML=a?row(a.landed?'LANDED':a.qt?'QUANTUM':'FLIGHT','<em>'+esc(a.warnings.join(' · ')||'NO WARNINGS')+'</em>')+
+    cells30([['Speed',unit(a.speed,'m/s',1)],['Vertical',unit(a.vs,'m/s',1)],['Load',unit(a.g,'g',1)]])+
+    cells30([['Radar',unit(a.radar,'m')],['Altitude',unit(a.alt,'m')],['Hull',pct(a.hull)]])+
+    cells30([['Shields',pct(a.shield)],['Hydrogen',pct(a.h2)],['Quantum fuel',pct(a.qf)]])+
+    '<p>'+esc(points.slice(Math.max(0,j-30),j+1).filter(r=>p.t-r.t<3).flatMap(r=>r.events).join('  ·  '))+'</p>':'<p>Telemetry gap</p>'
+  }
+  $('#pos32').textContent=duration32(p.t)
+  if(!p.hold)$('#slider32').value=p.t
+  if(p.t>=duration){p.hold=true;$('.playToggle').textContent='Ended';return}
+  setTimeout(frame,65)
+ }
+ frame()
+}
+function pause32(){
+ const p=playing32
+ if(p.t>=rev25.duration)return play32(p.id,0,p.speed)
+ p.hold=!p.hold;$('.playToggle').textContent=p.hold?'Resume':'Pause'
+}
+let grips32
+function grip32(reset=true){
+ if(reset&&profile)editId=profile.id
+ const m=model.motors
+ if(!m)return say('Waiting for device link')
+ if(reset)grips32={stick:m.remembered.stick??m.stick,throttle:m.remembered.throttle??m.throttle,auto:m.remembered.auto??false}
+ const g=grips32
+ pop('ORION 2　/　DEVICES','<p>Select only the ViperAce F-16 EX shaker grip and F-15EX throttles you own. Auto start opens supported devices while the live panel is connected and retries missing devices every eight seconds. Replay never auto-starts motors.</p><div class=modes>'+['stick','throttle','auto'].map(k=>btn((k==='auto'?'Auto start':k)+' · '+(g[k]?'ON':'OFF'),'grips32.'+k+'=!grips32.'+k+';grip32(false)',g[k]?'on':'')).join('')+'</div><p>Stop all, Scan USB or a manual device change pauses automatic connections until restart or saving here again. Saving with Auto start on may activate motors immediately.</p><div class=modes>'+btn('Back','motors()')+btn('Connect selected',"connect32()")+btn('Save devices','remember32()','sel')+'</div>')
+}
+async function connect32(){
+ try{await motorCall('enable',{stick:grips32.stick,throttle:grips32.throttle});await motors()}catch{say('Device connection failed')}
+}
+async function remember32(){
+ if(grips32.auto&&!grips32.stick&&!grips32.throttle)return say('Choose a grip first')
+ try{await motorCall('remember',grips32);await motors();say('Device selection saved')}catch{say('Device settings could not be saved')}
+}
+function health32(){
+ const m=model.motors||{},s=model.ship||{},w=model.weapons||{},p=model.motors?.prediction||{},f=model.feedback||{}
+ let mark=v=>v?'<i>AVAILABLE</i>':'<small>NO FRAME</small>'
+ const rows=[['Vehicle',mark(model.ship)],['Pilot instruments',mark(s.flight?.instruments)],['Shield faces',s.shields?.faces?.length||'—'],['Weapon frame',mark(model.weapons)],['Force feedback',mark(model.hasFeedback)],['Gunfire now',model.hasFeedback?num(model.gunfire,3):'—'],['Actions allowed',model.controls?model.allowed?.length: 'READ ONLY'],['Contract',mark(model.contract?.title)],['Stick / throttle',(m.stick?'ON':'OFF')+' / '+(m.throttle?'ON':'OFF')],['Grip auto start',m.paused?'PAUSED':m.remembered?.auto?'ON':'OFF'],['Mic',cp.input?.name?esc(cp.input.name):'See voice setup'],['Touch routing',model.touchPanel?'NATIVE':'BROWSER']]
+ return row(esc(model.status),'<em>Frame age　'+unit(model.linkAge,'ms')+'</em>')+'<div class=healthGrid32>'+rows.map(([k,z])=>'<div>'+k+'<em>'+z+'</em></div>').join('')+'</div>'+row(esc(m.note||''),btn('Raw fields','diagnostics()'))
+}
+function healthPanel32(){pop('LINK　/　CAPABILITIES & HARDWARE','<div id=health32>'+health32()+'</div><div class=modes>'+btn('Devices','grip32()')+btn('Vibration','motors()')+btn('Atlas','assistant()')+btn('Settings','settings()')+'</div>')}
+function category32(k){
+ const menus=[
+  [['Widgets','studio31()'],['Status bar','bar31()'],['Profile','config()'],['Limits','limits30()'],['Preferences','dashboard28()']],
+  [['Vibration','motors()'],['Devices','grip32()'],['3D view','setup29()'],['Link status','healthPanel32()'],['Diagnostics','diagnostics()']],
+  [['Atlas','assistant()'],['Voice','voicePanel()'],['Alerts','alerts28()'],['Black box','book()'],['Fleet','fleet32()']],
+  [['Effects','effects32()'],['Display','display31()'],['Detection','info()'],['Weapons','tuning28()'],['Backup','backup32()']]
+ ]
+ return '<div class="tabs32 modes">'+['Layout','Hardware','Atlas & logs','System'].map((s,i)=>btn(s,"toolTab32("+i+")",i===k?'sel':'')).join('')+'</div><div class=links31>'+menus[k].map(([s,f])=>btn(s,f)).join('')+'</div>'
+}
+function toolTab32(k){$('#tools32').innerHTML=category32(k)}
+function backup32(){pop('LOCAL CONFIGURATION','<p>For backup and restore, close Vector Live and open <b>Configuration.cmd</b> in the program folder. Choose Backup to save a dated copy, or Restore to select one. A safety copy is made before restoring.</p><p>Includes layouts, learning, vibration tuning, controls, microphone and display settings. Excludes passphrases, API keys, flight logs and Atlas notes. Automatic motor start must be enabled again after restore.</p>'+btn('Back','settings()'))}
+function idle32(){
+ const asleep=opt().oled&&performance.now()-activity31>120000&&!modal.open&&!alarms.length&&!cp.pending&&(state.is_landed===true||!model.ship&&!['EVA','ON FOOT','SEATED'].includes(model.status))
+ $('#idle32').hidden=!asleep
+ if($('#health32')&&modal.open)update($('#health32'),health32())
+}
+
+main.insertAdjacentHTML('beforeend','<div id=surge28></div><div id=ring32></div><div id=idle32 hidden></div>')
+$('#idle32').onclick=()=>{activity31=performance.now();$('#idle32').hidden=true}
+
+$('section').innerHTML='<article><div class=body></div><footer></footer></article>'.repeat(3)
+apply({status:'CONNECTING'})
+init()
+// Guidance lives in its own frame. Hiding it preserves the pilot's route.
+const guidance=document.createElement('iframe')
+guidance.title='Flight Director'
+guidance.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30000;background:#06131e;display:none'
+main.append(guidance)
+function openDirector(show=true){
+ modeView39=show
+ resize()
+ if(show&&!guidance.hasAttribute('src'))guidance.src='/director.html#'+(replay?'demo':key)
+ guidance.style.display=show?'block':'none'
+ $('#short39').hidden=show||editing39||personal353()
+ if(!show)draw()
+}
+window.hasKeyboard33=()=>!!model.nativeEdit&&!aux31
+window.commit33=(k,v)=>guidance.contentWindow?.setValue33?.(k,v)
+window.number33=(field,value)=>fetch('/number33',{method:'POST',headers:{'X-Vector':key,'Content-Type':'application/json'},body:JSON.stringify({field,value})})
+</script></html>

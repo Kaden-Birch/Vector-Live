@@ -1,0 +1,89 @@
+/* Same selector position in every cockpit and on the personal display. */
+#quick353{position:absolute;left:247px;top:9px;height:54px;width:420px;z-index:5;display:flex;gap:4px;border-radius:8px;background:#07171d;border:1px solid #2a4652;padding:3px}
+#quick353 button{flex:1;min-height:0;height:46px;padding:0 8px;letter-spacing:.25px;font:600 17px "Segoe UI",Arial;white-space:nowrap;color:#b4cad2;background:transparent;border:1px solid transparent;border-radius:5px}
+#quick353 button:first-child{flex:.7}#quick353 button.current353,#quick353 button:hover{color:#98ffe2;background:#123d38;border-color:#4da590}
+#quick353:not([hidden]) ~ header .brand31{width:224px;min-width:224px;margin-right:424px;gap:9px;overflow:hidden}
+#quick353:not([hidden]) ~ header .brand31 img{width:51px}#quick353:not([hidden]) ~ header .brand31 span{font-size:16px;white-space:normal}
+#quick353:not([hidden]) ~ header .nav31{min-width:105px;font-size:15px;padding:0 7px}
+#quick353:not([hidden]) ~ header .strip31{gap:9px;padding:0 9px;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#quick353:not([hidden]) ~ header .widget28{overflow:hidden}
+#quick353:not([hidden]) ~ header .widget28 b{font-size:19px}#quick353:not([hidden]) ~ header .widget28 small{font-size:13px;letter-spacing:.5px}
+#quick353:not([hidden]) ~ header .state31{width:136px;font-size:15px;text-align:center}
+#quick353:not([hidden]) ~ header button{padding:0 10px;gap:6px;font-size:16px}
+#quick353:not([hidden]) ~ header .auto31{width:108px}
+#personal{--c:#6cede0;--mut:#9bbebd;--mint:#71f0c7;--gold:#ffd188;--edge:#28454a;--soft:#10282c;--hot:#ff987e;padding:0 22px;background:radial-gradient(ellipse at 14% 18%,#0f2d30,transparent 58%),#061316;color:#ecf9f9;font:500 21px "Segoe UI",Arial;letter-spacing:0;font-variant-numeric:tabular-nums}
+#personal *{box-sizing:border-box}
+#personal button{font:600 18px "Segoe UI",Arial;letter-spacing:.3px;border-radius:8px;min-height:49px;background:#10282b;border:1px solid #315257;color:#ddf1ef;gap:10px;padding:0 17px}
+#personal button:hover,#personal button.sel{color:var(--mint);border-color:#589e91;background:#123932}
+#personal small,.sRow353 small{font-size:16px;font-weight:600;letter-spacing:1.25px;color:var(--mut,#a4c3cb);text-transform:uppercase}
+#personal b{font-weight:650}
+#personal .sRow353,.sRow353{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sHead{height:73px;display:flex;gap:11px;align-items:center;border-bottom:1px solid var(--edge)}
+#sHead .sBrand{width:655px;display:flex;gap:13px;align-items:center;color:var(--mint);font-weight:700;font-size:26px;letter-spacing:2px}
+#sHead .sBrand small{display:block;font-size:13px;margin-top:2px}
+#sNotice{flex:1;min-width:0;color:var(--mint);letter-spacing:1.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#personal .sWarn{color:var(--gold)}#personal .sCrit{color:var(--hot)}
+#sGrid{margin:15px 0;display:grid;grid-template-columns:580px 667px 595px;gap:17px;height:542px}
+.sTile{border:1px solid var(--edge);border-radius:15px;overflow:hidden;background:linear-gradient(145deg,#112b2e,#0a1d22 70%);padding:0 23px}
+.sTop{height:66px;border-bottom:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between}
+.sTop>span{font-size:20px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase;display:flex;gap:12px;align-items:center}
+.sTop svg{color:var(--mint)}
+#personal .sTop button{color:var(--mint);font-size:17px;background:transparent;border:0;padding:0 4px 0 13px}
+.sHealth{display:grid;grid-template-columns:229px 1fr;align-items:center;gap:22px;height:344px}
+.sFigure{width:229px;height:321px;color:var(--mint);background:radial-gradient(ellipse,#1e504a78,transparent 70%),linear-gradient(#41695e20 1px,transparent 1px),linear-gradient(90deg,#41695e20 1px,transparent 1px);background-size:auto,23px 23px,23px 23px;border-radius:12px}
+.sGauge{margin:9px 0 15px}
+.sGauge b{font-size:25px;color:var(--mint)}
+.sMeter{height:10px;background:#233d41;border-radius:3px;margin-top:9px;overflow:hidden}
+.sMeter div{height:100%;background:currentColor;color:var(--mint);border-radius:3px}
+.sMeter.seg{mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 19px)}
+.sHp{font-size:60px;line-height:1.12;font-weight:650;color:var(--mint);letter-spacing:-2px}
+.sPulse{display:flex;align-items:center;gap:13px;border-block:1px solid var(--edge);padding:14px 0;margin-bottom:13px}
+.sPulse b{font-size:32px}.sPulse small{margin-left:6px}
+#sBeat{width:78px;color:var(--mint);margin-left:auto}
+#sBeat.animate{animation:pulse353 var(--beat,1s) infinite}
+@keyframes pulse353{0%,38%,100%{opacity:.56;transform:scale(1)}12%{opacity:1;transform:scale(1.09)}}
+.sPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sPair b{display:block;font-size:22px;margin-top:4px}
+.sTrend{height:121px;padding:13px 0 0;border-top:1px solid var(--edge)}
+.sTrend svg{width:100%;height:70px;margin-top:7px}
+#sPos{height:133px;position:relative;background:linear-gradient(100deg,#153632,transparent 80%);margin:0 -23px;padding:20px 23px;overflow:hidden;border-bottom:1px solid var(--edge)}
+#sPos svg{position:absolute;right:0;top:0;opacity:.6}
+#sPos span,#sPos b,#sPos small{display:block;position:relative;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sPos b{font-size:35px;margin:5px 0;color:var(--mint)}
+#sPos span{font-size:18px}
+#sLegal{height:57px;border-bottom:1px solid var(--edge);font-size:18px}
+#sLegal span{max-width:245px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sMission{height:193px;padding:18px 0}
+#sMission strong{font-size:26px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:7px 0}
+#sMission .sObj{height:52px;line-height:26px;font-size:20px;color:#bfdbd9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sMission .sMeter{height:6px;margin:11px 0 8px}
+#sMission .sRow353:last-child{font-size:17px;color:var(--mut)}
+#personal #sWallet{width:100%;height:78px;justify-content:space-between;background:#071a1e;text-align:left}
+#sWallet b{display:block;margin-top:4px;font-size:22px}
+#sAir{height:75px;border-bottom:1px solid var(--edge);font-size:25px;color:var(--mint)}
+#sAir strong{display:flex;align-items:center;gap:12px}
+#sResources{padding-top:5px;height:206px}
+#sResources .sGauge{margin:7px 0 10px}
+#sResources .sGauge span{font-size:17px;color:var(--mut)}
+#sResources .sMeter{margin-top:4px}
+#sEnv{display:grid;grid-template-columns:1fr 1fr;height:178px;gap:11px}
+#sEnv>div{padding:12px 15px;border-radius:8px;border:1px solid #264349;background:#0b1b20}
+#sEnv b{display:block;font-size:25px;margin-top:4px}
+#sFoot{display:flex;align-items:center;gap:12px;height:74px;border-top:1px solid var(--edge)}
+#sFoot button{height:51px}
+#sFoot .sStatus{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:19px;color:var(--mut)}
+.sDetail353{margin:16px 0;max-height:450px;overflow:auto;touch-action:pan-y}
+.sDetail353 *{touch-action:pan-y}
+.sDetail353>.sRow353{border-bottom:1px solid var(--l);padding:12px 8px;font-size:21px}
+.sDetail353 b{max-width:68%;text-align:right;overflow-wrap:anywhere}
+.sDetail353 svg{width:100%;height:84px}
+.sDetail353 p{font-size:18px;line-height:1.45;color:#bcd4dd}
+#personal.urgent353 .sTile:first-child{border-color:#e68d71;background:linear-gradient(150deg,#422625,#101d23)}
+#personal.eva353 .sTile:last-child{border-color:#8ec5ed;background:linear-gradient(150deg,#113049,#101d23)}
+#personal #sAir .sWarn{color:var(--gold)}
+#personal button.sPrivacy{min-width:157px}
+#personal .sFigure.sCrit{color:var(--hot)}
+#personal .sTrend svg,.sDetail353 svg{max-width:100%}
+
+#quick353[hidden]{display:none}
+#quick353[hidden] ~ #personal .sBrand{width:237px}

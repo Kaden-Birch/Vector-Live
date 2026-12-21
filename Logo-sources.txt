@@ -1,0 +1,89 @@
+Star Citizen manufacturer artwork / unofficial companion
+Original marks and trademarks belong to their respective owners. Sourced via Star Citizen Wiki. No endorsement is implied. Files are bundled unchanged for local display. Check rights before redistribution. Interface colours are custom interpretations.
+
+File / manufacturer / source page / image URL / SHA-256
+
+RSI.svg / Roberts Space Industries
+https://starcitizen.tools/RSI
+https://media.starcitizen.tools/b/b8/Sc-logo-rsi.svg?dr9b1
+e99e7c32d8752a223b87c5815c0913c742ec63c636de2d5d85f6f2daa7ea452f
+
+Drake.svg / Drake Interplanetary
+https://starcitizen.tools/Drake_Interplanetary
+https://media.starcitizen.tools/2/27/Sc-logo-drake.svg?2rnb3
+bded7925aa5beeaa7cdd1b4a4f3a7b80f811ba28c92e8407578e6f4aaf48cc4d
+
+Anvil.svg / Anvil Aerospace
+https://starcitizen.tools/Anvil_Aerospace
+https://media.starcitizen.tools/8/8e/Sc-logo-anvil-aerospace.svg?dw4t0
+0b390e80b15f15557eb2e018a1cb485656cdf3d276dbd61b43853db003315d3f
+
+Aegis.svg / Aegis Dynamics
+https://starcitizen.tools/Aegis_Dynamics
+https://media.starcitizen.tools/a/af/Sc-logo-aegis.svg?2szeq
+fbf8cef3a654d10c7237b32aba8024f701531cb0db4dfb0911666a00a6d9e868
+
+Origin.svg / Origin Jumpworks
+https://starcitizen.tools/Origin_Jumpworks
+https://media.starcitizen.tools/c/ce/Sc-logo-origin.svg?jdkwa
+2d59fb7281e1867a23512135604e53c0d5006ad285bc62a8d48d2d56660c8d60
+
+Crusader.svg / Crusader Industries
+https://starcitizen.tools/Crusader_Industries
+https://media.starcitizen.tools/d/d2/Sc-logo-crusader.svg?npgvc
+8dc20ac860c0f57ef13814ec95b5c8153c9326486a85cc42d871530583873827
+
+ARGO.svg / ARGO Astronautics
+https://starcitizen.tools/Argo_Astronautics
+https://media.starcitizen.tools/2/2d/Sc-logo-argo-astronautics.svg?px2nc
+795a5d6291137090a6c8da52b3b55b89161c7135893709886b3a4fda9eca61b3
+
+MISC.svg / Musashi Industrial and Starflight Concern
+https://starcitizen.tools/Musashi_Industrial_and_Starflight_Concern
+https://media.starcitizen.tools/e/ee/Sc-logo-misc.svg?1verd
+9524e9288a0e8f598e5fa3485b2a89cab6dffcd0c4313eeee0d8a17a935ac358
+
+Mirai.svg / Mirai
+https://starcitizen.tools/Mirai
+https://media.starcitizen.tools/4/4b/Sc-logo-mirai.svg?lx4gi
+126872182736d8beccaa2d1bdf10184e43c30713d1f457b47a8748bde2bfd28a
+
+CNOU.svg / Consolidated Outland
+https://starcitizen.tools/Consolidated_Outland
+https://media.starcitizen.tools/a/af/Sc-logo-consolidated-outland.svg?1zx5a
+7448dcaa55682567ef3f2015283c8d705d251643a8278de7218d8a21a1c1cc68
+
+Tumbril.svg / Tumbril Land Systems
+https://starcitizen.tools/Tumbril_Land_Systems
+https://media.starcitizen.tools/c/c0/Sc-logo-tumbril.svg?4v8yp
+0a0f3295eacf442f3c2ef3f59d07843d9541eba788e8a9ee184f854ff88382cf
+
+Greycat.svg / Greycat Industrial
+https://starcitizen.tools/Greycat_Industrial
+https://media.starcitizen.tools/c/c3/Sc-logo-greycat.svg?d66vl
+2a4862c694f094fbe74f7ff2d2d71f4066d97e24f700d681992143d5e414f72a
+
+Kruger.webp / Kruger Intergalactic
+https://starcitizen.tools/Kruger_Intergalactic
+https://media.starcitizen.tools/thumb/b/ba/Kruger-New-Logo.png/480px-Kruger-New-Logo.png.webp?smklp
+5848029f0aa125e7f59444e8da9f4951d2b7de229c07de26f2c8b3db1964ce1e
+
+Esperia.svg / Esperia
+https://starcitizen.tools/Esperia
+https://media.starcitizen.tools/8/89/Sc-logo-esperia.svg?42fmd
+8fd665dd370ae45ec07bb823228eaf4a242434f8c18272c25942006d85958bf6
+
+Gatac.svg / Gatac Manufacture
+https://starcitizen.tools/Gatac_Manufacture
+https://media.starcitizen.tools/7/7a/Sc-logo-gatac.svg?jqrnf
+7e49c2c84d20928b86c4e0c0fb542cff7a8ea2d7f9c0d36ae63537d838eca98d
+
+Aopoa.svg / Aopoa
+https://starcitizen.tools/Aopoa
+https://media.starcitizen.tools/2/2a/Sc-logo-aopoa.svg?ps1ky
+5f624c3522953b6df691e2f435ab521908e231344bbe91b9f4c505addfc40e5e
+
+Banu.svg / Banu Souli
+https://starcitizen.tools/Banu_Souli
+https://media.starcitizen.tools/8/81/Sc-logo-banu.svg?41ypx
+a85661a490c4f5bff330e26fe8651a468f9a58b03ace3ba445bed20f46559538
