@@ -9,6 +9,7 @@ import sys
 import tempfile
 
 import storage
+import app_version
 
 def import_previous(source,dest):
     """Stage the entire import next to a new profile, then rename once."""
@@ -117,30 +118,80 @@ def wait_for_game():
     if result==2:raise SystemExit(0)
     return app,result==0
 
-if __name__=='__main__': 
+def recovery_notice(previous):
+    target = ('Vector Live '+previous) if previous else 'the previous installation'
+    ctypes.windll.user32.MessageBoxW(None,
+        'The previous profile was restored. Open '+target+' from Start. '
+        'The newer profile was retained under Vector Live\\Recovery.',
+        'Vector Live recovery',0x40)
+
+
+def before_start(manager, manual):
+    state = manager.read()
+    if state.get('restore'):
+        recovery_notice(manager.resume())
+        raise SystemExit(0)
+    if state.get('trial'):
+        recovery_notice(manager.restore())
+        raise SystemExit(0)
+    if manual:
+        if not state.get('point'):
+            ctypes.windll.user32.MessageBoxW(None,'No previous profile is available.','Vector Live',0x40)
+        elif ctypes.windll.user32.MessageBoxW(None,
+                'Restore the pre-upgrade profile? Close the game first. '
+                'New recordings and changes will remain in a separate recovery folder.',
+                'Vector Live recovery',0x134)==6:
+            from integration314 import game_running
+            if game_running() is not False:
+                raise RuntimeError('Close the game before recovery')
+            recovery_notice(manager.restore())
+        raise SystemExit(0)
+
+
+if __name__=='__main__':
     sys.stdout=sys.stderr=open(os.devnull,'w')
     try:
+        import recovery
+        if (storage.ROOT/'install.pending').exists():
+            raise RuntimeError('Incomplete installer')
+        manager = recovery.profiles()
+        before_start(manager,'--recover' in sys.argv)
+        existed = storage.DATA.exists()
+        if not existed and manager.read().get('active'):
+            raise RuntimeError('Missing profile')
         first_run()
-        for sub in ('models','voices','Logs'):(storage.DATA/sub).mkdir(exist_ok=True)
-        import host39
         background='--tray' in sys.argv
         if '--game' in sys.argv:
             login_app,background=wait_for_game()
+        manager.begin(existed)
+        for sub in ('models','voices','Logs'):(storage.DATA/sub).mkdir(exist_ok=True)
+        import host39
         marker=storage.DATA/'desktop.running'
         host39.recovering=marker.exists()
         host39.background=background and not host39.recovering
-        marker.write_text('3.15.0')
+        marker.write_text(app_version.VERSION)
         sys.argv=[str(storage.ROOT/'bridge.py'),'--native']+(['--replay'] if '--replay' in sys.argv else [])
         try:
             runpy.run_module('bridge',run_name='__main__')
         except SystemExit as result:
-            if result.code in (None,0,33):marker.unlink(missing_ok=True)
+            if result.code in (None,0,33):
+                marker.unlink(missing_ok=True)
+                manager.commit()
             raise
         marker.unlink(missing_ok=True)
+        if getattr(host39,'recover_requested',False):
+            from integration314 import game_running
+            if game_running() is False:
+                recovery_notice(manager.restore())
+            else:
+                manager.commit()
+                ctypes.windll.user32.MessageBoxW(None,'Restore stopped. Close the game and try again.','Vector Live',0x30)
+        else:
+            manager.commit()
     except Exception as exc:
         import traceback
         stack=traceback.extract_tb(exc.__traceback__)
         location='\n'.join(f'{Path(f.filename).name}  {f.lineno}' for f in stack[-6:])
-        message=f'Startup failed ({type(exc).__name__}).\n{location}\n\nRepair the installation or check your profile folder.'
+        message=f'Startup failed ({type(exc).__name__}).\n{location}\n\nA failed upgrade will attempt profile recovery on the next launch. Keep both installations and the Recovery folder.'
         ctypes.windll.user32.MessageBoxW(None,message,'Vector Live',0x10)
         raise SystemExit(42)

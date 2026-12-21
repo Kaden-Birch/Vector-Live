@@ -1,0 +1,62 @@
+name: Windows validation
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vector-windows-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: Windows regression
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Install locked regression dependencies
+        run: 'python -m pip install --only-binary=:all: --require-hashes -r windows/checks.lock'
+      - run: python -m pip check
+      - name: Run isolated Python and JavaScript checks
+        run: python run_checks.py
+
+  build:
+    name: Validate unsigned Windows x64 installer
+    needs: regression
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      # Preview installers stay on the ephemeral runner. Never publish from CI.
+      - name: Build and smoke-test the bundled runtime
+        run: python -B windows/build.py --cache "$env:RUNNER_TEMP/inputs" --output "$env:RUNNER_TEMP/unsigned"
+      - name: Check the installer against its checksum
+        run: |
+          $file = Get-Item "$env:RUNNER_TEMP/unsigned/*.exe"
+          $expected = (Get-Content "$($file.FullName).sha256").Split(' ')[0]
+          if ((Get-FileHash $file.FullName -Algorithm SHA256).Hash -ne $expected) {
+            throw 'Installer checksum mismatch'
+          }

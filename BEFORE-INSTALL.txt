@@ -13,7 +13,9 @@ LAN access has no login or transport encryption. Anyone who can reach the enable
 OpenAI is optional. Submitted audio, requests, recent dialogue templates and saved notes may be sent to OpenAI when enabled. Provider charges and retention policies can apply. The local microphone meter does not upload audio. Optional neural voice model installation downloads files separately.
 
 Hardware and startup
-Enabling vibration or testing a motor can move physical hardware. Review your grip selection. An existing profile can restore motor, microphone and LAN preferences. A recognized 3.14 Windows sign-in entry moves to 3.15. Startup is optional for new installs.
+Enabling vibration or testing a motor can move physical hardware. Review your grip selection. An existing profile can restore motor, microphone and LAN preferences. A recognized Windows sign-in entry follows the upgrade on first launch. Keep the prior installation for recovery. Startup is optional for new installs.
+
+Recovery copies under %LOCALAPPDATA%\Vector Live\Recovery can include private notes, settings, protected telemetry credentials and recordings. Keep a separate backup and allow space for the profile and its recovery copies.
 
 Removal
 Uninstall keeps %LOCALAPPDATA%\Vector Live for other versions. To erase local data, close all versions and remove that folder, portable profiles, exports and backups you no longer need. Remove or revoke any external keys separately.

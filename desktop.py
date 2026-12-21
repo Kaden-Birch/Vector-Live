@@ -1,6 +1,7 @@
 """Windows UI integration."""
 from storage import DATA as ROOT, read, write
 from journey import Journey
+import app_version
 
 def monitors(screens,root=ROOT):
     path=root/'monitors.json'
@@ -22,7 +23,7 @@ def tray(app,views,server):
     if not QSystemTrayIcon.isSystemTrayAvailable():return
     icon=app.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon)
     if not app.windowIcon().isNull():icon=app.windowIcon()
-    t=QSystemTrayIcon(icon,app);t.setToolTip('Vector Live 3.15.0')
+    t=QSystemTrayIcon(icon,app);t.setToolTip('Vector Live '+app_version.BUILD_ID)
     menu=QMenu()
     def show():
         for v in views:v.show()

@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vector Live 3.15.0 • Flight deck</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vector Live __VECTOR_VERSION__ • Flight deck</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#010509;color:#edfaff;font:600 22px 'Segoe UI',Arial,sans-serif;user-select:none;overflow:hidden;--c:#66e4ff;--g:#63efbd;--d:#85acbf;--l:#255067;--a:#ffc362}
@@ -804,7 +804,7 @@ function run26(phase,preview=false){
   return `<div class=module><h2>0${i+1} &nbsp; / &nbsp; ${i?'FLIGHT SYSTEMS':'CORE SYSTEMS'}</h2>${rows26[i].map(([k,s],j)=>`<div class=testrow style="animation-delay:${(j*2+i)*.23}s"><b></b>${s}<strong data-pwr="${k}"></strong></div>`).join('')}</div>`
  }
  overlay.className=phase;phase26=phase
- overlay.innerHTML=`<div class="rail top"><b>${preview?'PREVIEW':replay?'REPLAY':'LIVE'} &nbsp; / &nbsp; VECTOR 3.15.0</b><div></div>${esc((ship.name||ship.class_name||'Display test').slice(0,46))}</div>
+ overlay.innerHTML=`<div class="rail top"><b>${preview?'PREVIEW':replay?'REPLAY':'LIVE'} &nbsp; / &nbsp; VECTOR __VECTOR_VERSION__</b><div></div>${esc((ship.name||ship.class_name||'Display test').slice(0,46))}</div>
  ${side(0)}<div class=centre>${brands[brand]?'<div class=plate>'+mark(brand)+'</div>':''}<h1>${label}</h1><small>${esc(title)}</small><div class=track><div></div></div></div>${side(1)}
  <div class="rail bottom">${idle?'Power plants off':'System telemetry'}<div></div><b>${idle?'Tap for instruments':'Tap anywhere to skip'}</b></div>`
  overlay.hidden=false;updatePowerRows()

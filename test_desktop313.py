@@ -22,10 +22,23 @@ def check(root):
     else:assert False
     assert not new.exists()
     (old/'profiles.json').unlink()
+    for name in storage.BACKUP_FILES:
+        if name!='options.json':
+            storage.write(old/name, [] if name=='layouts.json' else {'fixture':name})
+    (old/'voices').mkdir()
+    for suffix in ('', '.json'):
+        (old/'voices'/('en_US-lessac-medium.onnx'+suffix)).write_bytes(b'voice fixture')
+    (old/'desktop.running').write_bytes(b'interrupted')
+    (old/'atlas.dpapi').write_bytes(b'outside profile')
     db=storage.open_recorder(old/'flights.sqlite')
     db.execute("INSERT INTO flights VALUES(3,45,'Asgard')")
     import_previous(old,new)
     db.close()
+    for name in (*storage.BACKUP_FILES,'launch.json'):
+        assert (new/name).read_bytes()==(old/name).read_bytes(), name
+    for voice in (old/'voices').iterdir():
+        assert (new/'voices'/voice.name).read_bytes()==voice.read_bytes()
+    assert not (new/'desktop.running').exists() and not (new/'atlas.dpapi').exists()
     assert (new/'telemetry.dpapi').read_bytes()==b'fixture'
     assert (new/'models/vehicle.glb').read_bytes()==b'glb'
     assert storage.load(new/'atlas-notes.json')==['abc']

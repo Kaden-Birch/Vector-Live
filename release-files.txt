@@ -14,6 +14,8 @@ THREE-LICENSE.txt
 TROUBLESHOOTING.md
 VOSK-MODEL-LICENSE.txt
 actions.py
+app_version.py
+VERSION.txt
 atlas.py
 atlas_key.py
 bridge.py
@@ -114,6 +116,9 @@ vosk-model-small-en-us-0.15/ivector/online_cmvn.conf
 vosk-model-small-en-us-0.15/ivector/splice.conf
 weapons.json
 windows/BUILD.md
+windows/checks.lock
+windows/fetch.py
+windows/build.py
 windows/inventory.py
 windows/package.py
 windows/runtime.lock
@@ -122,3 +127,11 @@ windows/stage.py
 windows/vector.c
 windows/vector.ico
 windows/vector.rc
+test_release_metadata.py
+update_manifest.py
+updater.py
+updates.js
+release/trust.json
+test_updates.py
+recovery.py
+test_recovery.py

@@ -19,7 +19,7 @@ int WINAPI wWinMain(HINSTANCE h,HINSTANCE old,PWSTR args,int show) {
     if(!len||len>=1024||!wcsrchr(root,L'\\'))return 1;
     *wcsrchr(root,L'\\')=0;
     swprintf(exe,1200,L"%ls\\runtime\\pythonw.exe",root);
-    const wchar_t *startup=!wcscmp(args,L"--game") ? L" --game" : !wcscmp(args,L"--tray") ? L" --tray" : L"";
+    const wchar_t *startup=!wcscmp(args,L"--recover") ? L" --recover" : !wcscmp(args,L"--game") ? L" --game" : !wcscmp(args,L"--tray") ? L" --tray" : L"";
     BOOL replay=FALSE;
     DWORD code=1;
     do {

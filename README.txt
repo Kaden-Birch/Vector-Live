@@ -1,4 +1,4 @@
-VECTOR LIVE 3.15.0    /    WINDOWS DESKTOP PREVIEW
+VECTOR LIVE 3.16.0    /    WINDOWS DESKTOP PREVIEW
 
 Read BEFORE-INSTALL.txt before starting. For help, see TROUBLESHOOTING.md.
 See RELEASE-REVIEW.md and DEPENDENCIES.md before considering distribution.
@@ -11,20 +11,25 @@ checks, audio and a final status review. Each change saves when applied.
 Exit setup to continue later. Use Launch > Setup guide to repeat any step.
 To enable manual ship commands go to Launch > Game connection separately.
 
-A recognized 3.14 tray or game sign-in entry migrates to the new version
-during installation. If rolling back, review startup in the older version.
+On first upgrade launch, Vector snapshots the shared profile before migration.
+Keep the previous installation. A recognized tray or game sign-in entry
+moves to the new copy. Check startup after rollback. See TROUBLESHOOTING.md.
 New archives do not contain manufacturer marks. Recognized local artwork
 from a previous 3.13 or 3.14 install or the current portable folder can
 still display. Without it, the theme and manufacturer text are available.
 
 INSTALLATION
 
+For the GitHub source ZIP, extract the full folder and use Start.cmd
+with Python 3.12 or 3.13 x64. Keep the console open. The following
+installer instructions apply only to the separate private Windows preview.
+
 1. Exit old copies via the tray. Back up %LOCALAPPDATA%\Vector Live
    and your portable folder with Vector closed.
-   Run VectorLiveSetup-3.15.0-x64.exe and launch Vector Live 3.15 from Start.
+   Run VectorLiveSetup-3.16.0-x64.exe and launch Vector Live 3.16.0 from Start.
    This is an unsigned private test build. No separate Python is needed.
-   An installed 3.13 or 3.14 profile is reused automatically. Versions share
-   the same data. Launch one at a time. Uninstalling 3.15 leaves earlier apps intact.
+   An existing installed profile is reused automatically. Versions share
+   the same data. Launch one at a time. Uninstalling 3.16.0 leaves earlier apps intact.
    Without an installed profile, select Yes and choose the folder with Start.cmd
    to copy your settings, Windows-protected telemetry secret, flight history,
    Atlas notes, voice model and GLB files. Choose No for a fresh profile.
@@ -59,7 +64,7 @@ INSTALLATION
    Enabling open mic saves that choice. Turn it off in Atlas > Voice.
 4. Use Launch to choose your primary touchscreen and optional second
    screen. Click Launch dashboard. Stop dashboard closes the windows
-   and leaves the host and browser deck running. System > Exit or the
+   and leaves the host and browser deck running. System > Exit Vector Live or the
    tray exits the host. Closing Chrome alone will not exit Vector.
 5. Use Dashboard for primary and secondary presets, Haptics for stick
    and throttle, Hardware for touch diagnostics, Flight
@@ -83,6 +88,24 @@ INSTALLATION
    Director defaults live in launch.json. Replay uses a separate file.
    Keep your data folder to retain these settings. Configuration backups
    exclude launch.json, credentials and logs. Do not share private URLs.
+
+UPDATES (INSTALLED WINDOWS BUILDS)
+
+Open System > Updates in the local Control Center. This development preview
+ships without trusted production keys, so checks are disabled. Replay,
+recovery sessions and portable copies cannot install updates. Existing
+3.15 installations without this panel need a manual first upgrade.
+
+Once configured, Stable is the default. Beta is opt-in. Startup checks
+are optional and contact GitHub for public release metadata. A successful
+check suppresses startup checks for 24 hours. Manual checks are available.
+Read the verified notes, select Download, then Exit and install only after
+closing Star Citizen and backing up your profile. Each step is deliberate.
+The installer is interactive. A blocked install needs a new confirmation.
+Discard removes the selected download. Recheck and download again if you
+exit before installation. For recovery, use System > Updates > Backup and
+recovery or the Recover profile shortcut with Vector closed. Read
+TROUBLESHOOTING.md before opening an older build.
 
 WINDOWS INTEGRATION
 

@@ -1,7 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo VECTOR LIVE 3.15.0   /   Unofficial Star Citizen companion
+setlocal EnableDelayedExpansion
+set /p VECTOR_VERSION=<VERSION.txt
+echo VECTOR LIVE !VECTOR_VERSION!   /   Unofficial Star Citizen companion
+endlocal
 echo Read README.txt and CIG-LICENSE.txt before setup.
 echo Opening Control Center in Chrome. Keep this console open.
 set "args="
@@ -15,7 +18,7 @@ if not exist "%exe%" python -m venv .venv
 if not exist "%exe%" goto fail
 :deps
 "%exe%" upgrade3112.py
-"%exe%" -c "import audioop,bridge,hid,sounddevice,win32com.client,pygame" 2>nul
+"%exe%" -c "import audioop,cryptography,bridge,hid,sounddevice,win32com.client,pygame" 2>nul
 if not errorlevel 1 goto window
 "%exe%" -m pip install --only-binary=:all: -r requirements.txt
 if errorlevel 1 goto fail

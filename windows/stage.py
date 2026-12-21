@@ -1,6 +1,6 @@
 """Assemble offline runtime from the embedded Python ZIP and pinned Windows wheels."""
 from pathlib import Path
-import shutil,zipfile,sys,hashlib
+import shutil,zipfile,sys,hashlib,tarfile
 root=Path(__file__).resolve().parents[1]
 out=root.parent/'stage'
 rt=out/'runtime'
@@ -11,6 +11,14 @@ for line in (root/'windows/runtime.lock').read_text().splitlines():
     digest,name=line.split()
     p=root.parent/'wheels'/name
     if hashlib.sha256(p.read_bytes()).hexdigest()!=digest:raise ValueError(name)
+    if name == 'srt-3.5.3.tar.gz':
+        # Vosk uses only the pure Python module. Never execute the source build.
+        meta = lib/'srt-3.5.3.dist-info'
+        meta.mkdir()
+        with tarfile.open(p) as archive:
+            for src,dst in [('srt.py',lib/'srt.py'),('LICENSE',meta/'LICENSE'),('PKG-INFO',meta/'METADATA')]:
+                dst.write_bytes(archive.extractfile('srt-3.5.3/'+src).read())
+        continue
     with zipfile.ZipFile(p) as z:
         for item in z.infolist():
             n=item.filename

@@ -17,7 +17,11 @@ def main():
     with TemporaryDirectory() as folder:
         tmp = Path(folder)
         manifest = 'release-files.txt'
-        for name in (root/manifest).read_text(encoding='utf8').splitlines()+[manifest]:
+        names = (root/manifest).read_text(encoding='utf8').splitlines()
+        missing = {p.name for ext in ('py','js') for p in root.glob('test*.'+ext)} - set(names)
+        if missing:
+            raise SystemExit('Tests missing from release-files.txt: '+', '.join(sorted(missing)))
+        for name in names+[manifest]:
             src = (root/name).resolve()
             dst = tmp/src.relative_to(root)
             dst.parent.mkdir(parents=True,exist_ok=True)

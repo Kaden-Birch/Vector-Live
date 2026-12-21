@@ -5,6 +5,7 @@ from local_art import panel,logo
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import hologram
 import storage
+import app_version
 from storage import ROOT
 from telemetry import Client, decode, msg, feedback_channels, plain, ACTIONS
 from dashboard_state import LOGOS, state39
@@ -32,9 +33,9 @@ class Handler(BaseHTTPRequestHandler):
     def ok(self):
         return self.headers.get('Host')==self.server.host and hmac.compare_digest(self.headers.get('X-Vector','').encode(),self.server.key.encode())
     def do_GET(self):
-        if self.path in ('/center','/center38.js','/setup315.js','/studio311.js','/instruments38.js') and self.headers.get('Host')==self.server.host:
-            if self.path=='/center':return self.reply((ROOT/'center38.html').read_bytes(),'text/html')
-            return self.reply((ROOT/self.path[1:]).read_bytes(),'application/javascript')
+        if self.path in ('/center','/center38.js','/updates.js','/setup315.js','/studio311.js','/instruments38.js') and self.headers.get('Host')==self.server.host:
+            if self.path=='/center':return self.reply(app_version.render(ROOT/'center38.html'),'text/html')
+            return self.reply(app_version.render(ROOT/self.path[1:]),'application/javascript')
         if self.path=='/' and self.headers.get('Host')==self.server.host:
             return self.reply(panel().encode(),'text/html')
         if self.path=='/suit353.css' and self.headers.get('Host')==self.server.host:
@@ -85,13 +86,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(json.dumps(packet).encode())
         self.send_error(403)
     def do_POST(self):
-        if self.path not in ('/launcher','/atlas-key','/center','/number33','/motion','/combat','/tap','/copilot','/log','/layouts','/scene','/motors','/profile') or not self.ok() or self.headers.get('Origin')!='http://'+self.server.host:
+        if self.path not in ('/updates','/launcher','/atlas-key','/center','/number33','/motion','/combat','/tap','/copilot','/log','/layouts','/scene','/motors','/profile') or not self.ok() or self.headers.get('Origin')!='http://'+self.server.host:
             return self.send_error(403)
         try:
             length=int(self.headers['Content-Length'])
             if not 1<=length<=12000:raise ValueError()
             if self.headers.get('Transfer-Encoding') or len(self.headers.get_all('Content-Length',[]))!=1:raise ValueError()
             req=json.loads(self.rfile.read(length))
+            if self.path=='/updates':
+                if (not isinstance(req,dict) or self.headers.get_content_type()!='application/json'
+                        or self.headers.get('X-Editor')!='1' or not hasattr(self.server,'updates')):
+                    return self.send_error(403)
+                try:return self.reply(json.dumps(self.server.updates.request(req)).encode())
+                except OSError:return self.send_error(503)
             if self.path=='/launcher':
                 if not isinstance(req,dict) or not hasattr(self.server,'launcher'):raise ValueError()
                 try:return self.reply(json.dumps(self.server.launcher.request(req)).encode())
@@ -218,7 +225,11 @@ if __name__=='__main__':
     print('Keep this console open. Ctrl+C to quit.')
     try:
         launcher.attach(server)
+        from updater import Updates
+        server.updates=Updates(launcher,host39.recovering)
+        server.updates.start()
         host39.run(server,launcher,url)
+        server.updates.close()
     except KeyboardInterrupt:pass
     finally:
         shutdown(server)

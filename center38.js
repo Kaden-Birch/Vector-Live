@@ -27,8 +27,8 @@ function editor(name){
 $('#close').onclick=()=>$('dialog').close()
 $('dialog').onclose=()=>$('#embed').replaceChildren()
 page.onclick=e=>{if(e.target.dataset.edit)editor(e.target.dataset.edit)}
-const sections312=[['Launch',replay?[0,10,8]:[0,10,8,14]],['Dashboard',[1,2]],['Flight',[4,12]],['Haptics',[3]],['Atlas',[5]],['Hardware',[6,13]],['Telemetry',[11,7]],['System',[9]]]
-const labels312={0:'Displays',1:'Studio',4:'Planning & history',7:'Raw fields',10:'Game connection',11:'Active signals',6:'Devices',13:'Atlas audio',14:'Setup guide'}
+const sections312=[['Launch',replay?[0,10,8]:[0,10,8,14]],['Dashboard',[1,2]],['Flight',[4,12]],['Haptics',[3]],['Atlas',[5]],['Hardware',[6,13]],['Telemetry',[11,7]],['System',[9,15]]]
+const labels312={0:'Displays',1:'Studio',4:'Planning & history',7:'Raw fields',10:'Game connection',11:'Active signals',6:'Devices',13:'Atlas audio',14:'Setup guide',9:'Overview',15:'Updates'}
 $('nav').innerHTML=sections312.map(([s])=>'<button>'+s+'</button>').join('')
 all('nav button').forEach((b,i)=>b.onclick=()=>go(sections312[i][1][0]))
 function graph(rows,color='#6ceac9',fixed=false){
@@ -61,6 +61,7 @@ function go(i){
   page.insertAdjacentHTML('beforeend','<article><h2>Data source</h2><button id=restart311>Switch to '+(replay?'live game':'offline replay')+'</button><p>Restarts Vector and opens a new Control Center. Close this tab after switching.</p></article>')
   bind('restart311',async()=>{if(confirm('Restart Vector and close the current displays?'))await call('launcher',{op:'restart'})})
  }
+ if(i===15)showUpdates(page,call)
  if(i===14)guide315()
  if(i===10)connection()
  if(i===1)studio311(p,o)
@@ -120,7 +121,7 @@ function go(i){
  }
  if(i===8)network()
  if(i===9){
-  page.innerHTML='<article><h2>Configuration</h2><p>Back up the live settings on this PC. To restore settings, close Vector and run Vector Configuration from Start or Configuration.cmd in the portable folder. This backup excludes credentials and recordings.</p><button id=backup>Export backup</button><p id=saved></p></article><article><h2>Vector Live　3.15.0</h2><p>Private preview · Exit from the tray before installing another version. See TROUBLESHOOTING.md in the program folder.</p></article>'
+  page.innerHTML='<article><h2>Configuration</h2><p>Back up the live settings on this PC. To restore settings, close Vector and run Vector Configuration from Start or Configuration.cmd in the portable folder. This backup excludes credentials and recordings.</p><button id=backup>Export backup</button><p id=saved></p></article><article><h2>Vector Live　__VECTOR_VERSION__</h2><p>Private preview · Exit from the tray before installing another version. See TROUBLESHOOTING.md in the program folder.</p></article>'
   page.insertAdjacentHTML('afterbegin','<article><h2>Service status</h2><div class=three id=runtime312></div><details id=details312><summary>Recent service events</summary><p id=logInfo312></p><table><tbody id=events312></tbody></table></details></article>')
   page.insertAdjacentHTML('afterbegin','<article><h2>Host performance</h2><div id=perf314 class=four311></div><p>CPU and memory cover the host process only. Frame rate measures incoming game data over three seconds.</p><button id=export314>Download diagnostic report</button><p>Service events, timing and device status only. No credentials, device names, game data or conversation text.</p></article>')
   bind('export314',support314)
@@ -419,7 +420,7 @@ async function support314(){
  const info=await call('support-report')
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(info,null,2)],{type:'application/json'}))
- a.download='Vector-3.15-diagnostics.json'
+ a.download='Vector-__VECTOR_VERSION__-diagnostics.json'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }

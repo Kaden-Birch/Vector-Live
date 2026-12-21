@@ -246,6 +246,16 @@ def run(server,host,url):
         else:reconnect=True;host.note='Waiting for saved displays. Choose screens manually if they have changed.'
     tray=desktop.tray(app,views,server)
     if not tray or recovering or host.config.get('setup315')=='new' or not (background or host.config.get('quiet') and not host.replay):chrome(server.center)
+    if storage.INSTALLED and not host.replay:
+        # Commit only after the service host and desktop event loop are running.
+        def ready():
+            try:
+                import recovery
+                recovery.profiles().commit()
+                host.startMode=win.startup_mode()
+            except (OSError, ValueError):
+                host.note='Profile upgrade pending. Check recovery before continuing.'
+        QTimer.singleShot(15000,ready)
     try:app.exec()
     finally:close()
 

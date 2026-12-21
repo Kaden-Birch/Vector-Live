@@ -1,0 +1,2 @@
+# Release workstation only. Never bundled with Vector.
+cryptography==46.0.7

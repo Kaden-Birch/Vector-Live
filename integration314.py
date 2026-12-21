@@ -6,9 +6,10 @@ import time
 import threading
 from ctypes import wintypes as w
 import storage
+import app_version
 
 RUN = r'Software\Microsoft\Windows\CurrentVersion\Run'
-ENTRY = 'VectorLive315'
+ENTRY = app_version.STARTUP
 MODES = ('off','tray','game')
 
 def game_running():
@@ -114,7 +115,7 @@ def report(server):
     motor=server.orion.status()
     mic=server.cockpit.input.status()
     guard=getattr(server,'panel_guard',None)
-    return dict(version='3.15.0',runtime='installed' if storage.INSTALLED else 'portable',
+    return dict(version=app_version.BUILD_ID,runtime='installed' if storage.INSTALLED else 'portable',
                 os=sys.platform,replay=server.launcher.replay,
                 services=h['services'],performance=h['performance'],uptime=h['uptime'],
                 dropped=h['dropped'],failures=h['failures'],

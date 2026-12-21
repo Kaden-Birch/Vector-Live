@@ -3,6 +3,7 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 import storage
+import app_version
 
 KNOWN={
     "ARGO.svg": "795a5d6291137090a6c8da52b3b55b89161c7135893709886b3a4fda9eca61b3",
@@ -42,4 +43,4 @@ def logo(name):
 @lru_cache(maxsize=1)
 def panel():
     names=[name for name in KNOWN if logo(name)]
-    return (storage.ROOT/'panel.html').read_text('utf8').replace('/*LOCAL_MARKS*/[]',json.dumps(names))
+    return app_version.render(storage.ROOT/'panel.html').decode('utf8').replace('/*LOCAL_MARKS*/[]',json.dumps(names))

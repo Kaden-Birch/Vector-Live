@@ -2,7 +2,7 @@
 import json,time,tempfile
 from pathlib import Path
 from unittest.mock import patch
-import copilot,atlas
+import copilot,atlas,telemetry
 from bridge import Client,decode
 from replay import Replay
 
@@ -12,15 +12,22 @@ def run(root):
     s=p['ship'];s['name']='PRIVATE SHIP';p['location']=['SECRET PORT']
     st=s['flight']['state'];x=s['flight']['instruments']
     client=Client('SECRET PASSPHRASE',True)
-    def send():
+    now=time.monotonic()
+    def send(delay=.05):
+        nonlocal now
+        # Atlas skips duplicate timestamps. Default to a 20 Hz frame interval.
+        now+=delay
         client.publish(p,(None,set(client.actions)))
-        cp.step();cp.snapshot()
+        cp.snapshot();cp.step()
     def ask(text):
         cp.answer(text,cp.identity())
         return cp.caption
     def response(d):
         return {'choices':[{'message':{'content':json.dumps(d)}}],'usage':{'total_tokens':123}}
-    with patch.object(copilot,'Voice'),patch.object(copilot.threading.Thread,'start'),patch.object(copilot,'api') as api,patch.object(client,'trigger',return_value='Accepted') as trigger:
+    with (patch.object(telemetry,'time') as clock, patch.object(copilot,'CLOCK',lambda: now),
+          patch.object(copilot,'Voice'),patch.object(copilot.threading.Thread,'start'),
+          patch.object(copilot,'api') as api,patch.object(client,'trigger',return_value='Accepted') as trigger):
+        clock.monotonic.side_effect=lambda: now
         cp=copilot.Cockpit(client,None,True);cp.mem.path=root/'notes.json';cp.mem.notes=[];send()
         assert not cp.wake.proc and cp.clip is None
         cp.provider='openai'
@@ -49,18 +56,23 @@ def run(root):
         api.return_value=response({'jobs':[{'when':'liftoff','task':'gear up'},{'when':'altitude','value':15000,'op':'>=','task':'quantum mode'}]})
         ask('gear after takeoff, quantum at fifteen kilometres')
         assert len(cp.mem.jobs)==2
-        n=api.call_count;t=time.monotonic()+4
+        n=api.call_count
         st['is_landed']=False
-        cp.watch_jobs(p,t);cp.watch_jobs(p,t+2);assert not cp.pending
-        cp.seen=t+3.1;cp.watch_jobs(p,t+3.1);assert cp.pending[0]=='gear up' and not trigger.called
+        now+=4;cp.watch_jobs(p,now)
+        now+=2;cp.watch_jobs(p,now);assert not cp.pending
+        send(1.1)
+        assert cp.pending and cp.pending[0]=='gear up' and not trigger.called
         cp.answer('confirm',cp.identity(),True);assert not trigger.called
         ask('confirm');assert trigger.call_count==1
+        assert cp.awaited and cp.awaited[0]=='gear up'
         st['gear']=1;send()
-        cp.seen=t+7;x["altitude"]=14999;cp.watch_jobs(p,t+6);assert not cp.pending
-        x['altitude']=15000;cp.watch_jobs(p,t+7);assert cp.pending[0]=='quantum mode'
+        assert cp.awaited is None, 'New telemetry must acknowledge gear retraction'
+        x['altitude']=14999;send(2.85);assert not cp.pending
+        x['altitude']=15000;send(1)
+        assert cp.pending and cp.pending[0]=='quantum mode' and trigger.call_count==1
         ask('cancel');assert trigger.call_count==1 and api.call_count==n
         ask('departure plan');assert cp.mem.jobs
-        client.last-=2;cp.step()
+        now+=2;cp.step()
         assert not cp.mem.jobs and not cp.pending
         cp.forget();assert not cp.mem.path.exists() and not cp.mem.context
         j=atlas.check_job(dict(when='radar',op='<=',value=200,task='reminder',message='Look down'),p,[],1)

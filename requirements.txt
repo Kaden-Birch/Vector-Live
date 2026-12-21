@@ -6,3 +6,4 @@ hidapi>=0.14,<0.17
 sounddevice>=0.5,<1; sys_platform=="win32"
 pywin32>=306; sys_platform=="win32"
 pygame-ce>=2.5.3,<3; sys_platform=="win32"
+cryptography==46.0.7

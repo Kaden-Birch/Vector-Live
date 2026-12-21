@@ -6,7 +6,7 @@ from unittest.mock import patch
 from bridge import Client,decode
 from replay import Replay
 from flight import Effects,Profiles,DEFAULT,valid
-import copilot
+import copilot,telemetry
 from logbook import Recorder,Monitor,approach
 
 def check(root):
@@ -49,8 +49,11 @@ def check(root):
         assert copilot.transcribe(b'example')=='gear down'
         assert b'example' in call.call_args.args[1] and b'TEST VEHICLE' not in call.call_args.args[1]
     client=Client('fixture',False)
-    st['gear']=1;client.publish(p,(None,set(client.actions)))
-    with patch.object(copilot,'Voice') as voice:
+    now=copilot.CLOCK()
+    with (patch.object(telemetry,'time') as clock, patch.object(copilot,'CLOCK',lambda: now),
+          patch.object(copilot,'Voice')):
+        clock.monotonic.side_effect=lambda: now
+        st['gear']=1;client.publish(p,(None,set(client.actions)))
         cp=copilot.Cockpit(client,None,True)
         cp.stop.set();cp.worker.join()
         cp.step()
@@ -59,8 +62,10 @@ def check(root):
         cp.command('prepare for landing');assert cp.pending[0]=='gear down'
         with patch.object(client,'trigger',return_value='Accepted') as trigger:
             cp.command('confirm');trigger.assert_called_once()
+            assert cp.awaited and cp.awaited[0]=='gear down'
+            now+=.05  # A distinct telemetry frame acknowledges the gear change.
             st['gear']=3;client.publish(p,(None,set(client.actions)))
-            cp.step();assert cp.pending[0]=='vtol on'
+            cp.step();assert cp.pending and cp.pending[0]=='vtol on'
             trigger.assert_called_once()
             cp.command('cancel');cp.command('confirm');trigger.assert_called_once()
         cp.close()

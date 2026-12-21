@@ -6,7 +6,7 @@ if not (dest/'runtime/pythonw.exe').is_file():raise RuntimeError('Stage the Wind
 if any(f.name!='runtime' for f in dest.iterdir()):raise RuntimeError('Use a clean runtime stage')
 for item in ('QtWebEngineProcess.exe','Qt6WebEngineCore.dll','plugins/platforms/qwindows.dll','resources/icudtl.dat','resources/qtwebengine_resources.pak'):
     if not (dest/'runtime/Lib/site-packages/PySide6'/item).is_file():raise FileNotFoundError(item)
-for f in (root/'release-files.txt').read_text().splitlines()+['VectorLive.exe']:
+for f in (root/'release-files.txt').read_text().splitlines()+['VectorLive.exe','BUILD_ID.txt']:
     if f.startswith(('test','windows/','renderer/')) or f in ('Start.cmd','Install.cmd','run_checks.py','upgrade3112.py'):continue
     path=dest/f
     path.parent.mkdir(parents=True,exist_ok=True)

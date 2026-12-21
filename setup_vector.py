@@ -2,6 +2,7 @@
 from pathlib import Path
 import datetime,json,os,shutil,sys,subprocess,tempfile
 from storage import DATA as ROOT
+import app_version
 from storage import BACKUP_FILES as FILES, load
 def data(root):
     return {s:load(root/s) for s in FILES if (root/s).is_file() and not (root/s).is_symlink()}
@@ -63,20 +64,20 @@ def install(src,dest):
 
 def main():
     if sys.argv[-1]=='install':
-        target=Path(os.environ['LOCALAPPDATA'])/'Programs'/'Vector Live 3.15 Portable'
-        print('Install Vector Live 3.15 Portable in',target,'and create a Start Menu shortcut?')
+        target=Path(os.environ['LOCALAPPDATA'])/'Programs'/f'Vector Live {app_version.LABEL} Portable'
+        print(f'Install Vector Live {app_version.LABEL} Portable in',target,'and create a Start Menu shortcut?')
         if input('[y/N] ').lower()!='y':return
         install(ROOT,target)
-        subprocess.run(['powershell.exe','-NoProfile','-Command',"""
+        subprocess.run(['powershell.exe','-NoProfile','-Command',f"""
 $ErrorActionPreference='Stop'
-$path=Join-Path ([Environment]::GetFolderPath('Programs')) 'Vector Live 3.15 Portable.lnk'
+$path=Join-Path ([Environment]::GetFolderPath('Programs')) 'Vector Live {app_version.LABEL} Portable.lnk'
 $shell=New-Object -ComObject WScript.Shell
 $link=$shell.CreateShortcut($path)
 $link.TargetPath=Join-Path $env:VECTOR_ROOT 'Start.cmd'
 $link.WorkingDirectory=$env:VECTOR_ROOT
 $link.Save()
 """],env={**os.environ,'VECTOR_ROOT':str(target)},check=True)
-        print('Installed. Use Vector Live 3.15 Portable in Start. First run installs dependencies.')
+        print(f'Installed. Use Vector Live {app_version.LABEL} Portable in Start. First run installs dependencies.')
     else:
         print('Close Vector Live first. B = backup, R = restore, Enter = exit.')
         choice=input('Choice: ').lower()

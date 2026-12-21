@@ -8,6 +8,7 @@ Archive metadata is informational. It does not resolve redistribution rights. Se
 | cffi | 2.1.1 | MIT-0 |
 | charset-normalizer | 3.5.3 | MIT |
 | CPython | 3.12.10 | PSF and included third-party notices |
+| cryptography | 46.0.7 | Apache-2.0 OR BSD-3-Clause |
 | flatbuffers | 26.12.11 | Apache 2.0 |
 | grpcio | 1.86.1 | Apache-2.0 |
 | hidapi | 0.16.0 | BSD License, GNU General Public License v3 (GPLv3) |

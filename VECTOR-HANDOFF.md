@@ -38,6 +38,34 @@ A Windows companion for Star Citizen. The original hardware is a 1920×720 touch
 - Recheck selected mic, channel, Windows speech availability, local wake detection, audio unlock after a gesture, push-to-talk and independently disabled alert groups. Prior symptoms are regression cases, not a claim that all remain broken.
 - Real telemetry coverage varies by game version. Use active signal diagnostics and capture anonymized fixtures when available. Avoid duplicate pages and permanent placeholders for absent features.
 
+## Local Phase 1 review
+
+See PHASE1.md for the 3.15.0 baseline, profile boundaries and remaining distribution gates. VERSION.txt drives application and build metadata. Run the version generator in windows/BUILD.md before compiling. The isolated suite now has 26 scripts, including release metadata checks. Simulated frame timing in the Atlas and cockpit tests is deterministic. No updater or 3.15 startup migration has been implemented.
+
+## Local Phase 2 documentation
+
+README.md is the public entry point. Keep README.txt usable inside the Windows package. The screenshots in docs/screenshots are 1920 x 720 browser captures from isolated offline replay. Review public documentation and the bug report template before publication. Repository settings, issue availability and private reporting channels have not been verified or changed in this local phase.
+
+## Local Phase 3 pipeline
+
+See windows/BUILD.md and .github/workflows/windows.yml. Branch pushes and pull requests run regression checks. Main pushes and manual runs also validate the unsigned Windows installer after tests pass. No upload, signing, release creation or update delivery is configured. The workflow needs an owner-authorized push and a successful hosted run before enabling required checks. The srt archive now replaces the locally built wheel. Keep checks.lock synchronized with runtime.lock.
+
+## Local Phase 4 signing preparation
+
+See release/README.md. Production pins are empty by design. Use separate Ed25519 keys for stable and opt-in beta metadata. Rehearsals use ephemeral keys and test-only manifests. Authenticode requires an approved publisher certificate and timestamp service. The Windows build CLI and Actions remain unsigned. No GitHub tag, immutable-release setting, upload, signing identity or client updater was created. The signed manifest format and its expiry and sequence policies are proposed until owner review and client integration.
+
+## Local Phase 5 Control Center updater
+
+System > Updates is served by the authenticated local bridge only. updater.py shares update_manifest.py with the release tools. Only release/trust.json ships from the release directory. Empty production pins, portable mode, replay and interrupted-session recovery block downloads and checks. Stable is default. Startup checks are opt-in. Downloads and installation require separate approval. The helper waits for the launcher mutex to disappear, then verifies and starts the interactive installer if the game is absent.
+
+The sealed metadata sequence and digest allow an identical release to be retried. Discovery considers the first 100 GitHub releases. Each channel requires a strictly newer numeric Windows version than the installed app. Same-version beta promotion and side-by-side identities need a policy before public betas. Phase 6 must address migration, cache cleanup, rollback and the 3.15 startup entry. No real production release, signing certificate or installation has been exercised.
+
+## Local Phase 6 migration and recovery
+
+The installed launcher owns the existing desktop mutex. recovery.py snapshots Data before upgrade, validates settings and databases and journals restore directory swaps. A 15-second Qt event-loop checkpoint or a clean exit completes the trial. A pending trial rolls back at the next recovery-capable startup. Explicit recovery is available in System > Updates and through the Recover profile shortcut. The operator opens the previous version afterward. Recovery retains newer files and preserves the current telemetry credential and updater counters. The Atlas key stays outside Data.
+
+BUILD_ID.txt distinguishes numbered beta installations. Beta-to-stable promotion uses the same numeric PE version with distinct folders, Run entries and shortcuts. Only exact sign-in commands move. Installed versions share Data. Keep the previous app installed. Older legacy binaries cannot enforce the recovery journal. Do not open them until recovery completes. See the [Phase 7 Windows test report](docs/WINDOWS-ACCEPTANCE.md) for installation, credential and rollback results. Windows sign-in and hardware acceptance remain pending.
+
 ## Proposed 3.16 • distribution and updates
 
 Owner goal — anyone can inspect and download the project. Only the owner authorizes official updates. Keep ordinary pushes separate from released software. No public release or automatic update is authorized by this document.

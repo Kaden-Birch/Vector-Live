@@ -1,7 +1,7 @@
 """Write an inventory from the exact input archives used to build the runtime."""
 from pathlib import Path
 from email.parser import BytesParser
-import zipfile,hashlib,json
+import zipfile,hashlib,json,tarfile
 
 root=Path(__file__).resolve().parents[1]
 rows=[]
@@ -11,6 +11,11 @@ for line in (root/'windows/runtime.lock').read_text().splitlines():
     if hashlib.sha256(path.read_bytes()).hexdigest()!=digest:raise ValueError(name)
     if name.endswith('.zip'):
         rows.append(('CPython','3.12.10','PSF and included third-party notices'))
+        continue
+    if name == 'srt-3.5.3.tar.gz':
+        with tarfile.open(path) as archive:
+            info=BytesParser().parsebytes(archive.extractfile('srt-3.5.3/PKG-INFO').read())
+            rows.append((info['Name'],info['Version'],info['License']))
         continue
     with zipfile.ZipFile(path) as archive:
         info=BytesParser().parsebytes(archive.read(next(x for x in archive.namelist() if x.endswith('.dist-info/METADATA'))))
