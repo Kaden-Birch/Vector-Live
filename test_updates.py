@@ -209,6 +209,20 @@ class UpdatesTest(unittest.TestCase):
             u.Updates(self.host).start()
             self.assertFalse(path.exists())
 
+    def test_cleanup_refuses_redirected_cache(self):
+        self.run_op('check')
+        self.run_op('download')
+        path = self.manager.folder/self.data['artifact']
+        import recovery
+        check = recovery.regular
+        def redirected(entry):
+            if entry == self.root:
+                raise ValueError('Redirected profile')
+            check(entry)
+        with patch.object(u.app_version,'BUILD_ID','3.16.0'), patch.object(recovery,'regular',redirected):
+            u.Updates(self.host).start()
+            self.assertEqual(path.read_bytes(), self.payload)
+
     def test_beta_version_order(self):
         with patch.object(u.app_version,'BUILD_ID','3.16.0-beta.2'):
             self.assertTrue(u.newer(dict(tag='v3.16.0-beta.3')))

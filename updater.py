@@ -167,7 +167,15 @@ class Updates:
         try:
             from update_manifest import digest
             if path.exists():
-                if path.is_symlink() or path.parent.resolve()!=path.parent or digest(path)!=cached.get('sha256'):
+                # Windows expands 8.3 aliases (e.g. RUNNER~1) during resolve().
+                # Check the entries themselves for links and junctions instead.
+                from recovery import regular
+                try:
+                    for entry in (*reversed(path.parents), path):
+                        regular(entry)
+                except ValueError:
+                    return
+                if digest(path)!=cached.get('sha256'):
                     return
                 path.unlink()
             self.save(download=None)
