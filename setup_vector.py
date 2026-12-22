@@ -10,8 +10,19 @@ def backup(root):
     values=data(root)
     directory=root/'Backups'
     directory.mkdir(exist_ok=True)
-    file=directory/(datetime.datetime.now().strftime('Vector-%Y%m%d-%H%M%S-%f')+'.json')
-    with file.open('x',encoding='utf8') as f:json.dump(dict(version=1,settings=values),f,allow_nan=False,indent=1)
+    stamp=datetime.datetime.now().strftime('Vector-%Y%m%d-%H%M%S-%f')
+    file=directory/(stamp+'.json')
+    # Exclusive creation protects existing backups even across concurrent processes.
+    sequence=0
+    while True:
+        try:
+            stream=file.open('x',encoding='utf8')
+            break
+        except FileExistsError:
+            sequence+=1
+            file=directory/f'{stamp}_{sequence:06d}.json'
+    with stream:
+        json.dump(dict(version=1,settings=values),stream,allow_nan=False,indent=1)
     return file
 def restore(root,path):
     if path.stat().st_size>20_000_000:raise ValueError('Backup too large')

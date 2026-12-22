@@ -56,8 +56,19 @@ def check(root):
         assert monitors(names,root)==[0,1] and monitors(names[::-1],root)==[1,0]
     (root/'grips.json').write_text('{"auto":true,"stick":true}')
     (root/'telemetry.dpapi').write_bytes(b'EXCLUDED')
-    path=backup(root);assert 'EXCLUDED' not in path.read_text()
-    restore(root,path)
+    # Backup and the automatic pre-restore copy can share a Windows clock tick.
+    with patch('setup_vector.datetime') as clock:
+        clock.datetime.now.return_value.strftime.return_value='Vector-20261222-035736-379788'
+        path=backup(root)
+        original=path.read_bytes()
+        assert b'EXCLUDED' not in original
+        (root/'grips.json').write_text('{"auto":false,"stick":false}')
+        before=restore(root,path)
+        third=backup(root)
+        assert path.read_bytes()==original
+        assert sorted((root/'Backups').glob('Vector-*.json'),reverse=True)==[third,before,path]
+        assert json.loads(before.read_text())['settings']['grips.json']['stick'] is False
+        assert json.loads(third.read_text())['settings']['grips.json']['stick'] is True
     assert not json.loads((root/'grips.json').read_text())['auto']
     (root/'release-files.txt').write_text('Start.cmd')
     (root/'Start.cmd').write_text('test')
