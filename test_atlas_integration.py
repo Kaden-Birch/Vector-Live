@@ -18,7 +18,10 @@ def check(home, staged):
     import storage
     data = home/'Vector Live'/'Data'
     if staged:
-        assert storage.INSTALLED and storage.ROOT == Path.cwd() and storage.DATA == data
+        assert storage.INSTALLED
+        # Windows runners can use an 8.3 alias for the working directory.
+        assert storage.ROOT.samefile(Path.cwd())
+        assert storage.DATA == data
     else:
         assert not storage.INSTALLED
         storage.DATA = data
