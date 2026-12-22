@@ -40,8 +40,9 @@ def copilot_view(s,c):
     keys=('landing','pending','busy','provider','counter','recordingMic','caption','recent','screen','wake','awake','clips','requests','tokens','recording','limit','autoLimit')
     a={k:c.get(k) for k in keys}
     a.update(speaking=bool(s.atlas and c.get('speaking')),stage=c.get('stage','') if s.atlas else '',chat=c['chat'] if s.atlas else [],jobs=c['jobs'] if s.atlas else [],notes=0)
+    a['atlasEnabled']=bool(s.atlas and c.get('atlasEnabled'))
     if s.atlas:a['sharedRevision']=c.get('cardRevision',0)
-    if not s.atlas:a.update(pending='',caption='',recent=False,screen='',provider='off')
+    if not a['atlasEnabled']:a.update(chat=[],jobs=[],pending='',caption='',recent=False,screen='',provider='off')
     return a
 
 def frame(s):
@@ -84,7 +85,7 @@ class Remote(BaseHTTPRequestHandler):
         if self.path=='/':
             data=panel().replace('<html lang=en>','<html lang=en data-deck="'+('replay' if hasattr(root,'fixture') else 'live')+'">')
             return self.reply(data.encode(),'text/html')
-        if self.path in ('/holo.js','/director.html','/director.js','/forecast311.js','/atlas317.js','/suit353.js','/suit353.css','/instruments38.js'):
+        if self.path in ('/holo.js','/director.html','/director.js','/forecast311.js','/atlas317.js','/atlas_scope.js','/atlas_plan.js','/suit353.js','/suit353.css','/instruments38.js'):
             return self.reply((ROOT/self.path[1:]).read_bytes(),'text/html' if self.path.endswith('.html') else 'text/css' if self.path.endswith('.css') else 'application/javascript')
         if self.path.startswith('/logos/') and self.path[7:] in LOGOS:
             asset=logo(self.path[7:])

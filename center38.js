@@ -86,14 +86,14 @@ function go(i){
  if(i===5){
   const assistance=['Off','Display','Display and voice']
   const styles=['Professional','Military','Casual','Minimal','Silent']
-  page.innerHTML='<article><h2>Atlas copilot</h2><label>Conversation style'+select('style',styles,o.style)+'</label><label>Proactive assistance'+select('assistance',assistance,o.assistance)+'</label><p>Optional Atlas MFD updates for low quantum fuel, objectives and deadlines. Existing alarms stay independent.</p><div id=atlas class=three></div>'+buttons('Voice','Suit alerts','Memory & queue')+'</article>'
+  page.innerHTML='<article><h2>Atlas copilot</h2><label>Conversation style'+select('style',styles,o.style)+'</label><label>Proactive assistance'+select('assistance',assistance,o.assistance)+'</label><p>Optional MFD alerts for objectives, deadlines and pilot monitors. Manage these under Atlas → Plan on your local display. Existing alarms stay independent.</p><div id=atlas class=three></div>'+buttons('Voice','Suit alerts','Memory & queue')+'</article>'
   page.insertAdjacentHTML('afterbegin',`<article><h2>OpenAI access</h2><b id=keyStatus></b>
   <label>OpenAI API key<input id=secret type=password maxlength=1024 autocomplete=new-password autocapitalize=off spellcheck=false placeholder="Paste a new API key"></label>
   <section><button id=storeKey class=primary>Save key</button><button id=saveKey>Save & enable OpenAI</button><button id=sessionKey>Enable this session</button><button id=removeKey>Remove key</button></section>
   <p id=keyNote role=status></p>
-  <p>Save key leaves OpenAI off. Enable it with the button below. Saving encrypts the key for this Windows account. Session use leaves any saved key unchanged. Removal clears both. Saving or switching keys stops open mic.</p>
-  <p>OpenAI charges may apply. Submitted audio, typed requests, recent conversation and saved notes may be sent to OpenAI. Push to talk is the default. If you enable open mic in Voice, listening resumes on future launches.</p>
-  <section><button id=cloud>Enable OpenAI</button><button id=local>Windows speech</button><button id=micoff>Mic off</button><b id=ai311></b></section></article>`)
+  <p>Atlas requires a key. Save key keeps Atlas off until you enable it. Saving encrypts the key for this Windows account. Session use leaves any saved key unchanged. Removal clears both. Saving or switching keys stops open mic.</p>
+  <p>OpenAI usage may incur charges. Atlas sends submitted audio, questions, recent dialogue, saved notes and selected game readings to OpenAI. It may request additional local reports. Push to talk is the default. If you enable open mic in Voice, listening resumes on future launches.</p>
+  <section><button id=cloud>Enable Atlas</button><button id=micoff>Disable Atlas</button><b id=ai311></b></section></article>`)
   const input=$('#secret'),note=$('#keyNote')
   let changing=false
   async function credential(action){
@@ -105,11 +105,11 @@ function go(i){
    try{
     const r=await call('atlas-key',{action,value})
     const errors={busy:'Finish the current Atlas request first.',format:'Check your API key and try again.',storage:'Could not update Windows key storage. Try session use.',preference:'Key changed. Could not save the speech preference.'}
-    note.textContent=r.ok?(action==='store'?'Key saved. OpenAI off.':action==='remove'?'Key cleared. Windows speech selected.':'OpenAI enabled. Key not yet verified by OpenAI.'):(errors[r.error]||'Unable to change key.')
+    note.textContent=r.ok?(action==='store'?'Key saved. OpenAI off.':action==='remove'?'Key cleared. Atlas disabled.':'OpenAI enabled. Key not yet verified by OpenAI.'):(errors[r.error]||'Unable to change key.')
    }finally{changing=false}
   }
   bind('storeKey',()=>credential('store'));bind('saveKey',()=>credential('save'));bind('sessionKey',()=>credential('session'));bind('removeKey',()=>credential('remove'))
-  for(const [button,value] of [['local','windows'],['cloud','openai'],['micoff','off']])bind(button,async()=>{await call('copilot',{op:'set',key:'provider',value});note.textContent='Speech provider updated.'})
+  for(const [button,value] of [['cloud','openai'],['micoff','off']])bind(button,async()=>{await call('copilot',{op:'set',key:'provider',value});note.textContent='Atlas setting updated.'})
   $('#assistance').onchange=async()=>{await call('combat',{key:'assistance',value:assistance[+$('#assistance').value]});toast('Atlas assistance saved')}
   $('#style').onchange=async()=>{await call('combat',{key:'style',value:styles[+$('#style').value]});toast('Atlas preference saved')}
  }
@@ -321,10 +321,13 @@ function update(){
  }
  if($('#voice317')){
   const choice=$('#voice317')
-  choice.disabled=!c.ready||c.recordingMic||c.busy
+  choice.disabled=!!(c.recordingMic||c.busy)
   choice.options[1].textContent=c.neuralName||'Local neural voice'
-  choice.selectedIndex=c.ready&&c.neural?1:0
-  $('#voiceInfo317').textContent=c.ready?'Speech is generated on this PC. Use Voice settings to adjust rate and volume.':c.neural?'Preparing local voice…':'For natural speech, run Install-Voice.cmd and restart Vector.'
+  choice.options[1].disabled=!c.ready
+  for(const option of [choice.options[2],choice.options[3]])option.disabled=!c.atlasEnabled
+  choice.selectedIndex=c.cloudVoice==='marin'?2:c.cloudVoice==='cedar'?3:c.ready&&c.neural?1:0
+  $('#voiceInfo317').textContent=c.cloudVoice?(c.voiceNotice||(!c.atlasEnabled?'Enable Atlas to use this voice.':'Answers, progress, reminders and advisories use this voice. Urgent warnings stay local.')):c.ready?'Local speech · Adjust rate and volume in Voice settings.':'Install-Voice.cmd adds a local neural voice.'
+
  }
  if($('#hoststate')){
   $('#hoststate').textContent=launch39.notice||launch39.network||(launch39.running?.length?'Running on '+launch39.running.join(' + '):'Native display stopped')
@@ -343,9 +346,10 @@ function update(){
   $('#removeKey').disabled=!k.stored&&!c.available
   $('#ai311').textContent=c.available&&c.provider==='openai'?'OpenAI enabled':'OpenAI off'
   $('#cloud').disabled=!c.available||c.provider==='openai'
-  $('#local').disabled=c.provider==='windows';$('#micoff').disabled=c.provider==='off'
+  $('#micoff').disabled=c.provider==='off'
  }
- if($('#atlas'))$('#atlas').innerHTML=stat('Speech',c.provider)+stat('Saved notes',c.notes)+stat('Queued tasks',c.jobs.length)
+ if($('#assistance'))$('#assistance').disabled=!c.atlasEnabled
+ if($('#atlas'))$('#atlas').innerHTML=stat('Atlas',c.atlasEnabled?'Enabled':'Disabled')+stat('Saved notes',c.notes)+stat('Queued tasks',c.jobs.length)
  if($('#devices')){
   $('#devices').innerHTML=t.taps!=null?stat('Native touches',t.taps)+stat('Mouse copies filtered',t.promoted)+stat('Focus',t.focus):'<p>Launch the native dashboard to see touch activity.</p>'
   if(d.panelStats?.length)$('#devices').innerHTML=d.panelStats.map((v,i)=>stat('Display '+(i+1)+' · touches',v.taps)+stat('Mouse copies filtered',v.promoted)+stat('Focus',v.error||v.focus)).join('')
@@ -416,15 +420,15 @@ async function audio314(target=page){
    if(outputs[key]&&!items.includes(outputs[key]))names.push('Missing · '+outputs[key])
    return '<label>'+title+select(key,names,names[outputs[key]&&!items.includes(outputs[key])?names.length-1:items.indexOf(outputs[key])+1])+'</label>'
   }
-  card.insertAdjacentHTML('afterend','<article><h2>Voice output</h2><label>Active voice<select id=voice317 disabled><option>Windows speech</option><option>Local neural voice</option></select></label><p id=voiceInfo317></p><div class=grid>'+group('speaker','Windows speech',outputs.windows)+group('neuralDevice','Neural voice',outputs.neural)+'</div><section><button id=say314>Test current voice</button><button data-edit="Voice">Voice settings ↗</button></section><p>Output changes save immediately. Test uses the active voice and speech settings.</p></article>')
+  card.insertAdjacentHTML('afterend','<article><h2>Voice output</h2><label>Active voice<select id=voice317 disabled><option>Windows speech</option><option>Local neural voice</option><option>Marin · OpenAI</option><option>Cedar · OpenAI (default)</option></select></label><p>Cedar is the default for enabled Atlas. OpenAI speech sends spoken text and incurs charges, including voice tests. Choose Windows or Lessac for local output.</p><p id=voiceInfo317></p><div class=grid>'+group('speaker','Windows speech',outputs.windows)+group('neuralDevice','Neural / OpenAI',outputs.neural)+'</div><section><button id=say314>Test current voice</button><button data-edit="Voice">Voice settings ↗</button></section><p>Output changes save immediately. Test uses the active voice and speech settings.</p></article>')
   for(const [key,names] of [['speaker',outputs.windows],['neuralDevice',outputs.neural]]){
    const node=$('#'+key)
    if(node.options.length>names.length+1)node.options[names.length+1].disabled=true
    node.onchange=async()=>{await cp({op:'set',key,value:names[+node.value-1]||''});toast('Voice output saved')}
   }
   $('#voice317').onchange=async e=>{
-   const value=e.target.selectedIndex===1
-   try{await cp({op:'set',key:'neural',value});toast('Voice saved')}
+   const index=e.target.selectedIndex
+   try{await cp({op:'set',key:index<2?'neural':'cloudVoice',value:index<2?index===1:index===2?'marin':'cedar'});toast('Voice saved')}
    catch{toast('Voice unavailable. Check installation and restart Vector.')}
   }
   bind('say314',async()=>{if(!d.copilot.speak||d.combat.options.style==='Silent')return toast('Enable speech and choose a non-silent style in Atlas.');await cp({op:'speak'})})

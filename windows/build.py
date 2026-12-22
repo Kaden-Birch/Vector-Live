@@ -70,6 +70,7 @@ def build(cache, output, offline, *, sign_binary=None, beta=0):
         run(stage, stage/'runtime/python.exe', '-B', '-c',
             'import storage, bridge, updater, desktop_boot, grpc, hid, win32crypt, sounddevice, '
             'pygame, srt, vosk, piper_tts, app_version; from PySide6.QtWebEngineWidgets import QWebEngineView; '
+            'import atlas_voice; from websockets.sync.client import connect; '
             'import recovery; assert app_version.BUILD_ID == '+repr(label)+'; '+
             "assert storage.INSTALLED and 'stable' in updater.trust() and (storage.ROOT/'updates.js').is_file() and app_version.VERSION == "+repr(version))
         run(stage, stage/'runtime/python.exe', '-B', src/'test_atlas_integration.py', '--staged')

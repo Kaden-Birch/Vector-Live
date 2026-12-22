@@ -8,7 +8,7 @@
 
 *Atmospheric flight on a 1920 × 720 display. Both screenshots on this page use simulated data from Vector Live's offline replay.*
 
-> **3.17.7 source preview** · Development build. The Windows installer remains an unsigned private preview. This repository provides source code. Control Center includes a local updater preview. Installed copies automatically download newer Windows installers from GitHub Releases. Run setup yourself when ready.
+> **3.18.7 source preview** · Development build. The Windows installer remains an unsigned private preview. This repository provides source code. Control Center includes a local updater preview. Installed copies automatically download newer Windows installers from GitHub Releases. Run setup yourself when ready.
 
 ## Quick start
 
@@ -53,10 +53,19 @@ Available signals vary by game build, seat and vehicle. A manual layout can chan
 - **Tablet or browser** — Use **Open browser deck** on the PC. For another device, read [LAN sharing](docs/PRIVACY.md#lan-sharing) before enabling **Launch → LAN display**. The shared deck has no login or encryption.
 - **Winwing Orion 2** — Configure stick and throttle feedback under **Haptics**. Check grip selection and motor limits before testing. A test pulse moves physical hardware.
 - **Atlas working memory** — Compare a recent gauge card with fresh readings, refresh a report or resume a checklist on your local display.
+- **[Atlas Plan](docs/ATLAS-TOOLS.md#session-plan)** — Save a contract objective, prioritize tasks or watch a reading or event. Review Atlas drafts before activating them. Plans last for the current session.
 - **Atlas activity** — Review the tracked objective, current checklist and session events on the local MFD. Enable optional display or spoken advisories in Control Center → Atlas.
 - **Atlas display cards** — Open Answers → New card for manual checklists and local comparisons. Gauge readings and estimates are timestamped snapshots.
-- **Atlas local reports** — Ask “Brief me”, “Fuel and shields” or “What is my objective?” See the [Atlas roadmap](docs/ATLAS-ROADMAP.md).
-- **Atlas** — Use local status queries, reminders and voice alerts. Push-to-talk is the default. Cloud requests are optional and can incur provider charges. See [Voice and cloud requests](docs/PRIVACY.md#voice-and-cloud-requests).
+- **[Atlas instruments](docs/ATLAS-TOOLS.md#atlas-mfd)** — Drag a trend plot to inspect a sample, review event markers or try a different braking speed or sink rate. Instrument controls run locally.
+
+- **Atlas situation and history** — Ask about the last hit, power changes, flight trends or oxygen use. [Rolling context](docs/ATLAS-TOOLS.md#rolling-context) covers up to five minutes without starting a recording.
+
+- **Streaming voice** — Enabled Atlas defaults to paid Cedar speech when no voice was selected. Choose Marin or switch to local speech under Hardware → Atlas audio. Push-to-talk interrupts a reply. Windows and Lessac remain available. See [voice and latency checks](docs/ATLAS-RESPONSE.md).
+
+- **Atlas public data** — Ask for commodity prices, cargo runs, vehicle specifications or server status. Enabled Atlas can contact UEX, RSI Status, Star Citizen Wiki and SC Trade Tools on demand. See [privacy](docs/PRIVACY.md).
+- **Atlas tools** — Ask about shield sectors, hydrogen endurance or stopping distance at half speed. See the [tool catalog and assumptions](docs/ATLAS-TOOLS.md).
+- **Atlas reports** — Ask “Brief me”, “Fuel and shields” or “What is my objective?” See the [Atlas roadmap](docs/ATLAS-ROADMAP.md).
+- **Atlas** — Atlas requires an enabled OpenAI key. Questions send selected telemetry and may incur charges. Push-to-talk is the default. Dashboard instruments, manual controls and local warnings work independently. See [Voice and cloud requests](docs/PRIVACY.md#voice-and-cloud-requests).
 
 ## Help and development
 

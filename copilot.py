@@ -1,11 +1,16 @@
-"""Atlas assistant. Keep game telemetry local."""
-import base64, ctypes, io, json, os, queue, re, subprocess, sys, threading, time, wave, uuid, urllib.request, urllib.error
+"""Atlas assistant with request-scoped, allowlisted telemetry."""
+import ctypes, io, json, os, queue, re, sys, threading, time, wave, uuid, urllib.request, urllib.error
 from logbook import Monitor,Recorder
 from flight import model_id
 import atlas_context
 import atlas_activity
+import atlas_plan
+import atlas_history
 import atlas_widgets
+import atlas_scope
 import atlas_core
+import atlas_sources
+import atlas_voice
 import atlas_dialogue as dialogue
 import atlas,speech27,microphone
 CLOCK=time.monotonic
@@ -47,10 +52,12 @@ def api(path,body,content='application/json'):
 def transcribe(wav):
     boundary='v'+uuid.uuid4().hex
     body=(f'--{boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\ngpt-transcribe\r\n--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="voice.wav"\r\nContent-Type: audio/wav\r\n\r\n').encode()+wav+f'\r\n--{boundary}--\r\n'.encode()
-    return api('audio/transcriptions',body,'multipart/form-data; boundary='+boundary)['text']
-# Recognition and intent matching share the same read-only vocabulary.
+    hint=(f'--{boundary}\r\nContent-Disposition: form-data; name="prompt"\r\n\r\n'
+          f'Star Citizen cockpit vocabulary: {speech27.TERMS}.\r\n').encode()
+    return api('audio/transcriptions',hint+body,'multipart/form-data; boundary='+boundary)['text']
+# Known report phrasing supplies extra context to the AI, never a local answer.
 REPORTS = {
-    'report':'status', 'ship report':'status', 'what changed':'trend',
+    'report':'status', 'ship report':'status',
     'any advice':'advice', 'landing advice':'landing', 'what is queued':'queue',
     'list queue':'queue', 'queue':'queue', 'how fast are we going':'speed',
     'what is my speed':'speed', 'what s my speed':'speed', 'how fast are we moving':'speed',
@@ -61,98 +68,12 @@ REPORTS = {
     'how much fuel do i have left':'fuel', 'how are our shields':'shield',
     'how much fuel do we have left':'fuel', 'how are my shields':'shield',
     'where are we going':'navigation',
-    'how long will our fuel last':'endurance', 'how long will my fuel last':'endurance',
     'what s my altitude':'altitude', 'what is my altitude':'altitude',
     'what is our altitude':'altitude', 'how high above the ground are we':'radar',
     'vertical speed':'vertical',
     'what s our vertical speed':'vertical', 'how much quantum fuel is left':'quantumfuel',
     'how much hydrogen is left':'hydrogen', 'any warnings':'hazards',
 }
-
-def local_engine():
-    # Windows PowerShell 5.1 hosts the installed offline English recognizer.
-    ps="""
-$ErrorActionPreference='Stop'
-Add-Type -AssemblyName System.Speech
-$words=[Console]::In.ReadLine() | ConvertFrom-Json
-$rec=[System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers() | Where-Object {$_.Culture.Name -like 'en-*'} | Select-Object -First 1
-if (-not $rec) {throw 'Missing English speech recognizer'}
-$engine=[System.Speech.Recognition.SpeechRecognitionEngine]::new($rec)
-$builder=[System.Speech.Recognition.GrammarBuilder]::new()
-$builder.Culture=$rec.Culture
-$choices=[System.Speech.Recognition.Choices]::new()
-$choices.Add([string[]]$words)
-$builder.Append($choices)
-$engine.LoadGrammar([System.Speech.Recognition.Grammar]::new($builder))
-while ($null -ne ($clip=[Console]::In.ReadLine())) {
-$ms=[IO.MemoryStream]::new([Convert]::FromBase64String($clip))
-$engine.SetInputToWaveStream($ms)
-$r=$engine.Recognize()
-$engine.SetInputToNull()
-$ms.Dispose()
-if ($r -and $r.Confidence -ge 0.68) {[Console]::WriteLine($r.Text)}
-else {[Console]::WriteLine('')}
-[Console]::Out.Flush()
-$clip=$null
-}
-$engine.Dispose()
-"""
-    cmd=['powershell.exe','-NoProfile','-NonInteractive','-EncodedCommand',base64.b64encode(ps.encode('utf-16le')).decode()]
-    return subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
-                            creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-
-
-class LocalRecognizer:
-    """Prepare the fixed Windows grammar during capture. No microphone access here."""
-    def __init__(self):
-        self.proc=None
-        self.lock=threading.Lock()
-        self.closed=False
-
-    def prepare(self):
-        with self.lock:
-            if self.closed or self.proc and self.proc.poll() is None:return
-            self.reset()
-            try:
-                self.proc=local_engine()
-                words=sorted(set(PHRASES)|dialogue.WORDS|atlas_context.WORDS|atlas_activity.WORDS|set(atlas_widgets.PHRASES)|set(atlas_core.PHRASES)|atlas_core.COMBINATIONS|set(REPORTS)|set(atlas.FIELDS)|{'departure plan','cancel all'})
-                self.proc.stdin.write(json.dumps(words).encode()+b'\n')
-                self.proc.stdin.flush()
-            except OSError:
-                self.reset()
-
-    def reset(self):
-        proc,self.proc=self.proc,None
-        if proc is not None:
-            if proc.poll() is None:proc.kill()
-            proc.wait()
-            try:proc.stdin.close()
-            except OSError:pass
-            proc.stdout.close()
-
-    def close(self):
-        self.closed=True
-        proc=self.proc
-        if proc and proc.poll() is None:proc.kill()
-        with self.lock:self.reset()
-
-    def recognize(self,wav):
-        self.prepare()
-        with self.lock:
-            proc=self.proc
-            if proc:
-                timeout=threading.Timer(12,proc.kill)
-                timeout.daemon=True
-                timeout.start()
-                try:
-                    proc.stdin.write(base64.b64encode(wav)+b'\n')
-                    proc.stdin.flush()
-                    result=proc.stdout.readline()
-                    if result:return result.decode('ascii','ignore').strip()
-                except OSError:pass
-                finally:timeout.cancel()
-                self.reset()
-        raise RuntimeError('Windows speech unavailable. Check the English recognizer or type a request.')
 
 class Voice:
     def __init__(self):
@@ -166,9 +87,9 @@ class Voice:
     def interrupt(self):
         self.cutoff=CLOCK()
         if self.neural.priority>=0:self.neural.cancel()
-    def say(self,phrase,priority=2):
-        if self.enabled and not self.muted and self.neural.say(phrase,priority):return
-        if self.enabled and not self.error and not self.muted:self.q.put((priority,CLOCK(),phrase))
+    def say(self,phrase,priority=2,timing=None):
+        if self.enabled and not self.muted and self.neural.say(phrase,priority,timing):return
+        if self.enabled and not self.error and not self.muted:self.q.put((priority,CLOCK(),phrase,timing))
     def run(self):
         try:
             import pythoncom,win32com.client
@@ -194,9 +115,10 @@ class Voice:
                     if busy!=10:engine.Speak('',3);busy=10
                 if busy!=10 and engine.WaitUntilDone(0):busy=10
                 self.talking=busy!=10
-                try:priority,ts,text=self.q.get(timeout=.03)
+                try:priority,ts,text,timing=self.q.get(timeout=.03)
                 except queue.Empty:continue
                 if self.muted or not self.enabled or CLOCK()-ts>2.5 or priority>busy or priority>=0 and ts<self.cutoff:continue
+                if timing and priority==2 and text==speech27.ACK and 'dispatchMs' in timing.values:continue
                 if output!=self.speaker:
                     engine.AudioOutput=devices.Item(self.outputs.index(self.speaker)) if self.speaker in self.outputs else original
                     output=self.speaker
@@ -204,6 +126,7 @@ class Voice:
                 engine.Volume=self.volume;engine.Rate=self.speed
                 flags=1 if acknowledging and busy!=10 and priority==0 else 3
                 engine.Speak(speech27.spoken(text),flags|16);busy=priority
+                if timing:timing.output(text==speech27.ACK and priority==2,False)
                 spoken_at=ts;acknowledging=text==speech27.ACK
             engine.Speak('',3)
         except Exception:self.error='SAPI speech unavailable. Check installed Windows voices.'
@@ -221,8 +144,9 @@ class Cockpit:
         self.atlas_key=AtlasKey()
         API_KEY=self.atlas_key.load()
         self.available=bool(API_KEY);self.key=False;self.valid=False
+        self.history=atlas_history.History()
+        self.sources=atlas_sources.Store()
         self.input=microphone.Microphone();self.mem=atlas.Memory(replay);self.wake=speech27.Wake();self.autoCapture=False
-        self.provider='windows'
         from hotas import PTT
         from combat import Prefs
         from hologram import Motion
@@ -230,6 +154,9 @@ class Cockpit:
         self.ptt=PTT()
         self.prefs=flight_data.preferences if flight_data else Prefs(replay)
         saved=self.prefs.data['voice']
+        self.reader=atlas_voice.Reader(self.voice)
+        self.cues=atlas_voice.Reader(self.voice)
+        self.cloud_voice=atlas_voice.selection(saved,self.available and isinstance(API_KEY,str))
         self.voice.speaker=saved.get('speaker','')
         self.voice.neuralDevice=saved.get('neuralDevice','')
         for k in self.groups:self.groups[k]=saved.get(k,True)
@@ -237,36 +164,80 @@ class Cockpit:
             if k in saved:setattr(self.voice,a,saved[k])
         if 'neural' in saved:self.voice.neural.enabled=saved['neural'] and self.voice.neural.enabled
         if self.available and saved.get('provider')=='openai':self.provider='openai'
-        if saved.get('provider')=='off':self.provider='off'
         self.cards=atlas.AnswerCards(replay)
-        self.local=LocalRecognizer()
         self.stage=''
         self.started=0
         self.workspace=atlas_context.Workspace()
         self.clip_view=None
         self.activity=atlas_activity.Activity()
+        self.board=atlas_plan.Board()
         self.topic=None
         self.request_identity=None
         self.acknowledged=False
         self.last_ms=None
+        self.timing=None
+        self.request_thread=None
         self.retry_mic=0
         self.resume_wake=saved.get('wake') is True and self.provider==saved.get('provider',self.provider) and self.provider!='off'
         if saved.get('limit'):self.limit=saved['limit'];self.autoLimit=False
         self.worker=threading.Thread(target=self.loop,daemon=True);self.worker.start()
-    def reply(self,s,priority=1,screen='',spoken=None):
+    def streaming(self):
+        return self.reader.speaking or self.cues.speaking
+
+    def cancel_speech(self):
+        self.reader.cancel()
+        self.cues.cancel()
+
+    def announce(self,text,progress=False):
+        if self.stream_enabled() and self.cues.announce(API_KEY,self.cloud_voice,text,progress):return
+        if progress:self.voice.say(text,2,self.timing)
+        else:self.voice.say(text,2)
+
+    def stream_enabled(self):
+        return (self.cloud_voice and self.enabled and self.voice.enabled and not self.voice.muted
+                and self.prefs.data['style']!='Silent')
+
+    def reply(self,s,priority=1,screen='',spoken=None,stream=False):
         self.mem.chat.append((self.heard if priority==0 and self.heard else '',s))
         if priority==0:
             self.lastHeard=self.heard or getattr(self,"lastHeard","")
             self.heard=''
         self.counter+=1;self.caption=s;self.screen=screen;self.stamp=CLOCK()
+        timing=self.timing if priority==0 and self.busy and threading.current_thread() is self.request_thread else None
+        if timing:timing.mark('dispatchMs')
         if self.prefs.data['style']=='Silent':return
-        self.voice.say(spoken or s,priority)
-    def report(self,text,spoken=None,widget=None):
+        spoken=atlas_voice.narration(spoken or s,self.replay)
+        if priority<=0:self.cues.cancel()
+        if stream and self.stream_enabled():
+            if timing is None:
+                if self.reader.announce(API_KEY,self.cloud_voice,spoken):return
+            elif self.reader.deliver(spoken,timing):return
+        if priority<=0:self.cancel_speech()
+        elif self.streaming():return
+        if timing:self.voice.say(spoken or s,priority,timing)
+        else:self.voice.say(spoken or s,priority)
+    def report(self,text,spoken=None,widget=None,stream=False):
         self.cards.add(self.heard,text,widget)
         if self.heard and text:
             self.workspace.bind(self.identity())
             self.workspace.remember(self.cards.recent[0],self.topic,CLOCK())
-        self.reply(text,0,spoken=spoken)
+        self.reply(text,0,spoken=spoken,stream=stream)
+
+    @property
+    def enabled(self):
+        return self.available and self.provider=='openai'
+
+    def reset_atlas(self):
+        self.generation+=1
+        self.cancel_speech()
+        self.voice.interrupt()
+        self.pending=self.awaited=self.topic=None
+        self.mem.jobs.clear()
+        self.history.clear()
+        self.mem.context.clear()
+        self.activity=atlas_activity.Activity()
+        self.board=atlas_plan.Board()
+        self.workspace=atlas_context.Workspace()
 
     def configure_key(self,action,value):
         global API_KEY
@@ -280,7 +251,9 @@ class Cockpit:
             self.wake.result=self.wake.error=''
             API_KEY=self.atlas_key.change('save' if action=='store' else action,value)
             self.available=bool(API_KEY)
-            self.provider='openai' if self.available and action!='store' else 'windows'
+            self.cloud_voice=atlas_voice.selection(self.prefs.data['voice'],self.available)
+            self.provider='openai' if self.available and action!='store' else 'off'
+            self.reset_atlas()
             if action!='session':
                 try:self.prefs.put(voice={**self.prefs.data['voice'],'provider':self.provider,'wake':False})
                 except OSError:return dict(error='preference')
@@ -292,20 +265,23 @@ class Cockpit:
         if heartbeat:self.seen=CLOCK()
         with self.lock:
             return dict(credential=self.atlas_key.status(),ptt=self.ptt.note,capture=bool(self.ptt.until),input=self.input.status(),landing=self.app,recording=self.rec.enabled,flight=self.rec.id,error=self.rec.error or self.wake.error or self.voice.neural.error or self.voice.error,
-                speaking=bool(self.voice.talking or self.voice.neural.playing),
+                speaking=bool(self.voice.talking or self.voice.neural.playing or self.streaming()),
+                cloudVoice=self.cloud_voice,voiceNotice=self.reader.error or self.cues.error,
                 destination=self.workspace.destination(CLOCK()),
-                advisory=self.activity.visible(CLOCK(),self.prefs.data) if self.activity_fresh(CLOCK()) else None,
+                plan=self.board.summary(CLOCK()) if self.enabled else None,
+                advisory=self.activity.visible(CLOCK(),self.prefs.data) if self.enabled and self.activity_fresh(CLOCK()) else None,
                 cardRevision=self.cards.revision,chat=list(self.mem.chat),jobs=[dict(j) for j in self.mem.jobs],notes=len(self.mem.notes),tokens=self.mem.tokens,requests=self.mem.requests,clips=self.mem.clips,
                 wake=bool(self.wake.proc),wakeTest=max(0,int(self.wake.until-CLOCK()+.99)),wakeResult=self.wake.result,wakeError=self.wake.error,awake=self.wake.ready,neural=self.voice.neural.enabled,ready=self.voice.neural.ready,
                 neuralName="Lessac High" if speech27.MODEL==speech27.HIGH else "Lessac Medium",
                 caption=self.caption,heard=self.heard or getattr(self,"lastHeard",""),counter=self.counter,screen=self.screen,recent=CLOCK()-self.stamp<4,
                 pending=self.pending[0] if self.pending else '',groups=self.groups,provider=self.provider,
                 limit=self.limit,autoLimit=self.autoLimit,voice=self.voice.voice,names=self.voice.names,volume=self.voice.volume,
+                atlasEnabled=self.enabled,responseTiming=self.timing.values.copy() if self.timing else {},
                 speak=self.voice.enabled,rate=self.voice.speed,available=self.available,recordingMic=self.clip is not None,busy=self.busy,stage=self.stage,lastResponseMs=self.last_ms)
     def shared_cards(self,r):
         # Only enrich answers already present in the shared chat. Never return pins.
         with self.lock:
-            if self.stop.is_set():raise ValueError()
+            if self.stop.is_set() or not self.enabled:raise ValueError()
             chat=list(reversed(self.mem.chat))
             available=list(self.cards.recent)
             recent=[]
@@ -314,6 +290,9 @@ class Cockpit:
                 row=next((v for v in available if (v['question'],v['answer'])==(q,a)),None)
                 if row:
                     available.remove(row)
+                    # Shared chat never exposes local telemetry plots or provider tables.
+                    if row.get('widget',{}).get('kind')=='panels':
+                        row={k:v for k,v in row.items() if k!='widget'}
                     recent.append(row)
                 else:recent.append(dict(id='r'+str(self.counter-i),question=q,answer=a))
             if r.get('op')=='checkItem':
@@ -326,11 +305,28 @@ class Cockpit:
     def settings(self,r,remote=False):
         with self.lock:
             if self.stop.is_set():raise ValueError()
+            if not self.enabled and r['op'] in ('cards','ask','mic','command','wakeTest','remove','activity','checkItem','display','pinAnswer'):
+                raise ValueError('Enable Atlas with an OpenAI key in Control Center.')
+            if r['op']=='instrument':
+                if remote or not self.enabled:raise ValueError('Local Atlas only')
+                calls=atlas_scope.validate(r)
+                return atlas_scope.inspect(self.situation((calls[0].name,)),calls)
             if r['op']=='display' and not remote:
                 self.workspace.bind(self.identity())
                 self.workspace.display(r.get('display'),r.get('card'),CLOCK())
                 return True
+            if r['op']=='plan':
+                if remote or not self.enabled:raise ValueError('Local Atlas only')
+                now=CLOCK()
+                fresh=self.activity_fresh(now) and self.board.owner==atlas_history.identity(self.client.snapshot())
+                if set(r)!={'op'}:
+                    self.board.edit(r,now,fresh)
+                    notice=self.activity.notice
+                    if notice and notice.get('item')==r.get('id') and 'id' in r:self.activity.notice=None
+                return dict(self.board.view(now,fresh),mode=self.prefs.data.get('assistance','Off'),
+                            replay=self.replay,paused=max(0,round(self.activity.snooze-now)))
             if r['op']=='activity':
+                if remote:raise ValueError()
                 now=CLOCK()
                 action=r.get('action')
                 if action=='pause':
@@ -394,26 +390,38 @@ class Cockpit:
             elif r['op']=='set':
                 k,v=r['key'],r['value']
                 if k in ('provider','wake'):self.resume_wake=False;self.retry_mic=0
-                if k=='provider' and v in ('off','windows','openai') and (v!='openai' or self.available):
+                if k=='provider' and v in ('off','openai') and (v!='openai' or self.available):
                     if self.busy:raise ValueError()
                     if self.clip:self.mic(False,discard=True)
                     self.wake.close();self.input.close();self.wake.result=self.wake.error='';self.provider=v
-                elif k=='wake' and self.provider!='off':
+                    if not self.enabled:self.reset_atlas()
+                elif k=='wake' and self.enabled:
                     if self.clip:self.mic(False,discard=True)
                     if v is True:self.start_wake(False)
                     else:self.wake.close();self.input.close();self.wake.result=''
-                elif k=='neural' and self.voice.neural.ready:
+                elif k=='cloudVoice' and not remote and v in ('',*atlas_voice.VOICES):
+                    if self.clip or self.busy or (v and not self.enabled):raise ValueError()
+                    self.cancel_speech()
+                    self.voice.interrupt()
+                    self.cloud_voice=v
+                    self.reader.error=self.cues.error=''
+                elif k=='neural' and (self.voice.neural.ready or v is False):
+                    self.cancel_speech()
+                    self.cloud_voice=''
+                    self.reader.error=self.cues.error=''
                     self.voice.neural.cancel();self.voice.neural.enabled=v is True
                 elif k in ('speaker','neuralDevice') and isinstance(v,str) and len(v)<300:setattr(self.voice,k,v)
                 elif k in self.groups and type(v)==bool:self.groups[k]=v
-                elif k=='speak':self.voice.enabled=v is True
+                elif k=='speak':
+                    self.voice.enabled=v is True
+                    if not self.voice.enabled:self.cancel_speech()
                 elif k=='voice' and type(v)==int and 0<=v<len(self.voice.names):self.voice.voice=v
                 elif k=='limit' and isinstance(v,(int,float)) and 0<=v<=10:self.autoLimit=v==0;self.limit=v or 2.5
                 elif k=='volume' and type(v)==int and 0<=v<=100:self.voice.volume=v
                 elif k=='rate' and type(v)==int and -5<=v<=5:self.voice.speed=v
                 else:raise ValueError()
-                if k in (*self.groups,'wake','speaker','neuralDevice','provider','speak','voice','limit','volume','rate','neural'):
-                    self.prefs.put(voice={**self.prefs.data['voice'],**({'wake':False} if k=='provider' else {}),k:v})
+                if k in (*self.groups,'wake','speaker','neuralDevice','provider','speak','voice','limit','volume','rate','neural','cloudVoice'):
+                    self.prefs.put(voice={**self.prefs.data['voice'],**({'wake':False} if k=='provider' else {}),**({'voiceSelected':True,'cloudVoice':self.cloud_voice} if k in ('neural','cloudVoice') else {}),k:v})
             elif r['op']=='remove':self.remove_job(int(r['id']))
             elif r['op']=='forget' and not self.busy:self.forget()
             elif r['op']=='ask':
@@ -423,16 +431,22 @@ class Cockpit:
                     return self.snapshot()
                 if self.busy:raise ValueError()
                 self.begin_request(None,self.provider,self.identity(),False,r['text'][:500],self.request_view(r,remote))
-            elif r['op']=='speak':self.reply("Atlas here. I'm ready when you are. Let's check your approach.",0)
+            elif r['op']=='speak':
+                if self.busy or self.clip or remote:raise ValueError()
+                self.reply("Atlas here. I'm ready when you are. Let's check your approach.",0,stream=True)
             elif r['op']=='mic':self.mic(r['on'] is True,view=self.request_view(r,remote))
             elif r['op']=='command':
                 if self.busy or self.clip:raise ValueError()
                 if not isinstance(r.get('text'),str):raise ValueError()
+                if PHRASES.get(clean(r['text'])) in ('status','fuel','shields','gear status','altitude','stopping distance'):
+                    self.begin_request(None,self.provider,self.identity(),text=r['text'][:350])
+                    return self.snapshot()
                 self.command(r['text'][:350],False)
                 if r['text'] in ALIASES:self.mem.context.append((r['text'],'Request topic: '+r['text']))
             else:raise ValueError()
         return self.snapshot()
     def interrupt(self):
+        self.cancel_speech()
         self.voice.interrupt()
         if self.busy:
             self.generation+=1
@@ -448,18 +462,19 @@ class Cockpit:
         return token,key
 
     def mic(self,on,auto=False,discard=False,view='hardware'):
+        edge=time.perf_counter()
         if on:
-            if self.clip or (auto and self.busy) or self.provider=='off':return
+            if not self.enabled or self.clip or (auto and self.busy):return
             if self.input.until or self.wake.until:return
             try:
-                self.input.open();parts=[];self.input.parts=parts
                 if not auto:self.interrupt()
+                self.input.open();parts=[];self.input.parts=parts
                 self.clip_view=self.workspace.hardware(CLOCK()) if view=='hardware' else view
                 self.autoCapture=auto;self.checked=self.loud=self.lastLoud=0
                 self.voice.muted=True;self.voice.neural.cancel()
                 self.clip=(self.input,parts,self.provider,self.identity());self.startTime=CLOCK()
-                if self.provider=='windows':
-                    threading.Thread(target=self.local.prepare,daemon=True).start()
+                self.capture_start=time.perf_counter()
+                self.mic_open_ms=round(1000*(self.capture_start-edge),1)
             except Exception:
                 self.voice.muted=False;self.reply(self.input.error or 'Microphone unavailable. Check Voice setup > Microphone.',0)
         elif self.clip:
@@ -478,7 +493,9 @@ class Cockpit:
             if not any(max(map(abs,memoryview(block).cast('h')),default=0)>=80 for block in parts):
                 self.reply('No voice detected.',1);return
             audio=b''.join(parts)
-            self.begin_request(audio[6400:] if self.autoCapture else audio,provider,identity,self.autoCapture,view=captured)
+            timing=speech27.TurnTiming(edge,micOpenMs=getattr(self,'mic_open_ms',0),
+                                       captureMs=round(1000*(edge-getattr(self,'capture_start',edge)),1))
+            self.begin_request(audio[6400:] if self.autoCapture else audio,provider,identity,self.autoCapture,view=captured,timing=timing)
     def identity(self):
         p=self.client.snapshot()
         return model_id(p),p.get('seat'),p.get('status'),p.get('role'),self.lastSession,self.generation
@@ -486,7 +503,7 @@ class Cockpit:
         text=text.strip()[:500]
         norm=clean(text).removeprefix('atlas ')
         with self.lock:
-            if not self.current(identity):return
+            if not self.enabled or not self.current(identity):return
             self.heard=text
             if not norm:return self.reply('I missed that. Try again.',0)
             if norm in dialogue.STOP:
@@ -501,6 +518,9 @@ class Cockpit:
             follow=dialogue.FOLLOW.get(phrasing)
             reports=[follow] if follow else atlas_core.route(phrasing)
             refresh=False
+            supplemental=None
+            card_question=False
+            calls=()
             if phrasing in atlas_context.WORDS:
                 self.pending=self.awaited=None
                 now=CLOCK()
@@ -512,46 +532,65 @@ class Cockpit:
                     if not row:return self.reply('No matching recent task to resume.',0)
                     self.workspace.navigate(token,row,now)
                     if saved:
-                        self.topic=dialogue.Topic(saved.names,identity,now,saved.field)
+                        self.topic=dialogue.Topic(saved.names,identity,now,saved.field,saved.calls)
                         return self.reply('Returning to the earlier report. Ask me to refresh it for current readings.',0)
                     return self.reply(atlas_context.checklist(row['widget']),0)
                 match=next(((r,t) for r,t in self.workspace.active(self.cards.recent,now) if r['id']==key),None)
                 if not match:return self.reply(atlas_context.MISSING,0)
                 row,saved=match
-                if saved:self.topic=dialogue.Topic(saved.names,identity,now,saved.field)
+                if saved:self.topic=dialogue.Topic(saved.names,identity,now,saved.field,saved.calls)
                 if phrasing in atlas_context.CHANGE:
                     packet=self.client.snapshot(stamp=True)
                     situation=atlas_core.Situation.capture(packet,CLOCK(),getattr(self,'fresh',0),self.valid,
                                                           self.replay,self.landing_limit(packet))
                     comparison=atlas_context.compare(row,situation)
                     self.workspace.navigate(token,row,now,comparison)
-                    return self.reply(comparison,0)
-                if phrasing not in atlas_context.UPDATE:
-                    return self.reply(atlas_context.describe(row,phrasing,saved),0)
-                if not saved:return self.reply('This is a manual checklist. Mark each step as you verify it.',0)
-                refresh=True
-                reports=list(saved.names)
-                field=saved.field
+                    supplemental=comparison
+                    card_question=True
+                elif phrasing not in atlas_context.UPDATE:
+                    supplemental=atlas_context.describe(row,phrasing,saved)
+                    card_question=True
+                else:
+                    if not saved:return self.reply('This is a manual checklist. Mark each step as you verify it.',0)
+                    refresh=True
+                    reports=list(saved.names)
+                    calls=saved.calls
+                    field=saved.field
             if phrasing in dialogue.REPEAT:
                 self.pending=self.awaited=None
-                if not active:return self.reply('Which report would you like me to check?',0)
-                field=topic.field
-                reports=list(topic.names)
+                if active:
+                    field=topic.field
+                    reports=list(topic.names)
+                    calls=topic.calls
+                else:supplemental='Which report would you like me to check?'
             if phrasing in dialogue.WHY and active and topic.names:
                 self.topic=topic
                 self.pending=self.awaited=None
-                return self.report(dialogue.explain(topic.names))
+                supplemental=dialogue.explain(topic.names)
             intent=PHRASES.get(norm)
             if intent=='confirm' and auto:return self.reply('Confirm with push to talk or the screen.',0)
-            if intent:
+            if intent in ('fuel','shields','stopping distance'):
+                reports=[{'fuel':'reserves','shields':'integrity','stopping distance':'braking'}[intent]]
+            elif intent in ('status','gear status','altitude'):
+                field={'status':'status','gear status':'gear','altitude':'radar'}[intent]
+            elif intent in ('confirm','cancel') or intent in atlas.PAGES:
                 self.command(text,intent=intent)
                 self.mem.context.append((text,'Request topic: '+intent))
                 return
             self.pending=None;self.awaited=None
+            planning=view is not None and bool(atlas_plan.DRAFT.match(phrasing))
+            if planning and self.board.draft:
+                return self.reply('Review or discard the existing draft in Atlas Plan first.',0)
+            if view is not None and phrasing in atlas_plan.QUERIES:
+                supplemental=self.board.answer(CLOCK(),phrasing in ('my monitors','what are you monitoring'))
             if phrasing in atlas_activity.WORDS:
                 now=CLOCK()
-                response=self.activity.answer(phrasing,now,self.cards.recent,self.activity_fresh(now))
-                return self.report(('Replay. ' if self.replay else '')+response)
+                response=self.activity.answer(phrasing,now,self.cards.recent,self.activity_fresh(now),
+                                              since=self.history.started)
+                if view is not None and phrasing in atlas_activity.NEXT:
+                    task=self.board.next_task()
+                    if task:response='Next personal task. '+task['label']+'. '+response
+                supplemental=('Replay. ' if self.replay else '')+response
             if phrasing in atlas_widgets.PHRASES:
                 widget=atlas_widgets.checklist(atlas_widgets.PHRASES[phrasing])
                 self.report(widget['title']+' checklist open. Mark each item as you verify it.',widget=widget)
@@ -570,38 +609,82 @@ class Cockpit:
                 self.mem.save((self.mem.notes+[note])[-6:])
                 return self.reply('Saved to my notes. '+note,0)
             if norm in ('what do you remember','read notes','my notes'):
-                return self.reply('. '.join(self.mem.notes) or 'No saved preferences.',0)
-            slot=field or REPORTS.get(phrasing)
-            if slot is None and phrasing in atlas.FIELDS:slot=phrasing
+                supplemental='. '.join(self.mem.notes) or 'No saved preferences.'
+            slot=None if reports else field or REPORTS.get(phrasing)
+            if not reports and slot is None and phrasing in atlas.FIELDS:slot=phrasing
             ctx=list(self.mem.context);notes=list(self.mem.notes)
-            online=self.available and self.provider=='openai'
-        used=0
-        if reports:d={'tools':reports}
-        elif slot:d={'reply':'{'+slot+'}'}
-        elif norm in ('retract landing gear once we get off the ground and as soon as we get to 15km in altitude trigger quantum spool','retract landing gear once we get off the ground and as soon as we get to 15km in altitute trigger quantum spool','departure plan') or re.fullmatch(r'(?:retract|raise) (?:the )?(?:landing )?gear (?:after|on) (?:takeoff|liftoff) and (?:spool quantum|quantum mode) at 15 (?:km|kilometers|kilometres)',norm):
-            d={'jobs':[dict(when='liftoff',task='gear up'),dict(when='altitude',op='>=',value=15000,task='quantum mode')]}
-        elif online:
+            style=self.prefs.data['style']
+            names=tuple(reports or ())
+            if names and not calls:calls=atlas_core.validate(dict(tools=list(names)))
+            situation=self.situation(names)
+            facts=dict(telemetry=atlas_core.snapshot(situation))
+            if planning:facts['draftRequest']=True
+            if supplemental:
+                facts['report']=supplemental[:700]
+                if card_question:facts['reportScope']='Selected historical card or comparison, not current state'
+            elif slot:
+                # Do not include custom vessel names, raw identifiers or arbitrary packet fields.
+                safe=situation.packet.copy()
+                if situation.ship:safe['ship']=dict(situation.ship,name='')
+                facts['report']=self.mem.render('{'+slot+'}',safe,situation.landing)[:500]
+            commands=[k for k in ALIASES if k not in ('confirm','cancel','status','fuel','shields','gear status','altitude','stopping distance')]
+            if intent in commands:facts['requestedCommand']=intent
             self.mem.requests+=1
-            d,used=atlas.plan(api,text,ctx,notes,[k for k in ALIASES if k not in ('confirm','cancel')],list(TARGETS),self.prefs.data['style'])
-        else:d={'reply':'For open conversation, add your OpenAI key in Control Center under Atlas. Local commands remain available.'}
+            if self.stream_enabled() and threading.current_thread() is self.request_thread:
+                self.cues.error=''
+                self.reader.prepare(API_KEY,self.cloud_voice,self.timing)
+        external=False
+        if names and not supplemental:
+            resolved=self.tool_results(calls,identity)
+            if resolved is None:return
+            situation,outputs,external=resolved
+            facts['telemetry']=atlas_core.snapshot(situation)
+            if external:facts['toolResults']=outputs
+            else:
+                facts['reports']=outputs
+                facts['report']=atlas_core.summarize(outputs,situation)
+        d,used=atlas.plan(api,text,ctx,notes,[] if external else commands,[] if external else list(TARGETS),style,facts)
         with self.lock:
             self.mem.tokens+=used
-            if not self.current(identity):return
+            if not self.enabled or not self.current(identity):return
+            if external and set(d)!={'reply'}:raise ValueError()
+            if planning:
+                if set(d)=={'proposal'}:
+                    if situation.packet and not self.activity_fresh(CLOCK()):
+                        return self.report('Telemetry changed. Ask again before adding monitors.')
+                    self.board.propose(d['proposal'])
+                    self.heard=text
+                    return self.report('Draft ready. Open Plan on the local Atlas display to review and accept it.',stream=True)
+                if set(d)!={'reply'}:raise ValueError()
+        if 'tools' in d:
+            calls=atlas_core.validate(d)
+            names=tuple(c.name for c in calls)
+            resolved=self.tool_results(calls,identity)
+            if resolved is None:return
+            situation,outputs,external=resolved
+            facts['telemetry']=atlas_core.snapshot(situation)
+            if not supplemental:facts.pop('report',None)
+            facts.pop('reports',None)
+            facts['toolResults']=outputs
+            with self.lock:
+                if not self.enabled or not self.current(identity):return
+                self.mem.requests+=1
+            d,used=atlas.plan(api,text,ctx,notes,[],[],style,facts)
+            with self.lock:
+                self.mem.tokens+=used
+                if not self.enabled or not self.current(identity):return
+                if set(d)!={'reply'}:raise ValueError()
+        with self.lock:
+            if not self.enabled or not self.current(identity):return
             self.heard=text
-            names=atlas_core.validate(d) if 'tools' in d else ()
             p=self.client.snapshot(stamp=True)
             now=CLOCK()
-            fresh=self.valid and now-p['_sample_time']<.8 and now-self.fresh<.8
-            if names:
-                rate=self.flight_data.braking_rate() if fresh and 'braking' in names and self.flight_data else 0
-                context=atlas_core.Situation.capture(p,now,getattr(self,'fresh',0),fresh,self.replay,self.landing_limit(p),rate)
-                result=atlas_core.render(names,context)
-                self.topic=dialogue.Topic(names,identity,CLOCK())
-                speech=dialogue.delivery(result,self.prefs.data['style'],dialogue.urgent(context)) if 'objective' not in names and 'brief' not in names else result
-                self.report(result,speech,atlas_widgets.snapshot(names,context))
-                if refresh:self.workspace.navigate(token,self.cards.recent[0],CLOCK())
-                self.mem.context.append((text[:350],'Local reports: '+', '.join(names)))
-                return
+            fresh=self.valid and 0<=now-min(p['_sample_time'],getattr(self,'fresh',0))<.8
+            if set(d)-{'command','jobs','reply','cases'}:raise ValueError()
+            if (names or slot or supplemental) and (d.get('jobs') or d.get('command')):raise ValueError()
+            remote_only=external and all(atlas_core.TOOLS[n].provider for n in names)
+            if situation.packet and not fresh and not remote_only:
+                return self.report('Telemetry changed or expired. Ask again for a fresh reading.')
             cmd=d.get('command') or '';jobs=d.get('jobs') or [];template=atlas.choose_reply(d,p if fresh else {})
             if not isinstance(template,str) or not isinstance(cmd,str) or cmd in ('confirm','cancel') or cmd and jobs or d.get('cases') and (cmd or jobs):raise ValueError()
             if jobs:
@@ -614,34 +697,77 @@ class Cockpit:
                 template='Queued. '+' '.join(atlas.spoken(j)+', '+(j['message'] or j['task'])+'.' for j in new)
                 if any(j['task']=='quantum mode' for j in new):template+=' Mode selection only. Check spool on the drive.'
                 if any(j['task'] in TARGETS for j in new):template+=' I will ask before any ship action.'
-                self.reply(template,0)
+                self.reply(template,0,stream=True)
             elif cmd:
-                if cmd not in ALIASES:raise ValueError()
+                if cmd not in commands:raise ValueError()
                 self.command(text,intent=cmd);template='Request topic: '+cmd
             else:
                 if not template.strip():raise ValueError()
-                if slot:self.topic=dialogue.Topic((),identity,CLOCK(),slot)
-                widget=None
-                if fresh and slot in atlas_widgets.FIELDS:
-                    ctx=atlas_core.Situation.capture(p,now,self.fresh,fresh,self.replay,self.landing_limit(p))
-                    widget=atlas_widgets.snapshot(atlas_widgets.FIELDS[slot],ctx)
-                self.report(self.mem.render(template[:850],p if fresh else {},self.app if fresh else {}),widget=widget)
-            if refresh:self.workspace.navigate(token,self.cards.recent[0],CLOCK())
-            self.mem.context.append((text[:350],('Conditional advice about '+','.join(r['field'] for r in d['cases'])) if d.get('cases') else template[:350]))
+                if names or slot:self.topic=dialogue.Topic(names,identity,CLOCK(),'' if names else slot,calls)
+                fields=names or atlas_widgets.FIELDS.get(slot)
+                results=facts.get('toolResults') or facts.get('reports')
+                widget=atlas_widgets.snapshot(fields,situation,results) if fields else None
+                if external:
+                    if all(row['status']=='unavailable' for row in results.values()):
+                        template=' '.join(dict.fromkeys(row['summary'] for row in results.values()))
+                    citation=atlas_sources.citation(results)
+                    spoken=template[:850]
+                    if self.replay and not remote_only:spoken='Replay. '+spoken
+                    answer=spoken[:945-len(citation)]+' — '+citation
+                else:
+                    answer=self.mem.render(template[:850],p if fresh else {},self.app if fresh else {})
+                    if self.replay and not answer.startswith('Replay.'):answer='Replay. '+answer
+                    spoken=answer
+                if card_question:self.reply(answer,0,spoken=spoken,stream=True)
+                else:self.report(answer,spoken=spoken,widget=widget,stream=True)
+                if refresh:self.workspace.navigate(token,self.cards.recent[0],CLOCK())
+            self.mem.context.append((text[:350],template[:350]))
+
+    def tool_results(self,calls,identity):
+        # Validate the complete batch, including saved card arguments, before any GET.
+        calls=atlas_core.validate(dict(tools=[dict(name=c.name,args=dict(c.arguments)) for c in calls]))
+        def active():
+            with self.lock:return self.enabled and self.current(identity)
+        batch=atlas_sources.Batch(self.sources,active)
+        outputs={}
+        local=[]
+        for call in calls:
+            tool=atlas_core.TOOLS[call.name]
+            if tool.provider:
+                outputs[call.name]=batch.execute(tool,call)
+            else:local.append(call)
+        external=bool(outputs)
+        with self.lock:
+            if not self.enabled or not self.current(identity):return
+            # Sample after network I/O so local calculations share one fresh frame.
+            situation=self.situation(tuple(c.name for c in calls))
+            if local:outputs.update(atlas_core.REGISTRY.run(local,situation))
+            return situation,outputs,external
+
+    def situation(self,names):
+        packet=self.client.snapshot(stamp=True)
+        now=CLOCK()
+        fresh=self.activity_fresh(now)
+        tools=[atlas_core.TOOLS[n] for n in names]
+        rate=self.flight_data.braking_rate() if fresh and self.flight_data and any(t.needs_rate for t in tools) else 0
+        ctx=atlas_core.Situation.capture(packet,now,getattr(self,'fresh',0),fresh,self.replay,
+                                         self.landing_limit(packet),rate)
+        return self.history.capture(ctx)
+
     def forget(self):
         self.topic=None
         self.cards.clear()
         self.workspace=atlas_context.Workspace()
         self.clip_view=None
         self.activity=atlas_activity.Activity()
-        self.mem.save([]);self.mem.context.clear();self.mem.chat.clear();self.lastHeard='';self.heard=''
+        self.board=atlas_plan.Board()
+        self.mem.save([]);self.mem.context.clear();self.mem.chat.clear();self.history.clear();self.lastHeard='';self.heard=''
         self.reply('Conversation, pinned answers and saved preferences cleared.',0)
     def remove_job(self,i):
         n=len(self.mem.jobs)
         self.mem.jobs[:]=[j for j in self.mem.jobs if j['id']!=i]
         self.reply('Removed instruction '+str(i)+'.' if len(self.mem.jobs)<n else 'No matching instruction.',0)
     def watch_jobs(self,p,now):
-        self.mem.sample(p,now)
         for j in self.mem.jobs:
             if not j['ready'] and atlas.due(j,p,now):j['ready']=now
         if self.pending or self.awaited or self.clip or self.busy or now-self.stamp<1.7 or now-self.seen>2:return
@@ -650,7 +776,7 @@ class Cockpit:
             self.mem.jobs.remove(j)
             task=j['task'];self.heard='Instruction '+str(j['id'])+' / '+j['label']
             lead=atlas.spoken(j).capitalize()+'.'
-            if task=='reminder':self.reply(lead+' Reminder. '+j['message'],0)
+            if task=='reminder':self.reply(lead+' Reminder. '+j['message'],0,stream=True)
             elif task in atlas.PAGES:self.reply('Display updated.',0,task.split()[-1])
             elif task in TARGETS:
                 if now-j['ready']>25:return self.reply('Request expired. Check '+task+'.',0)
@@ -665,7 +791,7 @@ class Cockpit:
             self.wake.close();self.input.close()
             self.wake.error=self.input.error or 'Mic unavailable: '+str(exc)[:100]
     def wake_step(self,now):
-        self.wake.muted=bool(self.clip or self.busy or self.voice.talking or self.voice.neural.playing)
+        self.wake.muted=bool(self.clip or self.busy or self.streaming() or self.voice.talking or self.voice.neural.playing)
         if self.wake.until:
             if self.wake.hit.is_set() or now>=self.wake.until or now-self.seen>2:
                 self.wake.result='Atlas detected locally. Enable Open mic to use it.' if self.wake.hit.is_set() else 'No wake word detected. Check input level and say Atlas alone.'
@@ -676,7 +802,7 @@ class Cockpit:
             return
         if self.wake.hit.is_set():
             self.wake.hit.clear()
-            if not self.clip and not self.busy and not self.voice.talking and not self.voice.neural.playing and now-self.stamp>1:
+            if not self.clip and not self.busy and not self.streaming() and not self.voice.talking and not self.voice.neural.playing and now-self.stamp>1:
                 self.mic(True,True)
                 if self.clip and sys.platform=='win32':
                     import winsound
@@ -687,16 +813,25 @@ class Cockpit:
                 samples=memoryview(parts[self.checked]).cast('h')
                 self.checked+=1
                 if self.checked>2 and sum(abs(i) for i in samples)/len(samples)>190:self.loud+=1;self.lastLoud=self.checked
-            if self.loud>=2 and self.checked-self.lastLoud>=6:self.mic(False)
+            if self.loud>=2 and self.checked-self.lastLoud>=5:self.mic(False)
             elif self.loud<2 and now-self.startTime>4:self.mic(False)
-    def begin_request(self,audio,provider,identity,auto=False,text='',view=None):
+    def begin_request(self,audio,provider,identity,auto=False,text='',view=None,timing=None):
+        if not self.enabled:return
+        if self.streaming() or self.voice.talking or self.voice.neural.playing:
+            self.cancel_speech()
+            self.voice.interrupt()
+        self.progress_text=atlas_voice.progress_topic(text)
+        self.progress_updated=False
         self.started=CLOCK()
+        self.timing=timing or speech27.TurnTiming(time.perf_counter())
+        self.timing.mark('workerQueuedMs')
         self.request_identity=identity
         self.request_counter=self.counter
         self.acknowledged=False
         self.busy=True
         self.stage='Transcribing' if audio is not None else 'Thinking'
-        threading.Thread(target=self.process,args=(audio,provider,identity,auto,text,view),daemon=True).start()
+        self.request_thread=threading.Thread(target=self.process,args=(audio,provider,identity,auto,text,view),daemon=True)
+        self.request_thread.start()
 
     def landing_limit(self,p):
         if not self.autoLimit:return self.limit
@@ -707,13 +842,20 @@ class Cockpit:
         return not self.stop.is_set() and CLOCK()-self.seen<=2 and identity==self.identity()
 
     def progress(self,now):
-        # Called on the regular cockpit tick. Never add filler to chat or AI context.
-        if not self.busy or self.acknowledged or self.request_identity is None or now-self.started<.35:return
-        self.acknowledged=True
-        if not self.current(self.request_identity) or self.counter!=self.request_counter:return
-        self.stage='Working'
-        if self.prefs.data['style']!='Silent' and not self.pending and not self.clip and not self.voice.talking and not self.voice.neural.playing:
-            self.voice.say(speech27.ACK,2)
+        if not self.busy or self.request_identity is None:return
+        elapsed=now-self.started
+        if elapsed<3 or not self.current(self.request_identity) or self.counter!=self.request_counter:return
+        if not self.acknowledged:
+            self.acknowledged=True
+            self.stage='Working'
+            phrase=speech27.ACK
+        elif elapsed>=6 and not self.progress_updated and self.progress_text:
+            self.progress_updated=True
+            phrase=self.progress_text
+        else:return
+        if (self.prefs.data['style']!='Silent' and not self.pending and not self.clip and not self.streaming()
+                and not self.voice.talking and not self.voice.neural.playing):
+            self.announce(phrase,progress=True)
 
     def process(self,audio,provider,identity,auto=False,text='',view=None):
         failure=None
@@ -725,13 +867,15 @@ class Cockpit:
                     w.setparams((1,2,16000,0,'NONE',''));w.writeframes(audio)
                 if provider=='openai' and self.provider=='openai' and self.available:
                     self.mem.clips+=1;text=transcribe(buf.getvalue())
-                else:text=self.local.recognize(buf.getvalue())
+                else:return
                 with self.lock:
                     if not self.current(identity):return
+                    self.timing.mark('recognizedMs')
+                    self.progress_text=atlas_voice.progress_topic(text)
                     if not self.acknowledged:self.stage='Thinking'
             self.answer(text,identity,auto,view)
         except urllib.error.HTTPError as exc:failure='OpenAI request failed. HTTP '+str(exc.code)+'.'
-        except RuntimeError:failure='Check the Windows English recognizer or type your request.' if self.stage=='Transcribing' or audio is not None and provider=='windows' else 'Request failed. Check your Atlas settings.'
+        except RuntimeError:failure='Request failed. Check your Atlas settings.'
         except (ValueError,TypeError,KeyError,IndexError,OverflowError):failure='I could not verify that request. Please rephrase it.'
         except Exception:failure='Request failed. Check your connection, storage or speech setup.'
         finally:
@@ -739,9 +883,11 @@ class Cockpit:
                 if self.request_identity is identity:
                     if not self.current(identity):self.heard=''
                     self.last_ms=round(1000*(CLOCK()-self.started))
+                    self.cues.cancel()
+                    if failure and self.current(identity):self.reply(failure,0)
+                    self.reader.discard_unused(self.timing)
                     self.busy=False
                     self.stage=''
-                    if failure and self.current(identity):self.reply(failure,0)
     def command(self,text,ai=False,intent=None,lead=''):
         self.topic=None
         self.heard=text[:500]
@@ -825,6 +971,7 @@ class Cockpit:
     def step(self):
         now=CLOCK()
         self.progress(now)
+        if self.streaming() and (now-self.seen>2 or not self.stream_enabled()):self.cancel_speech()
         if (self.resume_wake and self.seen and now-self.seen<1 and now>=self.retry_mic
             and not self.clip and not self.input.until and not self.busy):
             self.resume_wake=False
@@ -859,11 +1006,13 @@ class Cockpit:
         if now-stamp>.8 or stamp==self.lastFrame or (p.get('seq') is not None and getattr(self,'lastSeq',None)==p['seq']):
             if self.valid:
                 self.generation+=1
+                self.cancel_speech()
                 if self.mem.jobs:self.reply('Telemetry interrupted. Queue cleared.',0)
-                self.mem.jobs.clear();self.mem.samples.clear()
+                self.mem.jobs.clear();self.history.clear()
                 self.workspace=atlas_context.Workspace()
                 self.topic=None
             self.activity.disconnect()
+            if self.board.owner is not None:self.board.disconnect()
             self.valid=False;self.app={};self.pending=self.awaited=None;self.monitor.reset()
             with self.rec.lock:self.rec.finish()
             return
@@ -873,11 +1022,12 @@ class Cockpit:
             self.pending=self.awaited=None;self.lastSession=model_id(p)
         seat=(model_id(p),p.get('seat'),p.get('role'))
         if getattr(self,'oldSeat',None)!=seat:
+            self.cancel_speech()
             self.workspace=atlas_context.Workspace()
             self.topic=None
         if getattr(self,'oldSeat',None)!=seat or not p.get('ship'):
             if self.mem.jobs:self.reply('Seat changed. Queue cleared.',0)
-            self.mem.jobs.clear();self.mem.samples.clear();self.pending=self.awaited=None;self.oldSeat=seat
+            self.mem.jobs.clear();self.pending=self.awaited=None;self.oldSeat=seat
         self.valid=True
         limit=self.landing_limit(p)
         self.monitor.options=self.prefs.data
@@ -893,8 +1043,18 @@ class Cockpit:
                 alerts.append((1,cue[1],cue[2]))
         self.app=app
         self.rec.sample(now,p,app,cur,events)
-        self.activity.sample(p,seat,events,app,now,time.time(),self.prefs.data)
-        if any(priority==0 for priority,_,_ in alerts):self.activity.quiet=now+6
+        if self.enabled:
+            self.activity.sample(p,seat,events,app,now,time.time(),self.prefs.data)
+            # Monitor transitions occur between 1 Hz samples. Preserve the adjacent
+            # readings on the triggering frame, even for short-lived warnings.
+            ctx=atlas_core.Situation('Replay' if self.replay else 'Live',now-stamp,p,app,now=now)
+            labels=[text for t,text,_ in self.activity.history if t==now]
+            if any(priority==0 for priority,_,_ in alerts):self.activity.quiet=now+6
+            if self.board.owner is not None and not self.history.matches(p,now):
+                self.board.disconnect()
+                if self.activity.notice and self.activity.notice['key']=='plan':self.activity.notice=None
+            self.history.observe(ctx,events+labels)
+            self.board.sample(self.history.capture(ctx),events,self.activity.job,self.activity,self.prefs.data)
         if self.awaited:
             intent,ident,expiry,check=self.awaited
             name,field,target=TARGETS[intent]
@@ -905,22 +1065,22 @@ class Cockpit:
                     self.propose('vtol on',p,'Gear down.')
                 else:self.reply(intent.capitalize()+'.',0)
             elif now>expiry:self.awaited=None;self.reply('Check '+field+'. State unconfirmed.',0)
-        if p.get('flying') and p.get('ship'):self.watch_jobs(p,now)
+        if self.enabled and p.get('flying') and p.get('ship'):self.watch_jobs(p,now)
         if now-self.seen<2 and not self.clip and (p.get('flying') or not p.get('ship')):
             for priority,group,phrase in alerts:
                 if self.groups[group] and (priority==0 or now-self.stamp>1 and not self.pending and not self.busy):
                     self.reply(phrase,-1 if priority==0 else priority);break
-            if (not alerts and not self.pending and not self.awaited and not self.busy
+            if (self.enabled and not alerts and not self.pending and not self.awaited and not self.busy
                     and now-self.stamp>2 and self.groups['systems'] and self.prefs.data['style']!='Silent'
-                    and self.voice.enabled and not self.voice.talking and not self.voice.neural.playing):
+                    and self.voice.enabled and not self.streaming() and not self.voice.talking and not self.voice.neural.playing):
                 phrase=self.activity.speak(now,self.prefs.data)
-                if phrase:self.voice.say(phrase,2)
+                if phrase:self.announce(phrase)
     lastFrame=None
     def close(self):
         self.stop.set()
         self.worker.join(timeout=2)
-        self.local.close()
         with self.lock:
+            self.cancel_speech()
             self.wake.close();self.voice.neural.cancel()
             self.input.close()
             self.voice.enabled=False;self.voice.stop.set();self.pending=None

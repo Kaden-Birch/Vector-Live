@@ -1,6 +1,7 @@
 """Working references, interruption, data freshness and display isolation."""
 import tempfile
 from pathlib import Path
+from test_atlas_integration import mock_openai
 from unittest.mock import patch
 
 import atlas_context as context
@@ -23,7 +24,7 @@ def check():
         cp.settings(dict(op='ask',text=text,display=TOKEN,card=key),remote=remote)
         wait_idle(cp)
         return cp.caption
-    with patch.object(copilot,'api') as api, patch.object(cp,'execute') as execute:
+    with patch.object(copilot,'api',side_effect=mock_openai) as api, patch.object(cp,'execute') as execute:
         ask('Preflight checklist')
         task = cp.cards.recent[0]['id']
         cp.settings(dict(op='checkItem',id=task,version=0,index=0,checked=True))
@@ -56,7 +57,7 @@ def check():
         assert '22 percent' in ask('Refresh this card', ref)
         assert cp.snapshot()['destination']['card']==cp.cards.recent[0]['id']!=ref
         assert '52 percent' in ask('Read this card', ref)
-        assert not any('percent' in str(turn) for turn in cp.mem.context)
+        assert any('down 30 percentage points' in str(turn) for turn in cp.mem.context)
         cp.valid=False
         assert 'fresh telemetry' in ask('Compare this to now', ref)
         cp.client.packet['seat']='Different'
@@ -64,7 +65,7 @@ def check():
         assert not cp.snapshot()['destination']
         cp.forget()
         assert not cp.workspace.turns
-        api.assert_not_called()
+        assert api.called
         execute.assert_not_called()
 
 

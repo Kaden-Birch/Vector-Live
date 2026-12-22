@@ -68,9 +68,10 @@ class Activity:
                     events=[dict(age=max(0, int(now-t)), text=text, level=level)
                             for t,text,level in self.history])
 
-    def answer(self, phrase, now, rows, fresh):
+    def answer(self, phrase, now, rows, fresh, since=None):
         if phrase in EVENTS:
-            recent = list(self.history)[:3]
+            if not fresh:return 'Waiting for fresh telemetry to check recent activity.'
+            recent = [row for row in self.history if since is not None and row[0]>=max(since,now-300)][:3]
             return ' '.join(f'{int(now-t)} seconds ago, {text}.' for t,text,_ in recent) or 'No session events yet.'
         step = self.step(rows)
         if step:
@@ -133,7 +134,7 @@ class Activity:
             n = self.notice
             if (now >= n['until'] or n['tag'] in options.get('muted',[])
                     or (n['key']=='quantum' and (self.fuel is None or self.fuel > low))
-                    or (n['key']!='quantum' and not job)
+                    or (n['key'] not in ('quantum','plan') and not job)
                     or (n['key']=='deadline' and (remain is None or not 60 < remain <= 300))):
                 self.notice = None
         if options.get('assistance') not in MODES[1:] or now < self.snooze:
@@ -144,8 +145,18 @@ class Activity:
         priority, key, text, tag = min(candidates)
         if now < self.cooldown and priority >= self.priority:
             return
-        self.serial += 1
+        self.publish(now,key,text,tag,priority)
         self.last[key] = now+60
+
+    def plan_notice(self, now, item, text, tag, options):
+        self.record(now,text,'Advisory')
+        if (options.get('assistance') not in MODES[1:] or now<max(self.quiet,self.snooze,self.cooldown)
+                or tag in options.get('muted',[])):return
+        self.publish(now,'plan',text,tag,4)
+        self.notice['item']=item
+
+    def publish(self, now, key, text, tag, priority):
+        self.serial += 1
         self.cooldown, self.priority = now+20, priority
         self.notice = dict(id=self.serial, key=key, tag=tag, text=text, until=now+12, spoken=False)
 
@@ -153,7 +164,7 @@ class Activity:
         n = self.notice
         if (n and self.quiet <= now < n['until'] and now >= self.snooze
                 and options.get('assistance') in MODES[1:] and n['tag'] not in options.get('muted',[])):
-            return dict(id=n['id'], text=n['text'])
+            return dict(id=n['id'], text=n['text'],plan=n['key']=='plan')
 
     def speak(self, now, options):
         if (options.get('assistance') == MODES[2] and self.visible(now, options)

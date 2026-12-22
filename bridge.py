@@ -40,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(panel().encode(),'text/html')
         if self.path=='/suit353.css' and self.headers.get('Host')==self.server.host:
             return self.reply((ROOT/'suit353.css').read_bytes(),'text/css')
-        if self.path in ('/suit353.js','/director.html','/director.js','/forecast311.js','/atlas317.js') and self.headers.get('Host')==self.server.host:
+        if self.path in ('/suit353.js','/director.html','/director.js','/forecast311.js','/atlas317.js','/atlas_scope.js','/atlas_plan.js') and self.headers.get('Host')==self.server.host:
             return self.reply((ROOT/self.path[1:]).read_bytes(),'text/html' if self.path.endswith('.html') else 'application/javascript')
         if self.path=='/comparison' and self.ok():
             return self.reply(json.dumps(self.server.orion.profiles.comparison(self.server.history)).encode())

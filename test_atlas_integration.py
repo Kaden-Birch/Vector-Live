@@ -3,11 +3,21 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import os
+import json
 import sqlite3
 import statistics
 import sys
 import threading
 import time
+
+
+def mock_openai(endpoint, body):
+    """Exercise the real request path with a deterministic, offline provider."""
+    assert endpoint=='chat/completions'
+    turn=json.loads(json.loads(body)['messages'][-1]['content'])
+    assert 'telemetry' in turn
+    answer=turn.get('report') or 'Mock response.'
+    return {'choices':[{'message':{'content':json.dumps({'reply':answer})}}]}
 
 
 def check(home, staged):
@@ -93,7 +103,7 @@ def check(home, staged):
         times.append((time.perf_counter()-started)*1000)
         return cp.caption
 
-    with patch.object(copilot,'api') as api, patch.object(client,'trigger') as trigger:
+    with patch.object(copilot,'api',side_effect=mock_openai) as api, patch.object(client,'trigger') as trigger:
         ask('Preflight checklist')
         card = cp.cards.recent[0]['id']
         cp.settings(dict(op='checkItem',id=card,version=0,index=0,checked=True))
@@ -122,10 +132,21 @@ def check(home, staged):
         cp.step()
         assert not cp.workspace.turns and not cp.snapshot()['advisory']
         assert 'No live' in ask('Fuel and shields')
-        api.assert_not_called()
+        assert api.call_count==43  # fuel, compare, 40 speed questions, stale fuel
+        frame(90)
+        def registry_reply(endpoint,body):
+            turn=json.loads(json.loads(body)['messages'][-1]['content'])
+            if 'toolResults' in turn:
+                assert turn['toolResults']['flight']['values']['speedMps']==135
+                result={'reply':'Flight report verified.'}
+            else:result={'tools':['flight']}
+            return {'choices':[{'message':{'content':json.dumps(result)}}]}
+        api.side_effect=registry_reply
+        assert 'Flight report verified' in ask('Inspect flight data')
+        assert api.call_count==45
         trigger.assert_not_called()
     samples = sorted(times[4:44])
-    print(f'Local query to idle, 40 samples, median {statistics.median(samples):.2f} ms, p95 {samples[37]:.2f} ms')
+    print(f'Mocked AI query to idle, 40 samples, median {statistics.median(samples):.2f} ms, p95 {samples[37]:.2f} ms')
     manager.commit()
     assert manager.previous()==old and manager.read()['active']==build
     assert manager.restore()==old and entries==startup(old)

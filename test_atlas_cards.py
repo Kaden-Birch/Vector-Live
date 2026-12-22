@@ -62,6 +62,7 @@ class AnswerTests(unittest.TestCase):
               patch('atlas_key.AtlasKey'),patch.object(copilot,'api') as api):
             client=bridge.Client('',True)
             cp=copilot.Cockpit(client,None,True)
+            cp.provider,cp.available='openai',True
             cp.snapshot()
             cp.heard='How fast?'
             cp.reply('Terrain',-1)

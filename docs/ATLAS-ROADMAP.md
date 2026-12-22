@@ -6,11 +6,24 @@ Vector Live adopts **Star Citizen Atlas features.pdf** and **Star CitizenAtlas M
 
 Atlas should understand the pilot's situation, answer the immediate question first and keep the relevant information available on the MFD. Speech should be calm, natural, concise and interruptible. Use push-to-talk by default. Wake listening and proactive assistance should be opt-in and easy to silence.
 
-Target feedback within 100 ms of push-to-talk, local actions within 250 ms and local telemetry answers within 500 ms. Aim for a useful initial cloud response in 1–3 seconds. Acknowledge longer work early and deliver the result when ready. Measure recognition, processing and spoken playback separately.
+Target feedback within 100 ms of push-to-talk, local actions within 250 ms and immediate visual status. Delay spoken feedback until three seconds and give a relevant update at six seconds when useful. Aim for a useful initial cloud response in 1–3 seconds. Acknowledge longer work early and deliver the result when ready. Measure recognition, processing and spoken playback separately.
 
-Prefer local tools and local calculations. Distinguish observations, calculations, estimates, pilot confirmations, third-party reports and unknowns. Explain uncertainty, source and age when relevant. Keep live data local. Keep pilot control and existing confirmation requirements for ship actions. No autopilot or unattended input.
+Prefer local tools and local calculations. Distinguish observations, calculations, estimates, pilot confirmations, third-party reports and unknowns. Explain uncertainty, source and age when relevant. Use a bounded telemetry snapshot for enabled Atlas requests. Keep raw frames, credentials and unrelated profile data on the PC. Keep pilot control and existing confirmation requirements for ship actions. No autopilot or unattended input.
 
-## 3.17 sequence
+## 3.18 adopted sequence
+
+1. **AI-first Atlas.** Require a key and explicit enablement, supply a compact telemetry snapshot and allow one follow-up with existing read-only reports. See [Phase 1 behavior and checks](ATLAS-RESPONSE.md).
+2. **Unified toolkit.** [The 3.18.1 registry](ATLAS-TOOLS.md) defines internal readings and calculations with schemas, units, freshness, costs and validation. Evaluate each new Vector feature for an accompanying Atlas tool.
+3. **External data.** [Public data tools](ATLAS-TOOLS.md#public-data) cover UEX markets, routes, RSI service health and community references. Preserve source, game version where known, timestamps and uncertainty. Reported prices and demand can differ from the live market.
+4. **Voice.** [Streaming speech and interruptions](ATLAS-RESPONSE.md) use Cedar by default for enabled profiles without an explicit selection as of 3.18.7 with the validated conversational planner.
+5. **Situation and history.** [Rolling context](ATLAS-TOOLS.md#rolling-context) covers up to five minutes of readings, event timing and trends.
+6. **Atlas MFD.** [Graphical cards and instruments](ATLAS-TOOLS.md#atlas-mfd) show trends, recorded transitions, comparisons and local what-if calculations.
+7. **Objectives and planning.** [Session Plan](ATLAS-TOOLS.md#session-plan) supports personal tasks, saved objectives, pilot-approved drafts and one-shot local monitors with optional advisories.
+8. **Acceptance.** [Local acceptance results](ATLAS-ACCEPTANCE.md) cover calculation accuracy, simulated latency, cost estimates, Windows upgrades and recovery.
+
+Phases 1 through 7 are local previews. Phase 8 offline checks passed. Live acceptance and release approval remain open. Ship models, destruction and injury visualization remain deferred.
+
+## Historical 3.17 sequence
 
 1. Fast local replies, progress feedback and voice options.
 2. Atlas MFD, answer history and pinned answers.
@@ -75,7 +88,7 @@ Each local display reports a short-lived token and its visible card ID. Hardware
 
 ### Phase 8 preview in 3.17.7
 
-[Phase 8 acceptance](ATLAS-ACCEPTANCE.md) records the integrated regression checks, response measurements, Windows setup and rollback results, and remaining hardware and live-flight checks.
+[Phase 8 acceptance](ATLAS-ACCEPTANCE.md#vector-live-3177--phase-8-acceptance) records the integrated regression checks, response measurements, Windows setup and rollback results, and remaining hardware and live-flight checks.
 
 ## MFD direction
 
@@ -87,7 +100,6 @@ The starter catalog covers quick answers, general information, checklists, decis
 
 | Release | Focus |
 | --- | --- |
-| 3.18 | Dynamic cards, responsive workspaces, visual awareness and interactive objectives |
 | 3.19 | Persistent memory, event history and session continuity with pilot controls |
 | 3.20 | Community sources and research tools with patch, source and freshness checks. Treat outside content as untrusted data. |
 | 3.21 | Navigation, fuel and route planning |

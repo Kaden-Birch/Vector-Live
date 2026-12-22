@@ -483,7 +483,95 @@ main .aItem317 button:first-child{display:grid;flex:1;min-width:0;text-align:lef
 .aItem317 button+button,.aMeta317 button{min-width:140px;font-size:16px;height:47px}
 #answer317{height:min(56vh,440px);padding:10px 20px;margin:16px 0;border-left:3px solid var(--c);background:var(--tile31)}
 main #answer317 p{font-size:24px;color:var(--ink)}
-</style><script src="/atlas317.js"></script><script src="/forecast311.js"></script><script src="/instruments38.js"></script><script src="/holo.js"></script><script>
+
+.aNav318{display:flex;gap:6px}
+.aHead317 .aNav318 button{padding:0 10px;font-size:15px;letter-spacing:.5px}
+.aHead317:has(.aNav318){gap:7px}
+.aHead317:has(.aNav318) strong{font-size:21px;letter-spacing:2px;gap:6px}
+.aHead317:has(.aNav318) small{font-size:14px;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sDisplay318{font-size:19px;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+.sDisplay318 small,.sRead318,.sEmpty318{color:var(--d);font-size:16px;letter-spacing:.3px}
+.sHead318,.sRead318,.sBar318>div,.sControl318,.sTabs318{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.sHead318{font-size:21px;font-weight:600;margin:7px 0}
+.sHead318 small{font-weight:500}
+.sTiles318{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sTiles318>div,#scope318 .sTiles318>button{display:grid;grid-template-columns:1fr auto;align-items:center;justify-content:stretch;text-align:left;gap:4px;padding:10px 13px;min-width:0;height:auto;background:var(--bg);border:1px solid var(--rim31);text-transform:none;letter-spacing:0}
+.sTiles318 small{grid-column:1/-1;text-transform:uppercase;letter-spacing:1px;font-size:14px}
+.sTiles318 strong,.sRead318 strong,.sBar318 strong,.sDelta318 strong{font-size:21px;color:var(--c);font-weight:600}
+.sTiles318 span,.sTiles318 em{font-style:normal;font-size:15px;font-weight:500;color:var(--d)}
+.sTiles318 .sPlot318{grid-column:1/-1;height:46px}
+.sPlot318{display:block;width:100%;height:100%;color:var(--c)}
+.sBar318{margin:8px 0 2px}
+.sBar318 progress{margin-top:6px}
+.sBar318 strong{flex:none;font-size:18px}
+.sDelta318{display:grid;grid-template-columns:120px 1fr 82px;align-items:center;gap:10px}
+.sDelta318>div{background:linear-gradient(90deg,var(--rim31) 49.7%,var(--d) 49.7% 50.3%,var(--rim31) 50.3%);height:14px;position:relative}
+.sDelta318 i{position:absolute;height:100%;background:var(--c)}
+.sDelta318 i[style^="left:50%"]{background:#77e7b6}
+.sDelta318 strong{text-align:right}
+.sEvent318{display:flex;gap:14px;border-top:1px solid var(--rim31);padding:10px 0}
+.sEvent318 time{flex:none;width:92px;color:var(--c)}
+.sEvents318{display:grid;grid-template-columns:1.25fr 1fr;gap:25px}
+.sEvents318>div{background:var(--tile31);padding:12px}
+.sEvents318>div:first-child{max-height:375px;overflow:auto;touch-action:pan-y}
+#scope318{margin-top:16px}
+#scope318 button{font-size:17px;min-height:47px;padding:0 14px}
+#scope318 .sTabs318 button{flex:1}
+.sControl318{margin:12px 0;justify-content:flex-start;flex-wrap:wrap}
+.sControl318 small{margin-left:auto;text-transform:uppercase;color:var(--c);letter-spacing:1px}
+#input318{width:160px;padding:0 10px;min-height:46px;font-size:20px}
+#plot318{min-height:138px;border-top:1px solid var(--rim31);padding-top:12px}
+#plot318 .sTiles318{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:12px}
+#scope318 .sTiles318 button[aria-pressed=true]{border-color:var(--c);background:var(--lit31);box-shadow:inset 0 -3px var(--c)}
+.sFrame318{position:relative;height:clamp(100px,21vh,190px);background:var(--tile31);margin:8px 0}
+#scrub318{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:crosshair;touch-action:none}
+.sFrame318:focus-within{outline:1px solid var(--c)}
+.sFoot318{margin-top:12px;padding:9px 12px;background:var(--tile31);color:var(--d);font-size:16px}
+.sEmpty318{padding:18px 0}
+@media(max-width:850px){#scope318 button{padding:0 6px;font-size:15px}.sTabs318{gap:4px;flex-wrap:wrap}.sEvents318{grid-template-columns:1fr}.sRead318{flex-wrap:wrap}}
+
+.aCard317:has(.sDisplay318){padding-block:5px 10px}
+.aMeta317:has(+.aText317 .sDisplay318) button{height:44px;min-height:44px;min-width:106px;padding:0 12px}
+.aText317:has(.sDisplay318) .aQuestion317{margin-top:4px}
+.aText317 .sDisplay318{gap:5px}
+.aText317 .sHead318{margin:0;font-size:18px}
+.aText317 .sTiles318{gap:6px}
+.aText317 .sTiles318>div{padding:5px 9px;grid-template-columns:auto 1fr;gap:2px 6px}
+.aText317 .sTiles318 small{grid-column:auto}
+.aText317 .sTiles318 strong{text-align:right;font-size:18px}
+.aText317 .sTiles318 span{grid-column:1/-1;font-size:14px}
+.aText317 .sTiles318 svg{height:30px}
+.sBar318 progress{appearance:none;width:100%;height:8px;border:none;display:block;background:var(--rim31)}
+.sBar318 progress::-webkit-progress-bar{background:var(--rim31)}
+.sBar318 progress::-webkit-progress-value{background:var(--c)}
+.sAxis318{display:flex;justify-content:space-between;color:var(--d);font-size:14px;letter-spacing:.5px;margin:0 0 8px}
+.sFoot318 .marker318{color:var(--a,#f7bb61);margin-right:8px}
+.sFoot318{min-height:38px}
+#scope318 .sRead318{gap:6px}
+
+.aHead317 .aNav318 button{padding:0 8px;font-size:14px}
+#plan318{display:grid;gap:12px;letter-spacing:0;text-transform:none;font-size:20px;line-height:1.3;margin-top:14px}
+#plan318 small{display:block;color:var(--d);font-size:15px;letter-spacing:.6px}
+#plan318 button{min-height:44px;padding:0 14px;font-size:16px;letter-spacing:.45px}
+#pForm318,#pNav318,#pFoot318,.pRow318,.pTracker318,.pDraft318,.pRow318>div+div,.pDraft318>div+div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#pForm318 input,#pForm318 select{height:48px;font-size:18px;padding:0 12px;min-width:0}
+#pForm318 [hidden]{display:none}
+#pLabel318,#pSignal318,#pNav318 small,#pFoot318 small,.pRow318>div:first-child,.pTracker318>div,.pDraft318>div:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+#pDir318{width:180px}
+#pTime318,#pValue318{width:165px}
+#pNav318 small{text-align:right}
+#plan318 #pRows318{height:clamp(160px,36vh,380px);padding-right:5px}
+#pRows318 p{padding:18px;color:var(--d);text-align:center}
+.pRow318,.pTracker318,.pDraft318{border-left:3px solid var(--rim31);padding:12px 14px;background:var(--tile31);margin-bottom:6px}
+.pRow318 small,.pTracker318 small,.pDraft318 small{text-transform:uppercase;margin-bottom:4px}
+#plan318 .pFirst318 small,#plan318 .pTracker318 small{color:var(--c)}
+.pFirst318,.pTracker318{border-color:var(--c);background:var(--lit31)}
+.pDue318,.pDraft318{border-color:var(--a,#f6c166)}
+#plan318 .pDue318 small,#plan318 .pDraft318 small{color:var(--a,#f6c166)}
+#plan318 .pDone318{color:var(--d)}
+#pFoot318{border-top:1px solid var(--rim31);padding-top:10px}
+@media(max-width:850px){#plan318 button{padding:0 10px}#plan318{gap:8px}.pRow318>div+div{gap:5px}}
+</style><script src="/atlas_plan.js"></script><script src="/atlas_scope.js"></script><script src="/atlas317.js"></script><script src="/forecast311.js"></script><script src="/instruments38.js"></script><script src="/holo.js"></script><script>
 const $=s=>document.querySelector(s), main=$('main'),modal=$('dialog');let C='#66e4ff',G='#63efbd',A='#ffc362',D='#89afc3',W='#edfaff',L='#285167'
 const remote39=document.documentElement.dataset.deck,preview311=!remote39&&parent!==window&&location.hash.endsWith('!preview'),editing39=!remote39&&window.parent!==window&&!preview311
 let previewState311,modeCandidate311=-1,modeSince311=0
@@ -1412,12 +1500,13 @@ function copilotTick(c){
   mic.disabled=c.provider==='off'&&!c.busy&&!c.speaking
   $('#activity27').textContent=c.recordingMic?'LISTENING':c.busy?(c.stage||'Thinking').toUpperCase():c.wake?(c.awake?'WAKE · ATLAS':'STARTING MIC'):c.provider==='off'?'MIC OFF':'PUSH TO TALK'
   $('#count27').textContent='Queue · '+c.jobs.length
-  $('#cost27').textContent=c.provider.toUpperCase()+'   /   '+c.clips+' CLIPS   /   '+c.requests+' CHATS   /   '+c.tokens+' TEXT TOKENS'
+  $('#cost27').textContent=(c.voiceNotice?c.voiceNotice+' / ':'')+c.provider.toUpperCase()+'   /   '+c.clips+' CLIPS   /   '+c.requests+' CHATS   /   '+c.tokens+' TEXT TOKENS'
   let thread=$('#thread27')
   const revision=c.counter+'-'+(c.busy?c.stage:'')
   if(thread&&thread.dataset.n!==revision){
    thread.dataset.n=revision
-   thread.innerHTML=c.chat.map(([u,v])=>(u?'<div class=pilot27><small>PILOT</small>'+esc(u)+'</div>':'')+'<div><small>ATLAS</small>'+esc(v)+'</div>').join('')+(c.busy?'<div><small>ATLAS</small>'+({Transcribing:'Processing your voice…',Thinking:'Thinking…',Working:'One moment…'}[c.stage]||'Thinking…')+'</div>':'')||'<div><small>ATLAS</small>Standing by. Ask for a ship report, advice, or a departure plan.</div>'
+   const atlasLabel=replay?'ATLAS · REPLAY':'ATLAS'
+   thread.innerHTML=c.chat.map(([u,v])=>(u?'<div class=pilot27><small>PILOT</small>'+esc(u)+'</div>':'')+'<div><small>'+atlasLabel+'</small>'+esc(replay?v.replace(/^(?:Replay[.:]\s*)+/i,''):v)+'</div>').join('')+(c.busy?'<div><small>ATLAS</small>'+({Transcribing:'Processing your voice…',Thinking:'Thinking…',Working:'Working…'}[c.stage]||'Thinking…')+'</div>':'')||'<div><small>ATLAS</small>Standing by. Ask for a ship report, advice, or a departure plan.</div>'
    thread.scrollTop=thread.scrollHeight
   }
   let list=$('#jobs27')
@@ -1431,7 +1520,12 @@ async function talk(r,next){
 }
 function issue(text){talk({op:'command',text})}
 function changeVoice(key,value){talk({op:'set',key,value},voicePanel)}
+function atlasSetup318(){
+ if(remote39)return 'Ask the host to enable Atlas on the main PC.'
+ return cp.available?'Enable Atlas in Control Center → Atlas.':'Open Control Center → Atlas and add an OpenAI API key to enable conversation.'
+}
 function ask27(text){
+ if(cp.atlasEnabled===false)return say(atlasSetup318())
  if(cp.busy||cp.recordingMic||!text.trim())return
  talk({op:'ask',text})
 }
@@ -1439,6 +1533,7 @@ function assistant(tab='chat'){
  const viewed=Atlas317.context().card
  if(remote39&&!model.remoteAtlas)return
  if(!cp.jobs)return say('Waiting for link')
+ if(cp.atlasEnabled===false)return pop('ATLAS &nbsp; / &nbsp; SETUP','<p>'+atlasSetup318()+'</p>')
  let commands=['Prepare for landing','Status','Fuel','Gear status','Altitude','Stopping distance','Show landing','Show shields','Show braking','Auto layout','Request landing','Ping','Gear down','Gear up','VTOL on','VTOL off','Lights on','Lights off','Doors open','Doors closed','Doors locked','Doors unlocked','Quantum mode','Show quantum']
  let body=tab==='chat'?'<div id=thread27 class=scroll></div><div class=modes>'+['Ship report','Any advice','What changed','Landing advice','My notes',...(!remote39&&!preview311?['Resume']:[])].map(t=>btn(t,"ask27('"+t+"')")).join('')+'</div>':tab==='queue'?'<div id=jobs27 class=scroll></div><div class=modes>'+btn('Departure plan',"ask27('departure plan')",'sel')+btn('Clear queue',"ask27('cancel all')",'danger')+'</div>':'<div class=commands>'+commands.map(s=>btn(s,"issue('"+s+"')")).join('')+'</div>'
  pop('ATLAS &nbsp; / &nbsp; <small id=activity27></small>',`<div class=console25 id=atlas27 data-card="${viewed||''}"><div class=modes>
@@ -1473,7 +1568,7 @@ function wakeStatus(c){
 modal.addEventListener('close',()=>{if(cp.wakeTest)talk({op:'wakeTest',on:false})})
 function wake27(){
  if(cp.wake)return changeVoice('wake',false)
- if(cp.provider==='off')return say('Choose a speech provider first')
+ if(cp.provider==='off')return say('Enable Atlas in Control Center first')
  pop('OPEN MICROPHONE', '<p>The local Atlas detector listens for “Atlas”. Pause for the beep, then speak one request. With OpenAI selected, the clip after the beep goes to OpenAI. False wake-ups can capture nearby speech. Enabling this saves your choice and restarts listening on future launches. Use a headset. Confirm ship actions by push-to-talk or touch.</p><div class=modes>'+btn('Back','voicePanel()')+btn('Enable open mic',"changeVoice('wake',true)",'danger')+'</div>')
 }
 function leaveSpeech(){if(cp.wakeTest)talk({op:'wakeTest',on:false},()=>assistant());else assistant()}
@@ -1482,8 +1577,8 @@ function voicePanel(){
  let defaults=c.autoLimit?0:c.limit
  pop('COPILOT  /  SPEECH & ALERTS',`<div class=console25>
  <div class=modes>${btn(c.speak?'Speech on':'Speech off',"changeVoice('speak',!cp.speak)",c.speak?'on':'')}${btn('Test voice',"talk({op:'speak'})")}</div>
- <p>Hold ${esc(opt().bind.label)} or tap Speak twice. OpenAI receives submitted audio, recent dialogue templates, user text and saved notes. ${c.available?'Key loaded.':'Add your API key in Control Center → Atlas.'}</p>
- <div class=modes><button id=wakeSwitch onclick="wake27()">Open mic · off</button><button class=sel id=wakeCheck onclick="talk({op:'wakeTest',on:!cp.wakeTest})">Test wake word</button>${btn(c.neural?'Neural · AI voice':'Windows voice',c.ready?"changeVoice('neural',!cp.neural)":"say('Run Install-Voice.cmd first')",c.neural?'on':'')}<button class=sel onclick="micSetup()">Microphone input</button></div>
+ <p>Hold ${esc(opt().bind.label)} or tap Speak twice. OpenAI receives submitted audio, requests, recent dialogue, notes and selected telemetry. ${c.available?'Key loaded.':'Add your API key in Control Center → Atlas.'}</p>
+ <div class=modes><button id=wakeSwitch onclick="wake27()">Open mic · off</button><button class=sel id=wakeCheck onclick="talk({op:'wakeTest',on:!cp.wakeTest})">Test wake word</button>${c.cloudVoice?btn(c.cloudVoice==='marin'?'Marin · AI':'Cedar · AI',"say('Select a voice in Control Center')",'on'):btn(c.neural?'Neural · AI voice':'Windows voice',c.ready?"changeVoice('neural',!cp.neural)":"say('Run Install-Voice.cmd first')",c.neural?'on':'')}<button class=sel onclick="micSetup()">Microphone input</button></div>
  <div class=modes><button onclick="ptt28()">Push to talk</button><button onclick="alerts28()">Alerts</button>${Object.keys(c.groups).map(k=>btn(k+" "+(c.groups[k]?'on':'off'),"changeVoice('"+k+"',!cp.groups."+k+")",c.groups[k]?'on':'')).join('')}</div>
  <div class=modes style="margin-top:12px"><select onchange="changeVoice('voice',+this.value)">${c.names.map((n,i)=>'<option value="'+i+'" '+(i===c.voice?'selected':'')+'>'+esc(n)+'</option>').join('')||'<option>System voice</option>'}</select><small id=wakeInfo style="max-width:55%;letter-spacing:.5px;overflow-wrap:anywhere"></small></div>
  ${[['volume','Volume',c.volume,100,0,1,'%'],['rate','Voice speed',c.rate,5,-5,1,''],['limit','Soft landing',defaults,10,0,.5,' m/s']].map(([k,s,v,m,a,d,u])=>slide(s,k,v,a,m,d,u,'void 0').replace('oninput=',"onchange=\"changeVoice('"+k+"',+this.value)\" oninput=")).join('')}

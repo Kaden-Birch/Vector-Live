@@ -1,5 +1,6 @@
 """Phase 4 conversational references and overlapping request regression."""
 import threading
+from test_atlas_integration import mock_openai
 from unittest.mock import patch, Mock
 import atlas_dialogue as dialogue
 import copilot
@@ -27,7 +28,7 @@ def conversation():
     def ask(text):
         cp.answer(text, cp.identity())
         return cp.caption
-    with patch.object(copilot, 'api') as api, patch.object(cp, 'execute') as execute:
+    with patch.object(copilot,'api',side_effect=mock_openai) as api, patch.object(cp, 'execute') as execute:
         assert '115 metres' in ask('How fast am I going?')
         cp.client.packet['ship']['flight']['instruments']['speed'] = 125
         assert '125 metres' in ask('Can you check again please?')
@@ -45,7 +46,7 @@ def conversation():
         ask('cancel')
         assert 'Which report' in ask('say that again')
         execute.assert_not_called()
-        api.assert_not_called()
+        assert api.call_count==11
     text = 'Shields 14 percent. Hull 87 percent.'
     for style in ('Professional', 'Military', 'Casual', 'Minimal'):
         assert dialogue.delivery(text, style, True) == text
@@ -80,7 +81,7 @@ def interrupt():
             command.assert_not_called()
             release[1].set()
             wait_idle(cp)
-            assert cp.caption == 'Second answer.'
+            assert cp.caption.endswith('Second answer.')
         finally:
             for event in release:
                 event.set()

@@ -18,12 +18,16 @@ def check(root):
         c=copilot.Cockpit(Client('fixture',False),None,False)
         assert c.configure_key('save','bad')['error']=='format'
         assert c.configure_key('store',first)['ok']
-        assert c.available and c.provider=='windows'
+        assert c.available and c.provider=='off'
         with patch.dict(os.environ,{'VECTOR_AI':'1'}):
             c=copilot.Cockpit(Client('fixture',False),None,False)
-            assert c.available and c.provider=='windows'
+            assert c.available and c.provider=='off'
         assert c.configure_key('save',first)['ok']
         assert c.available and c.provider=='openai' and store.load()==first
+        assert c.cloud_voice=='cedar'
+        c.settings(dict(op='set',key='neural',value=False))
+        c=copilot.Cockpit(Client('fixture',False),None,False)
+        assert not c.cloud_voice
         assert first not in str(c.snapshot()) and first not in backup(root).read_text()
         assert c.configure_key('session',second)['ok'] and copilot.API_KEY==second
         assert store.load()==first
@@ -33,8 +37,16 @@ def check(root):
         c.busy=True
         assert c.configure_key('remove',None)['error']=='busy'
         c.busy=False
+        c.mem.jobs.append({'id':1})
+        c.pending=('gear up',)
+        c.mem.context.append(('status','Prior report'))
         assert c.configure_key('remove',None)['ok']
-        assert not store.path.exists() and not c.available and not copilot.API_KEY and c.provider=='windows'
+        assert not c.enabled and not c.mem.jobs and not c.pending and not c.mem.context
+        assert not c.snapshot()['atlasEnabled']
+        try:c.settings(dict(op='set',key='provider',value='openai'))
+        except ValueError:pass
+        else:raise AssertionError('Enabled without a key')
+        assert not store.path.exists() and not c.available and not copilot.API_KEY and c.provider=='off'
         api.assert_not_called()
 if __name__=='__main__':
     with TemporaryDirectory() as folder:check(Path(folder))

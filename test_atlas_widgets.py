@@ -1,4 +1,5 @@
 """On-demand display components, sharing boundaries and validated touch events."""
+from test_atlas_integration import mock_openai
 from unittest.mock import patch
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -24,7 +25,7 @@ def check():
     def ask(text):
         cp.answer(text, cp.identity())
         return cp.settings(dict(op='cards'))['recent'][0]
-    with patch.object(copilot, 'api') as api, patch.object(cp, 'execute') as execute:
+    with patch.object(copilot,'api',side_effect=mock_openai) as api, patch.object(cp, 'execute') as execute:
         p = cp.client.packet['ship']
         p['shields'] = dict(level=.7)
         p['health'] = .95
@@ -58,7 +59,7 @@ def check():
         assert 'widget' not in ask('Fuel and shields')
         cp.cards.clear()
         reject(cp.settings,dict(event,version=2))
-        api.assert_not_called()
+        assert api.called
         execute.assert_not_called()
 
 

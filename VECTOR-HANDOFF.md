@@ -1,5 +1,43 @@
 # Vector Live • project handoff
 
+## 3.18.7 · Atlas speech refinements
+
+Cedar is the default on enabled profiles with a key and no earlier explicit selection. Legacy device-only saves with an empty cloudVoice qualify. Existing Windows, Lessac and Marin choices remain available. Progress and routine reminders or advisories can incur paid speech usage. Replay remains visible while spoken answers omit the label. Critical alerts and command confirmations remain local. See [streaming speech](docs/ATLAS-RESPONSE.md) and [privacy](docs/PRIVACY.md). This supersedes the 3.18.6 timing targets. Verify live speech, paid usage and device routing in the pilot environment. No public release authorized.
+
+## 3.18 Phase 8 · local acceptance of 3.18.6
+
+See [measured results and limits](docs/ATLAS-ACCEPTANCE.md). All 44 isolated regression scripts passed. Windows installer, 3.17.7 upgrade, recovery, second upgrade, incomplete install guard and uninstall passed with lab profiles. The optional source benchmark is validation/atlas_acceptance.py. The executable and runtime version are unchanged. No paid requests, hosted CI, push or publication. Include the untracked manifest entries in the next authorized source commit. The current planner is scheduled to shut down April 1, 2027. Verify a replacement, real-world answer quality, costs, speech timing and physical gameplay separately.
+
+## 3.18 Phase 7 · local preview 3.18.6
+
+[Session Plan](docs/ATLAS-TOOLS.md#session-plan) lives in atlas_plan.py and atlas_plan.js. The cockpit owns a versioned in-memory board. Planner proposals require explicit local review. Advisory delivery uses existing Activity settings and priority rules. The command queue is separate. No profile migration, scheduled cloud work or persistent task storage. The tracker deadline may change between packets, so only title, objective and progress changes invalidate edits.
+
+Run test_atlas_plan.py and test_atlas_plan.js through run_checks.py. Verify Plan against replay on desktop and tablet. Live game timing, physical touch, paid planner phrasing and spoken delivery remain acceptance work for Phase 8. No release authorized.
+
+## 3.18 Phase 6 · local preview 3.18.5
+
+[Atlas MFD](docs/ATLAS-TOOLS.md#atlas-mfd) adds Trends and Tools to the local display. atlas_scope.py projects registry results into trusted cards, validates instrument requests and bounds plotted samples. atlas_scope.js handles display-only inspection and calculators. Snapshot graphics are session-only. Chat sharing strips new panels. Test with test_atlas_scope.py, test_atlas_scope.js, run_checks.py and an isolated replay at 1920×720 and 768×1024. Check physical touch, live gameplay and model tool selection separately. No profile migration. Phase 7 is objectives and planning.
+
+## 3.18 Phase 5 · local preview 3.18.4
+
+Atlas now has 23 internal and 15 external tools. atlas_history.py keeps selected gauges, immediate frame comparisons and fixed event labels in memory. copilot.py updates it on advancing frames while enabled. atlas_core.py adds bounded situation context to the planner. See [rolling context](docs/ATLAS-TOOLS.md#rolling-context) and test_atlas_history.py. Replay, live and on-foot contexts are isolated by cockpit and telemetry identity. The separate Activity panel retains its 32-item session log. There is no profile or recorder migration. Verify with real flight, interruptions and a paid planner separately. Phase 6 covers MFD presentation.
+
+## 3.18 Phase 4 · local preview 3.18.3
+
+See [streaming voice checks](docs/ATLAS-RESPONSE.md). atlas_voice.py reads validated conversational answers over an output-only Realtime WebSocket. copilot.py owns turn lifetimes, priority, microphone capture and the local fallback. Control Center → Hardware → Atlas audio selects cloudVoice in existing voice preferences. Existing profiles keep local output. No migration or background listening change. Test with test_atlas_voice.py and run_checks.py. The staged runtime imports the pinned WebSocket client. Offline simulations cannot establish paid API availability, voice fidelity, hardware latency or costs. Check figures against captions. Phase 5 is situation and history.
+
+## 3.18 Phase 3 · local preview 3.18.2
+
+The [Atlas catalog](docs/ATLAS-TOOLS.md) now includes 15 external tools. atlas_sources.py owns the provider interface and per-cockpit memory cache. atlas_uex.py joins UEX market reports locally. atlas_reference.py covers RSI service health, Star Citizen Wiki and SC Trade Tools. Test with test_atlas_sources.py using simulated providers. Public endpoint spot checks are separate from end-to-end testing with a paid key and live game. Check schemas, cold latency, stock coverage and patch accuracy before relying on trades. No new provider keys, profile migration or publication. Voice is Phase 4.
+
+## 3.18 Phase 2 · local preview 3.18.1
+
+See the [tool catalog](docs/ATLAS-TOOLS.md). atlas_registry.py validates read-only calls. atlas_core.py registers 18 internal tools. Atlas can request one batch of up to three results. The host supplies a current snapshot and bounded gauge samples, validates parameters and preserves what-if inputs when refreshing an answer. No new credentials, database migration or external provider. Exercise test_atlas_registry.py, run_checks.py and the staged Windows smoke test. UEX remains Phase 3.
+
+## 3.18 Phase 1 · local source preview
+
+Atlas is the current priority. See [voice checks](docs/ATLAS-RESPONSE.md) and the [revised sequence](docs/ATLAS-ROADMAP.md). This supersedes prior local-only conversation decisions. Require an enabled OpenAI key for Atlas. Send selected telemetry on conversational requests, allow one batch of validated report requests and retain local Lessac and SAPI output. Preserve independent cockpit alerts. The unified registry and UEX integration are future phases. A single in-memory timing record follows each request through the speech queue. There is no profile migration. The Spooner visuals are deferred. No 3.18 installer, publication or GitHub push in this phase.
+
 Snapshot of 21 December 2026. This is a curated history of decisions and plans. The owner has not authorized starting 3.16 by requesting this handoff.
 
 ## Start here
@@ -104,7 +142,7 @@ The [Atlas roadmap](docs/ATLAS-ROADMAP.md) records both adopted design reference
 
 ### 3.17 Phase 8 local preview (3.17.7)
 
-See [Phase 8 acceptance](docs/ATLAS-ACCEPTANCE.md). The offline build now runs test_atlas_integration.py with the staged Windows runtime. The Atlas display avoids repeated history merges on each dashboard frame. Windows clean profile, 3.16 upgrade, rollback and removal were exercised with temporary installs. Physical device and live-flight acceptance remain open. The installer is unsigned and local. No GitHub push or release.
+See [Phase 8 acceptance](docs/ATLAS-ACCEPTANCE.md#vector-live-3177--phase-8-acceptance). The offline build now runs test_atlas_integration.py with the staged Windows runtime. The Atlas display avoids repeated history merges on each dashboard frame. Windows clean profile, 3.16 upgrade, rollback and removal were exercised with temporary installs. Physical device and live-flight acceptance remain open. The installer is unsigned and local. No GitHub push or release.
 
 ### 3.17 Phase 7 local preview (3.17.6)
 

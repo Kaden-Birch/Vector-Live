@@ -35,11 +35,13 @@ def run(root):
         ask('Give me advice on this situation')
         assert not api.called
         cp.available=True  # Mock provider is configured for the remaining API tests.
-        assert 'PRIVATE SHIP' in ask('ship report')
+        api.return_value=response({'reply':'AI ship briefing.'})
+        assert 'AI ship briefing' in ask('ship report')
+        assert b'PRIVATE SHIP' not in api.call_args.args[1]
         ask('Remember that I prefer short replies')
         assert cp.mem.path.is_file()
-        assert 'PRIVATE SHIP' in ask('status')
-        assert not api.called
+        assert 'AI ship briefing' in ask('status')
+        assert api.call_count==2
         api.return_value=response({'reply':'{location} {status}'})
         assert 'SECRET PORT' in ask('Tell me our location and current ship condition')
         api.return_value=response({'reply':'{shield} No need to disengage yet.','cases':[{'field':'shield','value':30,'op':'<=','reply':'{shield} Fall back.'}]})
@@ -48,7 +50,7 @@ def run(root):
         payload=api.call_args.args[1]
         assert b'PRIVATE SHIP' not in payload and b'SECRET' not in payload and b'94 percent' not in payload
         assert b'short replies' in payload and b'our location' in payload
-        assert cp.mem.tokens==246
+        assert cp.mem.tokens==492
         api.return_value=response({'command':'confirm'})
         try:ask('go ahead')
         except ValueError:pass

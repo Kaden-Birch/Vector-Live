@@ -4,6 +4,10 @@
 
 For a local, read-only first session, leave game commands, LAN sharing, recording and cloud services off. Review these settings after importing an older profile. Saved choices can re-enable devices and sharing.
 
+## Atlas session plan
+
+The board stays in memory and is unavailable through the LAN deck. Direct edits and threshold checks make no planner requests. Spoken or typed requests use the configured cloud services. Asking about your plan or next step can include task text and monitor details. Activity summaries can include monitor events. These answers follow normal chat, speech, pinning and sharing settings. Do not enter secrets. Forget clears the board.
+
 ## What stays on the PC
 
 | Data | Where to find it |
@@ -36,7 +40,17 @@ The last 40 answer cards stay in session memory. Pinning saves question text, re
 
 Push-to-talk is the default. Open mic is opt-in under **Atlas → Voice**. The microphone meter under **Hardware → Atlas audio** runs locally. Optional voice installation downloads a model separately.
 
-With OpenAI enabled, submitted audio, questions, recent dialogue templates and saved notes may be sent to the provider. Your own text or speech can include game information. Provider billing and retention policies may apply. Use session-only access if you do not want to save a key. An externally configured `OPENAI_API_KEY` can load again on restart.
+Atlas requires an OpenAI key and explicit enablement. A saved key alone does not turn on Atlas. Existing enabled OpenAI profiles use the new telemetry behavior on their next request. Disabling Atlas or clearing the key stops wake listening and clears queued instructions and planner context. Stored notes and pins remain.
+
+Enabled Atlas with speech on and no explicit voice selection defaults to Cedar in 3.18.7, including on upgrade. Cedar and Marin use paid OpenAI audio for answers, progress, spoken reminders, advisories and voice tests. Choose Windows or Lessac under Hardware → Atlas audio to keep output local. The PC opens a temporary Realtime connection while planning. It sends the spoken script with voice instructions, including reminder text when due. That text may contain telemetry, public source data or details from your question. Shared Atlas users can trigger spoken answers. The speech connection receives no microphone stream or tool access. Stopping playback cannot undo submitted requests. Vector can hold up to 16 completed, fixed progress and advisory clips in process memory. It does not save them to disk. Windows and Lessac output keep speech synthesis local.
+
+With Atlas enabled, submitted audio goes to transcription. Conversation requests include the question, up to six recent context entries, saved preferences and a compact snapshot. Fields can include live or replay status, sample age, ship class, speed, altitude, descent, gear, landing state, warnings, shields, hull, fuel, oxygen and health. Specific reports may include locations, destinations, objectives, active checklist information, recent events, selected card readings or local calculations. Relevant information can recur in recent dialogue. Raw packets, wallet, authentication fields and profile files are excluded from automatic snapshot collection. Stale snapshots omit readings.
+
+Enabled Atlas can contact UEX, RSI Status, Star Citizen Wiki and SC Trade Tools when a question or report refresh calls for public data. Existing enabled profiles get this behavior. These providers see the IP address, Vector version, requested feeds and sometimes public terminal, commodity or vehicle identifiers. Search text, telemetry, budget, notes and OpenAI credentials stay out of those GET requests. Filters run on the PC. A bounded in-memory cache lasts at most the cockpit session. Selected public results go to OpenAI for the answer. Existing sharing and saved answer rules apply. Disable Atlas to prevent new Atlas lookups.
+
+The local Atlas MFD requests readings from the PC while its instrument panel is open. Selecting gauges, holding a chart or entering hypothetical values in Tools makes no paid requests. The LAN deck cannot request these instruments. New chart and provider panels stay on the PC. Existing shared chat can still include the corresponding answer text. Recent answer graphics remain snapshots until removed from session history. Pins store text only.
+
+Each turn can include one more paid request for the model to interpret up to three [read-only tool results](ATLAS-TOOLS.md). These can include individual shield faces, suit readings, power states, location labels, hypothetical inputs and derived trends. Enabled Atlas keeps up to five minutes of selected readings and up to 96 transitions in memory, separate from the Activity panel. Questions can send the current phase, pilot and power state, objective presence, a landing warning, recent event labels with ages and short gauge changes. Requested tools can also send event summaries, adjacent incident gauge values, sampled ranges, rates and actual durations. Raw time series stay local. Changing seat, lost telemetry, disabling Atlas, Forget or restart clears this rolling history. Prior answers and pins follow their own retention rules. There is no continuous telemetry upload. Shared Atlas participants can initiate requests. Existing conversation content and pins are separate from the telemetry filter. Your own text or speech can include game information. Provider billing and retention policies may apply. Use session-only access if you do not want to save a key. An externally configured `OPENAI_API_KEY` can load again on restart.
 
 ## Update checks
 

@@ -39,6 +39,10 @@ EXPLANATIONS = {
     'reserves':'I read hydrogen and quantum fuel separately from the ship.',
     'vitals':'I compare the reported health and oxygen readings with their maximums.',
     'brief':'I check immediate warnings first, then low vitals, damage and fuel before travel and objectives.',
+    'endurance':'I divide remaining hydrogen by the observed burn rate over at least 15 seconds. Refuelling or a stalled burn invalidates the estimate.',
+    'recovery':'I divide the missing shield percentage by the recent overall recharge rate. Further damage or a pause invalidates the estimate.',
+    'compare':'I subtract the oldest comparable readings in the requested window from the latest ones, in percentage points.',
+    'shields':'I read reported shield faces. They cannot establish an exact hull impact point.',
 }
 
 
@@ -48,13 +52,14 @@ class Topic:
     identity: tuple
     stamp: float
     field: str = ""
+    calls: tuple = ()
 
     def active(self, identity, now):
         return self.identity == identity and 0 <= now-self.stamp < 45
 
 
 def explain(names):
-    return ' '.join(EXPLANATIONS[name] for name in names)
+    return ' '.join(EXPLANATIONS.get(name) or atlas_core.TOOLS[name].description+'.' for name in names)
 
 
 def delivery(text, style, urgent=False):

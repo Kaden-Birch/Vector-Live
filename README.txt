@@ -1,7 +1,70 @@
-VECTOR LIVE 3.17.7    /    WINDOWS DESKTOP PREVIEW
+VECTOR LIVE 3.18.7    /    WINDOWS DESKTOP PREVIEW
 
 Read BEFORE-INSTALL.txt before starting. For help, see TROUBLESHOOTING.md.
 See RELEASE-REVIEW.md and DEPENDENCIES.md before considering distribution.
+
+ATLAS VOICE
+
+Try "Atlas, quantum destination" or "What's my fuel situation?"
+Atlas requires an enabled OpenAI key. Questions include selected telemetry.
+Audio uses OpenAI transcription. Optional local neural speech prepares
+the next sentence during playback. See docs/ATLAS-RESPONSE.md in the source.
+
+STREAMING VOICE
+
+Enable Atlas and speech, then open Hardware > Atlas audio > Active voice.
+Cedar is the default for enabled Atlas without a prior voice selection.
+Cedar and Marin incur OpenAI charges for answers, voice tests, progress,
+reminders and spoken advisories. Choose Windows or Lessac for local speech.
+Urgent warnings stay local. After three seconds Atlas can say "Checking."
+At six seconds it can give a relevant update. Replay stays labeled visually.
+Press your push-to-talk key to
+interrupt and ask again, or tap Stop response to silence the answer.
+Read the displayed answer to verify critical numbers.
+
+ATLAS TOOLS
+
+Ask "Check shield sectors", "How long until shields are full?" or
+"How long will our fuel last?" Ask "What if I brake at half speed?"
+for a hypothetical estimate. Time to stop requires a manual or learned
+braking rate. Estimates assume current conditions continue.
+
+Atlas can request up to three read-only tools together. Vector performs
+the calculations on this PC and sends the selected results to OpenAI
+to explain. A short sample window supports comparisons without recording
+a flight. Missing readings and interrupted trends can prevent estimates.
+
+Ask "Where can I sell gold?" or "Find a run for 64 SCU and 200000 aUEC."
+Enabled Atlas can query UEX, RSI Status, Star Citizen Wiki and SC Trade
+Tools on demand. Only public feed requests and public IDs go to those
+sources. Verify community prices, stock and container fit before buying.
+Answer timestamps show when Vector fetched the data.
+
+ATLAS INSTRUMENTS
+
+On the Atlas MFD, open Trends and select a reading. Drag the graph to
+hold a sample. Resume to follow new readings. Events shows transitions
+and incident gauges. Tools calculates stopping distance or descent time
+using current or hypothetical inputs. These local controls do not call
+OpenAI or operate the ship. Inspect opens a graphical answer and its text.
+Refresh an answer through AI only when you want another planner request.
+
+SESSION PLAN
+On the local Atlas MFD, open Plan. Save a tracked objective or add a
+personal task. Next prioritizes it. Minutes sets a deadline from now.
+Monitors check one threshold or event until triggered or paused.
+Try "Monitor hydrogen at or below 20 percent" and review the draft.
+Use Control Center > Atlas > Assistance for display or spoken notices.
+A telemetry interruption pauses watches. Resume them manually.
+The plan clears on Atlas reset, Forget or shutdown. No profile changes.
+
+SITUATION AND HISTORY
+
+Ask "How has my speed changed in the last two minutes?" or "What happened
+around the last hit?" Atlas keeps up to five minutes of selected readings
+and events in memory while enabled. On-foot health and oxygen are included
+when available. Answers distinguish partial coverage and mixed trends.
+A seat change or telemetry break starts a new window.
 
 ATLAS WORKING MEMORY
 
@@ -20,7 +83,7 @@ manual checklist and recent events. Ask "What's next?" or "Catch me up".
 Control Center > Atlas > Proactive assistance defaults to Off. Choose
 Display or Display and voice to enable advisory updates. Pause 10 min
 affects only these updates. Existing flight alarms remain independent.
-Session activity clears on restart or Forget. No cloud planner is needed.
+Session activity clears on restart or Forget. Opening Activity is local. Asking Atlas a question uses OpenAI.
 
 ATLAS DISPLAY CARDS
 
@@ -39,7 +102,7 @@ Use Stop response in the conversation panel or press push-to-talk to
 interrupt. A cloud request already sent may still incur a charge.
 Voice style changes spoken phrasing. Silent keeps captions.
 
-ATLAS LOCAL REPORTS
+ATLAS REPORTS
 
 Try "Brief me", "Fuel and shields", "What is my objective?",
 "When do we arrive?" or "How long until touchdown?" by text or push-to-talk.
@@ -70,10 +133,10 @@ installer instructions apply only to the separate private Windows preview.
 
 1. Exit old copies via the tray. Back up %LOCALAPPDATA%\Vector Live
    and your portable folder with Vector closed.
-   Run VectorLiveSetup-3.17.7-x64.exe and launch Vector Live 3.17.7 from Start.
+   Run the matching VectorLiveSetup-<version>-x64.exe and launch that version from Start.
    This is an unsigned private test build. No separate Python is needed.
    An existing installed profile is reused automatically. Versions share
-   the same data. Launch one at a time. Uninstalling 3.17.7 leaves earlier apps intact.
+   the same data. Launch one at a time. Uninstalling one version leaves earlier apps intact.
    Without an installed profile, select Yes and choose the folder with Start.cmd
    to copy your settings, Windows-protected telemetry secret, flight history,
    Atlas notes, voice model and GLB files. Choose No for a fresh profile.
@@ -104,7 +167,7 @@ installer instructions apply only to the separate private Windows preview.
 3. Launch > Game connection > enter the Star Citizen telemetry secret, choose whether
    to allow game commands and select Save and reconnect. Saved secrets
    use Windows DPAPI. A blank field keeps the current saved secret.
-   Under Atlas, enter an optional OpenAI key. Push to talk is the default.
+   For Atlas, add and enable your OpenAI key. Push to talk is the default.
    Enabling open mic saves that choice. Turn it off in Atlas > Voice.
 4. Use Launch to choose your primary touchscreen and optional second
    screen. Click Launch dashboard. Stop dashboard closes the windows
@@ -180,8 +243,7 @@ and choose Lessac High in Hardware > Atlas audio. Try rate 0. Existing
 Lessac Medium installations keep working. Installing Lessac High leaves
 Medium on disk. Choose Windows voice to switch back to system speech.
 Atlas gives brief spoken feedback for slower requests when speech is on.
-Local Windows recognition prepares its command list during capture.
-Open mic stays optional. Only select OpenAI for cloud transcription and chat.
+Open mic stays optional. Without a key Atlas is off. Vector still works.
 The 15-second meter is local. Saving a microphone turns off open mic. Use
 Atlas > Voice to enable it again. If a reconnected device still does not
 appear after Refresh devices, restart Vector to refresh Windows audio.

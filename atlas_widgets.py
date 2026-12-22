@@ -1,5 +1,6 @@
 """Trusted, session-only Atlas views. The model cannot provide widgets or actions."""
 import atlas_core as core
+import atlas_scope
 
 LISTS = {
     'preflight checklist': ('Preflight', ('Check fuel and power', 'Review shields and hull',
@@ -31,7 +32,9 @@ def change(widget, event):
     return dict(widget, checked=flags, version=widget['version']+1)
 
 
-def snapshot(names, ctx):
+def snapshot(names, ctx, results=None):
+    panels=atlas_scope.answers(ctx,results)
+    if panels:return panels
     if not ctx.packet or not names:
         return None
     source = 'Replay' if ctx.source == 'Replay' else 'Snapshot'
@@ -44,17 +47,36 @@ def snapshot(names, ctx):
     if len(names) != 1:
         return None
     x = ctx.instruments
-    if names[0] == 'braking':
-        speed, rate = core.number(x.get('speed')), core.number(ctx.deceleration)
-        if speed is not None and speed >= 0 and rate and rate > 0:
-            return dict(kind='metrics', source=source, title='Braking estimate',
-                        items=[('Time to stop', f'{speed/rate:.1f} s'),
-                               ('Distance', f'{round(speed**2/(2*rate)):,} m')])
-    if names[0] == 'descent' and ctx.landing.get('eta') and not ctx.landing['land']:
-        a = ctx.landing
-        return dict(kind='metrics', source=source, title='Descent estimate',
-                    items=[('Radar height', f"{a['height']:.1f} m"),
-                           ('Time to ground', f"{a['eta']:.1f} s")])
+    name = names[0]
+    if name in ('braking','descent','endurance','recovery','shields'):
+        if results is None:
+            results = core.REGISTRY.run(core.validate({'tools':[name]}),ctx)
+        result = results[name]
+        if result['status']=='unavailable':return None
+        values = result['values']
+        prefix = 'What if · ' if result['kind']=='hypothetical' else ''
+        if name == 'braking':
+            title = 'Braking estimate'
+            items = [('Time to stop', f"{values['stopSeconds']:.1f} s"),
+                     ('Distance', f"{round(values['stopM']):,} m")]
+            if prefix:
+                items.insert(0,('Speed',f"{values['speedMps']:g} m/s"))
+                items.append(('Braking rate',f"{values['decelerationMps2']:.1f} m/s²"))
+        elif name == 'descent':
+            title = 'Descent estimate'
+            items = [('Radar height',f"{values['heightM']:.1f} m"),
+                     ('Time to ground',f"{values['groundSeconds']:.1f} s")]
+            if prefix:
+                items.insert(0,('Sink rate',f"{values['sinkMps']:g} m/s"))
+                items.append(('Landing limit',f"{values['limitMps']:g} m/s"))
+        elif name == 'shields':
+            title = 'Shield sectors'
+            items = [(k.title(),f'{v:g}%') for k,v in values.items()]
+        else:
+            title = 'Hydrogen endurance' if name=='endurance' else 'Shield recovery'
+            items = [('Estimated time',f"{values['remainingSeconds']:g} s"),
+                     ('Sample window',f"{values['observedSeconds']:g} s")]
+        return dict(kind='metrics', source=source, title=prefix+title, items=items)
     if names[0] == 'transit':
         qt = ctx.ship.get('quantum_travel', {})
         eta = core.number(qt.get('eta_seconds'))

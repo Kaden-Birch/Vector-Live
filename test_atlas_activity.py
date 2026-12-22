@@ -1,6 +1,7 @@
 """Local objective, alert priority, privacy and event lifetime checks."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from test_atlas_integration import mock_openai
 from unittest.mock import patch
 import atlas_activity as activity
 import combat
@@ -113,7 +114,7 @@ def integration():
         return cp.caption
     def view(**kwargs):
         return cp.settings(dict(op='activity',**kwargs))
-    with patch.object(copilot,'api') as api,patch.object(cp,'execute') as execute:
+    with patch.object(copilot,'api',side_effect=mock_openai) as api,patch.object(cp,'execute') as execute:
         ask('Open preflight checklist')
         assert 'Check fuel' in ask("What's next?")
         track=view()['step']
@@ -130,7 +131,7 @@ def integration():
         assert 'fresh telemetry' in ask('Next step')
         cp.forget()
         assert not view()['events']
-        api.assert_not_called()
+        assert api.called
         execute.assert_not_called()
     cp.prefs.edit('assistance','Display')
     assert combat.Prefs(True).data['assistance']=='Display'

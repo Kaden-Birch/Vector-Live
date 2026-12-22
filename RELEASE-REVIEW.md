@@ -1,4 +1,4 @@
-# 3.17 release review
+# 3.18 release review
 
 **Private Windows preview. Public distribution remains on hold.** Installed builds check GitHub Releases at startup and every six hours. They download newer unsigned installers and verify the GitHub asset digest. Installation is manual. Disable automatic downloads in System → Updates. No automatic bug submission or remote analytics is included.
 
@@ -6,7 +6,7 @@
 
 - The desktop bridge reads the local telemetry service and serves Control Center on loopback. A per-run token gates settings. Local browser history may contain its private URL. Separate LAN display routes expose no configuration, diagnostic export or key-management endpoint.
 - The browser deck defaults to loopback. A selected private IP exposes the deck without pairing or TLS. The user can allow manual actions and shared Atlas. Anyone able to reach that port gets the selected access. Do not use untrusted networks. Confirm permission for telemetry transfers and limits before wider release.
-- Atlas uses Windows speech or an optional provider. Cloud requests may include submitted audio, user prompts, answer templates and notes. User-entered text itself can disclose game information. A model download is separate. No claim of provider-side deletion is made.
+- Enabled Atlas defaults to paid Cedar speech for profiles without a voice choice. Windows and Lessac provide local output. Spoken reminders and advisories may send their text to OpenAI. Requests may include submitted audio, user prompts, recent replies, notes, selected telemetry and local calculations. User-entered text itself can disclose game information. A model download is separate. No claim of provider-side deletion is made.
 - Settings, learned values, notes and enabled recordings remain in the profile until edited or deleted. Service logs rotate at 512 KiB plus three archives. Diagnostic export uses selected labels and numeric counters. Keep backups and portable folders private. See BEFORE-INSTALL.txt for removal.
 - On detected interruption automatic hardware, listening and sharing are paused on the next installed start. This is a recovery aid, not protection against all failure modes.
 

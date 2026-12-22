@@ -10,7 +10,7 @@ Vector opens Control Center in your browser and a separate local dashboard port.
 Sharing and voice
 LAN access has no login or transport encryption. Anyone who can reach the enabled port can see the dashboard, including wallet data if visible, and use enabled controls. Sharing Atlas can expose chat and permit PC microphone use and paid requests. Use only a trusted private network. Never forward the port.
 
-OpenAI is optional. Submitted audio, requests, recent dialogue templates and saved notes may be sent to OpenAI when enabled. Provider charges and retention policies can apply. The local microphone meter does not upload audio. Optional neural voice model installation downloads files separately.
+Atlas requires an enabled OpenAI key. Existing enabled profiles send selected telemetry with requests after upgrade. Submitted audio, questions, recent dialogue, saved notes and additional local reports may go to OpenAI. Other Vector features work without Atlas. Provider charges and retention policies can apply. The local microphone meter does not upload audio. Optional neural voice model installation downloads files separately.
 
 Updates
 Vector checks GitHub Releases at startup and every six hours. It downloads newer unsigned installers automatically and checks the GitHub checksum. Installation is manual. Turn off automatic downloads under System > Updates.

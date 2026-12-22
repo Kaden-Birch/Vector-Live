@@ -2,27 +2,60 @@ import base64,threading,subprocess,time,queue,sys
 from pathlib import Path
 import storage
 import re
+from concurrent.futures import ThreadPoolExecutor
 
-ACK='One moment.'
+ACK='Checking.'
+TERMS='Star Citizen, Atlas, quantum fuel, VTOL, MFD, RSI, Aegis, Anvil, Drake, Crusader, Cutlass Black, Carrack, Gladius, Constellation Andromeda, Stanton, Pyro, Lorville, Orison, Area 18, New Babbage, microTech, ArcCorp, Hurston'
+
+class TurnTiming:
+    """One turn only. Store durations, never utterances or device identifiers."""
+    def __init__(self,start,**initial):
+        self.start=start
+        self.values=initial
+
+    def mark(self,key):
+        # A queued audio event always holds the original turn, even after interruption.
+        self.values.setdefault(key,round(1000*(time.perf_counter()-self.start),1))
+
+
+    def output(self,ack,neural):
+        self.mark(('ack' if ack else 'answer')+('PcmMs' if neural else 'SapiSubmitMs'))
+
+
 HIGH=storage.DATA/'voices'/'en_US-lessac-high.onnx'
 MEDIUM=storage.DATA/'voices'/'en_US-lessac-medium.onnx'
 MODEL=HIGH if HIGH.is_file() and HIGH.with_suffix('.onnx.json').is_file() else MEDIUM
 
 def spoken(text):
     # Keep the original answer on screen and in history.
-    text=re.sub(r'\b(vtol|atc|mfd|ptt)\b',lambda m:' '.join(m[0].upper()),text,flags=re.I)
+    text=re.sub(r'\b(vtol|atc|mfd|ptt|rsi|uee|eva|scu|eta|agl|asl|emp|qt|uex|auec)\b',lambda m:' '.join(m[0].upper()),text,flags=re.I)
+    text=re.sub(r'\bArcCorp\b','Arc Corp',text,flags=re.I)
+    text=re.sub(r'\bmicroTech\b','Micro Tech',text,flags=re.I)
+    text=re.sub(r'\b([A-Z]{1,3})-(\d{1,3})([A-Z]?)\b',lambda m:' '.join(filter(None,(' '.join(m[1]),m[2],m[3]))),text)
     text=re.sub(r'(?<=\d)\s*%', ' percent', text)
     for unit,words in [('km/s','kilometers per second'),('m/s','meters per second'),
                        ('km','kilometers'),('km/h','kilometers per hour'),('m','meters')]:
         text=re.sub(r'(?<=\d)\s*'+unit+r'\b(?!/)', ' '+words, text)
-    return text
+    return re.sub(r'(?<![.\d])1 (kilo)?meters\b',r'1 \1meter',text)
+
+def buffered(chunks,pool,active):
+    """Prepare at most one chunk ahead. Never submit two model calls concurrently."""
+    iterator=iter(chunks)
+    future=pool.submit(next,iterator,None)
+    try:
+        while active():
+            chunk=future.result()
+            if chunk is None or not active():return
+            future=pool.submit(next,iterator,None)
+            yield chunk
+    finally:
+        future.cancel()
 
 def synthesize(model,text,cfg):
     # Piper produces a chunk per sentence. Pause briefly between complete thoughts.
-    pause=bytes(2*int(model.config.sample_rate*.12))
+    pause=bytes(2*int(model.config.sample_rate*.085))
     for index,chunk in enumerate(model.synthesize(spoken(text),syn_config=cfg)):
-        if index:yield pause
-        yield chunk.audio_int16_bytes
+        yield (pause if index else b'')+chunk.audio_int16_bytes
 
 def speakers(sd):
     hosts=sd.query_hostapis()
@@ -32,18 +65,24 @@ class Neural:
         self.voice=voice;self.enabled=MODEL.is_file();self.ready=False;self.error=''
         self.queue=queue.Queue();self.token=0;self.priority=10;self.playing=False
         self.ack_token=None
+        self.lock=threading.Lock()
         if self.enabled:threading.Thread(target=self.run,daemon=True).start()
     def cancel(self):
-        self.token+=1;self.priority=10;self.ack_token=None
-    def say(self,text,priority):
+        with self.lock:
+            self.token+=1;self.priority=10;self.ack_token=None
+    def say(self,text,priority,timing=None):
         if not self.ready or not self.enabled:return False
-        if priority<=self.priority:
+        with self.lock:
+            if priority>self.priority:return True
             # Let an already audible acknowledgement finish before the normal reply.
             # A critical alert or a new mic capture can always interrupt it.
             if priority<0:self.ack_token=None
-            self.token+=1;self.priority=priority;self.queue.put((self.token,text))
+            self.token+=1;self.priority=priority;self.queue.put((self.token,text,timing,priority))
         return True
     def run(self):
+        with ThreadPoolExecutor(max_workers=1,thread_name_prefix='AtlasSpeech') as pool:
+            self.play(pool)
+    def play(self,pool):
         try:
             import sounddevice as sd
             from piper_tts import PiperVoice,SynthesisConfig
@@ -52,28 +91,38 @@ class Neural:
             ack=b''.join(synthesize(model,ACK,SynthesisConfig()))
             self.ready=True
             while not self.voice.stop.is_set():
-                try:token,text=self.queue.get(timeout=.5)
+                try:token,text,timing,priority=self.queue.get(timeout=.5)
                 except queue.Empty:continue
                 if self.token!=token:continue
                 v=self.voice;self.playing=True
-                if text==ACK:self.ack_token=token
+                acking=text==ACK and priority==2
                 cfg=SynthesisConfig(volume=v.volume/100,length_scale=1-v.speed*.05)
+                def active():
+                    return token in (self.token,self.ack_token) and self.enabled and not v.muted and v.enabled and not v.stop.is_set()
                 if text==ACK:
                     import audioop
                     chunks=(audioop.mul(ack,2,v.volume/100),)
                 else:
-                    chunks=synthesize(model,text,cfg)
+                    chunks=buffered(synthesize(model,text,cfg),pool,active)
                 device=speakers(sd).get(v.neuralDevice) if v.neuralDevice else None
                 with sd.RawOutputStream(device=device,samplerate=model.config.sample_rate,channels=1,dtype='int16',latency='low') as stream:
+                    first=True
                     for buf in chunks:
                         for i in range(0,len(buf),1536):
-                            if token not in (self.token,self.ack_token) or not self.enabled or v.muted or not v.enabled:break
+                            if not active():break
+                            if first:
+                                with self.lock:
+                                    if not active():break
+                                    if acking:self.ack_token=token
+                                if timing:timing.output(acking,True)
+                                first=False
                             stream.write(buf[i:i+1536])
                         else:continue
                         stream.abort();break
                 self.playing=False
-                self.ack_token=None
-                if token==self.token:self.priority=10
+                with self.lock:
+                    self.ack_token=None
+                    if token==self.token:self.priority=10
         except Exception:
             self.error='Neural voice unavailable. Using system speech.'
             self.enabled=self.ready=self.playing=False

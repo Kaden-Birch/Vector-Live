@@ -9,7 +9,7 @@ const Atlas317=(()=>{
  const findCard=id=>data.recent.find(r=>r.id===id)||data.pinned.find(r=>r.id===id)
  const current=()=>(selected&&findCard(selected))||data.recent[0]||data.pinned[0]
  const stamp=r=>r.at?new Date(r.at*1000).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'Session'
- const available=()=>!remote39||model.remoteAtlas
+ const available=()=>cp.atlasEnabled!==false&&(!remote39||model.remoteAtlas)
  const manual=r=>r.widget?.kind==='checklist'
  const expanded=new Set()
  function toggle(id){
@@ -31,16 +31,17 @@ const Atlas317=(()=>{
     '<progress aria-label="Checklist progress" max="'+w.steps.length+'" value="'+done+'"></progress>'+
     w.steps.map((label,i)=>'<button class="aStep317" aria-pressed="'+w.checked[i]+'" onclick="Atlas317.check(\''+id+'\','+w.version+','+i+','+!w.checked[i]+')"><span aria-hidden="true">'+(w.checked[i]?'✓':i+1)+'</span>'+esc(label)+'</button>').join('')+'</div>'
   }
+  if(w.kind==='panels')return AtlasScope.render(w)
   if(!['metrics','gauges'].includes(w.kind))return ''
   const gauge=w.kind==='gauges'
   return '<div class="aWidget317"><div class="aTitle317">'+esc(w.title)+'<span>'+esc(w.source)+'</span></div><div class="aPair317">'+
    w.items.map(([label,v])=>'<div><small>'+esc(label)+'</small><strong>'+esc(v)+(gauge&&v!=null?'%':'')+'</strong>'+
     (gauge&&v!=null?'<progress aria-label="'+esc(label)+'" value="'+v+'" max="100"></progress>':'')+'</div>').join('')+'</div></div>'
  }
- function body(r){
+ function body(r,inline=false){
   if(!r.widget)return '<b>'+esc(r.question)+'</b><div>'+esc(r.answer)+'</div>'
   if(manual(r))return widget(r)
-  const detail=r.widget.kind==='metrics'||expanded.has(r.id)
+  const detail=r.widget.kind==='panels'?!inline:r.widget.kind==='metrics'||expanded.has(r.id)
   if(comparison?.card===r.id&&modal.open&&$('#answer317')&&selected===r.id)
    return widget(r)+'<div class="aChange317"><small>COMPARED · '+esc(comparison.at)+'</small><div>'+esc(comparison.text)+'</div></div>'
   return '<span class="aQuestion317">'+esc(r.question)+'</span>'+widget(r)+(detail?'<div class="aNote317">'+esc(r.answer)+'</div>':'')
@@ -134,9 +135,19 @@ const Atlas317=(()=>{
   if(!local()||!data.recent.some(item=>item.id===r.id)||!r.widget)return ''
   if(manual(r))return btn('Next step',"ask27('Read this card')")
   const compare=r.widget.kind==='gauges'?btn('Compare now',"ask27('Compare this to now')"):''
-  return compare+btn('Refresh',"ask27('Refresh this card')")
+  const trend=r.widget.sections?.find(p=>p.kind==='trend')
+  const chart=trend?btn('Live trends',"AtlasScope.open('"+({Flight:'flight_trend',Systems:'systems_trend',Pilot:'vitals_trend'}[trend.title]||'systems_trend')+"')"):''
+  return chart+compare+btn('Refresh · AI',"ask27('Refresh this card')")
  }
  function sync(){
+  AtlasScope.sync()
+  if(cp.atlasEnabled===false&&!preview311){
+   if(data.revision!==-1||data.recent.length||selected){
+    data=empty();shared=null;selected='';expanded.clear()
+   }
+   if(modal.open&&($('#atlas27')||$('#results317')||$('#answer317')||$('#create317')||$('#activity317')||$('#scope318')||$('#plan318')))modal.close()
+   return
+  }
   follow()
   if(preview311)return
   if(remote39){
@@ -190,7 +201,7 @@ const Atlas317=(()=>{
    update(panel.querySelector('section'),'<article>'+tracker+'</article>'+manual+hint)
    const age=n=>n<60?n+'s':n<3600?Math.floor(n/60)+'m':Math.floor(n/3600)+'h'
    update(panel.querySelector('.aLog317'),'<small>SESSION EVENTS · NEWEST FIRST</small>'+a.events.map(e=>'<div><time>'+age(e.age)+' ago</time><span class="'+(e.level==='Warning'?'danger':e.level==='Advisory'?'amb':'')+'">'+esc(e.text)+'</span></div>').join('')+(a.events.length?'':'<p>No events yet.</p>'))
-   update($('#pause317'),'<small>Assistance · '+esc(a.mode)+'</small>'+
+   update($('#pause317'),btn('Plan','AtlasPlan.open()')+'<small>Assistance · '+esc(a.mode)+'</small>'+
     (a.mode==='Off'?'':a.paused?btn('Resume · '+Math.ceil(a.paused/60)+'m',"Atlas317.poll('resume')"):btn('Pause 10 min',"Atlas317.poll('pause')"))+
     (cp.advisory?btn('Dismiss',"Atlas317.poll('dismiss',"+cp.advisory.id+")"):''))
   }catch{
@@ -206,22 +217,28 @@ const Atlas317=(()=>{
   }
   if(cp.pending)return '<b>Confirmation requested</b>'+btn('Review','assistant()','on')
   if(local()&&cp.advisory&&model.linkAge!=null&&model.linkAge<800)
-   return '<b class="amb">'+esc(cp.advisory.text)+'</b>'+btn('Review','Atlas317.activity()','on')
+   return '<b class="amb">'+esc(cp.advisory.text)+'</b>'+btn('Review',cp.advisory.plan?'AtlasPlan.open()':'Atlas317.activity()','on')
+  if(local()&&cp.plan?.draft)return '<b>Plan draft · '+cp.plan.draft+' to review</b>'+btn('Review','AtlasPlan.open()','on')
   if(fresh&&qt.destination?.display_name&&[3,4].includes(qt.state)){
    const m=qt.remaining_distance_m,t=qt.eta_seconds
    const metrics=[Number.isFinite(m)&&m>0?Math.ceil(m/1000)+' km':'',Number.isFinite(t)&&t>0?Math.ceil(t)+' s':''].filter(Boolean)
    return '<b>'+esc(qt.destination.display_name)+'</b><span>'+esc(metrics.join(' · ')||(qt.state===4?'In transit':'Aligning'))+'</span>'
   }
+  if(local()&&cp.plan?.next)return '<b>Next · '+esc(cp.plan.next)+'</b>'+btn('Plan','AtlasPlan.open()')
   return '<b>'+esc(fresh?(model.location?.at(-1)||ship.name||'Ship connected'):'No live ship data')+'</b><span>'+(remote39?'Shared session':data.pinned.length+' pinned')+'</span>'
  }
  function mount(node){
+  if(cp.atlasEnabled===false&&!preview311&&(!remote39||model.remoteAtlas)){
+   update(node,'<div class="aStart317"><small>ATLAS · OFF</small><strong>Set up Atlas</strong><div>'+esc(atlasSetup318())+'</div></div>')
+   return
+  }
   if(!available()){update(node,'');return}
   if(!node.querySelector('.atlas317')){
    update(node,'<div class="atlas317"><div class="aHead317"></div><div class="aLive317"></div><div class="aCard317"></div><div class="aTools317"></div></div>')
   }
   const set=(name,html)=>update(node.querySelector('.'+name+'317'),html)
-  const state=cp.recordingMic?'Listening':cp.busy?cp.stage||'Thinking':cp.pending?'Review request':cp.speaking?'Speaking':'Ready'
-  set('aHead','<strong>'+icon()+' ATLAS</strong>'+(local()?btn('Activity','Atlas317.activity()'):'')+'<small>'+esc(state)+'</small>')
+  const state=cp.recordingMic?'Listening':cp.busy?cp.stage||'Thinking':cp.pending?'Review request':cp.voiceNotice?.includes('Windows speech')?'Windows fallback':cp.speaking?'Speaking':'Ready'
+  set('aHead','<strong>'+icon()+(replay?' REPLAY':' ATLAS')+'</strong>'+(local()?'<div class="aNav318">'+btn('Trends','AtlasScope.open()')+btn('Tools',"AtlasScope.open('braking')")+btn('Activity','Atlas317.activity()')+btn('Plan'+(cp.plan?.draft?' ˖':cp.plan?.count?' '+cp.plan.count:''),'AtlasPlan.open()')+'</div>':'')+'<small>'+esc(state)+'</small>')
   const note=error||(data.damaged?'Pins unreadable. Check your profile.':'')
   const strip=node.querySelector('.aLive317')
   const status=live()
@@ -233,8 +250,8 @@ const Atlas317=(()=>{
   }
   strip.urgent=urgent
   const r=current()
-  const card=r?'<div class="aMeta317"><small>'+(pinned(r.id)?'PINNED':'ANSWER')+' · '+esc(stamp(r))+'</small>'+(r.widget?.kind==='gauges'?btn(expanded.has(r.id)?'Hide text':'Readout',"Atlas317.toggle('"+r.id+"')"):'')+pinButton(r)+'</div>'+
-   '<div class="aText317">'+body(r)+'</div>':
+  const card=r?'<div class="aMeta317"><small>'+(pinned(r.id)?'PINNED':'ANSWER')+' · '+esc(stamp(r))+'</small>'+(r.widget?.kind==='panels'?btn('Inspect',"Atlas317.open('"+r.id+"')"):'')+(r.widget?.kind==='gauges'?btn(expanded.has(r.id)?'Hide text':'Readout',"Atlas317.toggle('"+r.id+"')"):'')+pinButton(r)+'</div>'+
+   '<div class="aText317">'+body(r,true)+'</div>':
    '<div class="aStart317"><small>QUICK REPORTS</small><strong>What do you need?</strong>'+
    '<div>'+shortcuts()+btn('Ship report',"ask27('Ship report')")+'</div></div>'
   set('aCard',card)
@@ -242,7 +259,7 @@ const Atlas317=(()=>{
      (selected?btn('Latest','Atlas317.latest()'):!remote39?btn('Pins · '+data.pinned.length,"Atlas317.library('pinned')"):btn('Report',"ask27('Ship report')")))
  }
  function create(){
-  pop('ATLAS　/　NEW CARD','<div id="create317" class="aStart317"><strong>Choose a local report or checklist</strong><div>'+shortcuts()+btn('Braking',"Atlas317.start('Braking estimate')")+'</div></div>')
+  pop('ATLAS　/　NEW CARD','<div id="create317" class="aStart317"><strong>Choose an Atlas report or checklist</strong><div>'+shortcuts()+(local()?btn('Trends','AtlasScope.open()')+btn('Tools',"AtlasScope.open('braking')"):'')+btn('Braking',"Atlas317.start('Braking estimate')")+'</div></div>')
  }
  function library(tab='recent'){
   if(!available())return
