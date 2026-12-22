@@ -1,4 +1,4 @@
-VECTOR LIVE 3.18.7    /    WINDOWS DESKTOP PREVIEW
+VECTOR LIVE 3.18.8    /    WINDOWS DESKTOP PREVIEW
 
 Read BEFORE-INSTALL.txt before starting. For help, see TROUBLESHOOTING.md.
 See RELEASE-REVIEW.md and DEPENDENCIES.md before considering distribution.
@@ -12,7 +12,7 @@ the next sentence during playback. See docs/ATLAS-RESPONSE.md in the source.
 
 STREAMING VOICE
 
-Enable Atlas and speech, then open Hardware > Atlas audio > Active voice.
+Enable Atlas and speech, then open Atlas > Overview > Voice.
 Cedar is the default for enabled Atlas without a prior voice selection.
 Cedar and Marin incur OpenAI charges for answers, voice tests, progress,
 reminders and spoken advisories. Choose Windows or Lessac for local speech.
@@ -168,7 +168,7 @@ installer instructions apply only to the separate private Windows preview.
    to allow game commands and select Save and reconnect. Saved secrets
    use Windows DPAPI. A blank field keeps the current saved secret.
    For Atlas, add and enable your OpenAI key. Push to talk is the default.
-   Enabling open mic saves that choice. Turn it off in Atlas > Voice.
+   Enabling open mic saves that choice. Turn it off in Atlas > Audio & controls.
 4. Use Launch to choose your primary touchscreen and optional second
    screen. Click Launch dashboard. Stop dashboard closes the windows
    and leaves the host and browser deck running. System > Exit Vector Live or the
@@ -237,15 +237,15 @@ running for the next session. Losing telemetry alone does not close displays.
 Enable quiet startup to skip the browser on manual launch. These options
 never control the ship or launch the game.
 
-Hardware > Atlas audio selects the mic, channel and Windows or neural output.
+Atlas > Audio & controls selects the mic, channel and Windows or neural output.
 For optional offline US English speech, run Install-Voice.cmd, restart Vector,
-and choose Lessac High in Hardware > Atlas audio. Try rate 0. Existing
+and choose Lessac High in Atlas > Overview. Try rate 0. Existing
 Lessac Medium installations keep working. Installing Lessac High leaves
 Medium on disk. Choose Windows voice to switch back to system speech.
 Atlas gives brief spoken feedback for slower requests when speech is on.
 Open mic stays optional. Without a key Atlas is off. Vector still works.
 The 15-second meter is local. Saving a microphone turns off open mic. Use
-Atlas > Voice to enable it again. If a reconnected device still does not
+Atlas > Audio & controls to enable it again. If a reconnected device still does not
 appear after Refresh devices, restart Vector to refresh Windows audio.
 Hardware > Devices shows per-display touch and focus information.
 
@@ -291,8 +291,11 @@ CONTROL CENTER
 Launch holds Displays, Game connection and LAN display. Dashboard holds
 Studio and Ship profile. Set the theme, effects and wallet visibility in
 Ship profile. Haptics includes Motor limits & tests. Flight holds planning,
-recordings and fleet history. Atlas > Voice includes push to talk and
-microphone setup. Hardware holds device status and touch diagnostics.
+recordings and fleet history. Hardware holds device status and touch diagnostics.
+Atlas > Overview manages access, voice, volume, style and assistance.
+Audio & controls includes microphone, push to talk, open mic and playback.
+Alerts groups spoken warnings and thresholds. Memory & queue lets you
+review saved notes, cancel instructions and manage LAN access.
 
 The page picker skips unsupported pages. Saved presets and pins return
 when their data returns. Old Braking slots use Stop profile. Beside
@@ -391,4 +394,4 @@ ON FOOT AND VEHICLES
 When seated with unknown vehicle telemetry, tap On foot, Ground or Grav-lev
 in the top bar. Auto restores detection. Manual selection changes the view
 only. Wallet visibility is under Dashboard > Ship profile > Effects.
-Select an on-foot tile for details. Use Atlas > Suit alerts for callouts.
+Select an on-foot tile for details. Use Atlas > Alerts for callouts.

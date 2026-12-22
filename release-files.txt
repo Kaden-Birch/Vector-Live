@@ -33,6 +33,7 @@ atlas_key.py
 bridge.py
 center38.html
 center38.js
+atlas_settings.js
 combat.py
 copilot.py
 dashboard_state.py

@@ -1,6 +1,6 @@
 # Streaming speech · 3.18.7
 
-Enable Atlas and speech. In Control Center → Hardware → Atlas audio, select Marin or Cedar and use Test current voice. Both generate AI speech and can incur additional charges. Select the Neural / OpenAI device, start at rate 0 and adjust volume to taste. Windows and optional Lessac remain local options. Enabled profiles with no explicit voice choice now default to Cedar. This applies separately to live and replay. A prior Windows, Lessac or Marin selection survives upgrades. Replay is labeled in the UI and the spoken answer omits the automatic prefix.
+Enable Atlas and speech. In Control Center → Atlas → Overview, select Marin or Cedar and use Test voice. Both generate AI speech and can incur additional charges. Select the Neural / OpenAI device, start at rate 0 and adjust volume to taste. Windows and optional Lessac remain local options. Enabled profiles with no explicit voice choice now default to Cedar. This applies separately to live and replay. A prior Windows, Lessac or Marin selection survives upgrades. Replay is labeled in the UI and the spoken answer omits the automatic prefix.
 
 The validated planner still owns every answer, tool call and action request. A separate [OpenAI Realtime WebSocket](https://developers.openai.com/api/docs/guides/voice-websockets) opens while Atlas plans. It uses gpt-realtime-2.1-mini to read the final answer in one turn. No microphone audio, tools or action permissions go to this connection. Audio plays as mono 24 kHz PCM arrives, in blocks of at most 20 ms. Speech can vary from the script. Check the displayed answer for exact figures.
 
@@ -56,7 +56,7 @@ The lastResponseMs snapshot field measures processing through answer dispatch or
 
 ## Voice setup
 
-Run Install-Voice.cmd and restart Vector. In Control Center, open Hardware → Atlas audio and select Lessac High. Choose the output device and test the voice. Start at rate 0. Existing Lessac Medium installations and Windows speech remain supported. The high-quality model is an optional download of about 114 MB. Review the [model card and dataset terms](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/lessac/high/MODEL_CARD) before redistribution.
+Run Install-Voice.cmd and restart Vector. In Control Center, open Atlas → Overview and select Lessac High. Choose the output device and test the voice. Start at rate 0. Existing Lessac Medium installations and Windows speech remain supported. The high-quality model is an optional download of about 114 MB. Review the [model card and dataset terms](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/lessac/high/MODEL_CARD) before redistribution.
 
 Only the fixed acknowledgement is precomputed. Answer text goes to the local synthesizer a sentence at a time. Speaking units and abbreviations does not change captions.
 

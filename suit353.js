@@ -110,7 +110,7 @@ const Suit353=(()=>{
   }
   if(id==='alerts'){
    body=row('Health','25%')+row('Nutrition and hydration','15%')+row('Blood oxygen',value(opt353.low,'%'))+'<p>Suit alerts add Atlas callouts for health, nutrition and hydration. Oxygen and mission alerts use their own switches. Speech and Systems must be enabled.</p>'
-   actions=btn('Suit alerts · '+(opt353.suitVoice?'On':'Off'),"save28('suitVoice',!opt().suitVoice)")+btn('Individual alerts','alerts28()')+btn('Voice setup','voicePanel()')
+   actions=remote39?'':btn('Atlas alert settings',"atlasSettings318('alerts')")
   }
   if(id==='loadout'){
    body=fields.map((k,i)=>row(k,supply[i])).join('')+row('Free SCU',supply[2]!=null&&supply[3]!=null?+(supply[3]-supply[2]).toFixed(8):'—')+'<p>Session only. FPS ammunition and bag capacity require manual entry.</p>'

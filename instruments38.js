@@ -2,7 +2,7 @@ function editor38(name){
  if(!profile||!model.copilot)return false
  editId=profile.id
  draft=copy(layouts);editing=mode<8?mode:0
- const handlers={'Replay scene':scenes,'Full layout':settings,'Suit alerts':()=>Suit353.show('alerts'),'Display':display31,'Diagnostics':diagnostics,'Flight logs':book,'Custom widgets':studio31,'Status bar':bar31,'3D model':setup29,'Effects':effects32,'Preferences':dashboard28,'Braking & profile':config,'Limits':limits30,'Detection':info,'Motor tests':()=>motors(),'Weapons':tuning28,'Grips':grip32,'Fleet':fleet32,'Voice':voicePanel,'Microphone':micSetup,'Push to talk':ptt28,'Memory & queue':assistant,'Alerts':alerts28,'Touch report':()=>pop('TOUCH INPUT',touchReport293()),'Link health':healthPanel32}
+ const handlers={'Replay scene':scenes,'Full layout':settings,'Display':display31,'Diagnostics':diagnostics,'Flight logs':book,'Custom widgets':studio31,'Status bar':bar31,'3D model':setup29,'Effects':effects32,'Preferences':dashboard28,'Braking & profile':config,'Limits':limits30,'Detection':info,'Motor tests':()=>motors(),'Weapons':tuning28,'Grips':grip32,'Fleet':fleet32,'Touch report':()=>pop('TOUCH INPUT',touchReport293()),'Link health':healthPanel32}
  handlers[name]()
  return true
 }

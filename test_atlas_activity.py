@@ -109,6 +109,18 @@ def voice_gate():
 def integration():
     cp=cockpit()
     assert cp.prefs.data['assistance']=='Off'
+    cp.mem.notes=['Local note']
+    assert cp.settings(dict(op='notes'))==['Local note']
+    try:cp.settings(dict(op='notes'),remote=True)
+    except ValueError:pass
+    else:raise AssertionError('Remote notes access')
+    cp.mem.notes=[]
+    cp.prefs.edit('style','Silent')
+    cp.settings(dict(op='set',key='speak',value=True))
+    assert cp.voice.enabled and combat.Prefs(True).data['style']=='Professional'
+    cp.settings(dict(op='set',key='speak',value=False))
+    assert not cp.voice.enabled and not combat.Prefs(True).data['voice']['speak']
+    cp.settings(dict(op='set',key='speak',value=True))
     def ask(text):
         cp.answer(text,cp.identity())
         return cp.caption

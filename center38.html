@@ -26,8 +26,30 @@ button:disabled{opacity:.5;cursor:default}#page article{min-width:0}#page articl
 @media(max-width:1080px){.trail315 button{flex-direction:column;gap:2px;align-items:flex-start;font-size:14px}}
 @media(max-width:640px){.trail315{display:flex;flex-wrap:wrap}.trail315 button{padding:8px;font-size:13px}.trail315 span{display:none}.actions315{grid-template-columns:auto 1fr auto auto;gap:4px}.actions315 button{padding:9px}#page dd{font-size:18px}#page article{padding:15px}main{padding:15px}#live{overflow-wrap:anywhere;font-size:12px}header{flex-wrap:wrap}#page .grid,#page .three{grid-template-columns:minmax(0,1fr)}}
 #updates{max-width:960px}#updates .updateRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}#updates .updateRow label{display:flex;align-items:center;gap:8px}#updates [hidden]{display:none}#updates progress{width:100%;accent-color:var(--c)}#updateNotes{white-space:pre-wrap;overflow-wrap:anywhere}#updateStatus{color:var(--c)}#updates summary{cursor:pointer}#updates select{width:auto}
+
+.atlasBasics{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:16px}
+@media(max-width:1060px){.atlasBasics{grid-template-columns:minmax(0,1fr)}}
+.atlasRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.atlasRow h2,.atlasRow p{margin:0}
+.atlasRow p{margin-top:5px}
+.atlasRow+details,.atlasDetail{border-top:1px solid var(--e);margin-top:15px;padding-top:5px}
+.atlasChoice{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.atlasChoice button{margin-bottom:10px}
+.atlasRange{display:flex;justify-content:space-between;gap:12px}
+.atlasOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));column-gap:12px}
+.atlasOptions label{overflow-wrap:anywhere}
+.atlasPanel :is(select,input:not([type=checkbox])){max-width:100%;width:100%;min-width:0}
+.atlasPanel :is(p,summary,span){overflow-wrap:anywhere}
+.atlasPanel .grid{row-gap:0}
+.atlasPanel p{margin:6px 0 10px}
+.atlasPanel [hidden]{display:none}
+.atlasPanel .check input{flex-shrink:0}
+.atlasPanel .atlasRow + .atlasRow{border-top:1px solid var(--e);margin-top:12px;padding-top:12px}
+.atlasPanel .primary{background:var(--c);color:#062b29;font-weight:700}
+.atlasPanel .atlasRow>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){.atlasChoice{grid-template-columns:1fr;gap:0}}
 </style>
 <aside><strong>VECTOR</strong><small>Control Center</small><nav></nav><small id=release>Desktop __VECTOR_VERSION__</small></aside>
 <main><header><div><small id=model>Connecting</small><h1></h1></div><b id=live></b></header><section id=sub312></section><div id=page></div></main>
 <div id=notice role=status></div><dialog><div class=row><b id=caption></b><button id=close>Close editor ×</button></div><div id=embed></div></dialog>
-<script src=/studio311.js></script><script src=/setup315.js></script><script src=/updates.js></script><script src=/center38.js></script></html>
+<script src=/studio311.js></script><script src=/setup315.js></script><script src=/updates.js></script><script src=/atlas_settings.js></script><script src=/center38.js></script></html>

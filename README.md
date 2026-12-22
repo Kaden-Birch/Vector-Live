@@ -8,7 +8,9 @@
 
 *Atmospheric flight on a 1920 × 720 display. Both screenshots on this page use simulated data from Vector Live's offline replay.*
 
-> **3.18.7 source preview** · Development build. The Windows installer remains an unsigned private preview. This repository provides source code. Control Center includes a local updater preview. Installed copies automatically download newer Windows installers from GitHub Releases. Run setup yourself when ready.
+> **3.18.8 Windows preview** · [Download the unsigned x64 installer and checksum](https://github.com/Kaden-Birch/Vector-Live/releases/tag/v3.18.8). Installed copies automatically download newer installers from GitHub Releases. Run setup yourself when ready.
+
+For development on another PC, start with the [project handoff](VECTOR-HANDOFF.md) and [Windows build instructions](windows/BUILD.md).
 
 ## Quick start
 
@@ -60,7 +62,7 @@ Available signals vary by game build, seat and vehicle. A manual layout can chan
 
 - **Atlas situation and history** — Ask about the last hit, power changes, flight trends or oxygen use. [Rolling context](docs/ATLAS-TOOLS.md#rolling-context) covers up to five minutes without starting a recording.
 
-- **Streaming voice** — Enabled Atlas defaults to paid Cedar speech when no voice was selected. Choose Marin or switch to local speech under Hardware → Atlas audio. Push-to-talk interrupts a reply. Windows and Lessac remain available. See [voice and latency checks](docs/ATLAS-RESPONSE.md).
+- **Streaming voice** — Enabled Atlas defaults to paid Cedar speech when no voice was selected. Choose Marin or switch to local speech under Atlas → Overview. Push-to-talk interrupts a reply. Windows and Lessac remain available. See [voice and latency checks](docs/ATLAS-RESPONSE.md).
 
 - **Atlas public data** — Ask for commodity prices, cargo runs, vehicle specifications or server status. Enabled Atlas can contact UEX, RSI Status, Star Citizen Wiki and SC Trade Tools on demand. See [privacy](docs/PRIVACY.md).
 - **Atlas tools** — Ask about shield sectors, hydrogen endurance or stopping distance at half speed. See the [tool catalog and assumptions](docs/ATLAS-TOOLS.md).

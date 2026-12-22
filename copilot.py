@@ -307,6 +307,8 @@ class Cockpit:
             if self.stop.is_set():raise ValueError()
             if not self.enabled and r['op'] in ('cards','ask','mic','command','wakeTest','remove','activity','checkItem','display','pinAnswer'):
                 raise ValueError('Enable Atlas with an OpenAI key in Control Center.')
+            if r['op']=='notes' and not remote and set(r)=={'op'}:
+                return list(self.mem.notes)
             if r['op']=='instrument':
                 if remote or not self.enabled:raise ValueError('Local Atlas only')
                 calls=atlas_scope.validate(r)
@@ -412,8 +414,10 @@ class Cockpit:
                     self.voice.neural.cancel();self.voice.neural.enabled=v is True
                 elif k in ('speaker','neuralDevice') and isinstance(v,str) and len(v)<300:setattr(self.voice,k,v)
                 elif k in self.groups and type(v)==bool:self.groups[k]=v
-                elif k=='speak':
-                    self.voice.enabled=v is True
+                elif k=='speak' and type(v)==bool:
+                    # One speech switch also restores speech for legacy Silent profiles.
+                    if v and self.prefs.data['style']=='Silent':self.prefs.edit('style','Professional')
+                    self.voice.enabled=v
                     if not self.voice.enabled:self.cancel_speech()
                 elif k=='voice' and type(v)==int and 0<=v<len(self.voice.names):self.voice.voice=v
                 elif k=='limit' and isinstance(v,(int,float)) and 0<=v<=10:self.autoLimit=v==0;self.limit=v or 2.5
@@ -476,7 +480,7 @@ class Cockpit:
                 self.capture_start=time.perf_counter()
                 self.mic_open_ms=round(1000*(self.capture_start-edge),1)
             except Exception:
-                self.voice.muted=False;self.reply(self.input.error or 'Microphone unavailable. Check Voice setup > Microphone.',0)
+                self.voice.muted=False;self.reply(self.input.error or 'Microphone unavailable. Check Atlas > Audio & controls.',0)
         elif self.clip:
             stream,parts,provider,identity=self.clip;self.clip=None
             captured=self.clip_view;self.clip_view=None

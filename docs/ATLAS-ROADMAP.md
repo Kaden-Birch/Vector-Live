@@ -96,15 +96,32 @@ Select predefined local cards dynamically. Give each card an identity and synchr
 
 The starter catalog covers quick answers, general information, checklists, decisions, confirmations, numeric input, metrics, gauges, line charts, bar charts, comparisons, recommendations, tasks, reminders, warnings, timelines, sources and memory. Introduce these incrementally.
 
-## Later releases
+## 3.19 · UEX trading and session continuity
+
+UEX trading moves forward from 3.22. Keep persistent memory, event history and session continuity in 3.19. Use a saved trading run as the first complete example of how those systems work together. This is the proposed implementation sequence. No 3.19 features have shipped.
+
+**Pilot outcome** — Ask “I have 400,000 aUEC and 96 SCU free. What should I haul from here?” Compare opportunities on the Atlas MFD, save a run to Plan, then reopen it next session. Atlas should check what changed before recommending a purchase.
+
+### Proposed phases
+
+1. **Atlas reliability.** Close outstanding live voice and telemetry checks, evaluate the planner replacement and measure actual response time and API costs. Preserve the 3.18.8 settings layout.
+2. **Public UEX coverage.** Inventory [UEX API resources](https://uexcorp.space/api/documentation/?set_lang=en_US) against the ten existing tools. Implement every useful public read-only feed, including [UEX calculated routes](https://uexcorp.space/api/documentation/id/get_commodities_routes/?set_lang=en_US). Cover market, geography, terminal, vehicle, commodity, item and refinery data. Document remaining gaps and why. Respect per-feed caching, quotas and outages. No user account access, report submission or UEX credential setup.
+3. **Memory and event history.** Store pilot-approved preferences, ship profiles, meaningful flight events and session summaries locally. Include review, correction, deletion, retention, export and recovery. Distinguish reported facts from estimates and pilot entries. Keep replay separate. Retrieve only relevant context.
+4. **Trade context.** Resolve the ship, starting location, available cargo space, budget, reserves, time and risk preferences. Use fresh telemetry where supported. Ask about missing inputs. Never assume the entire hold is empty or the entire balance is available. Keep personal constraints local where possible.
+5. **Route comparison.** Keep Vector's existing price-pair calculation alongside UEX recommendations. Normalize terminals, units, observation time and game versions. Recalculate each candidate against the same supply, demand, capital and cargo constraints. Support partial loads, legality filters, container and elevator fit. Explain disagreements and flag unknowns. Both methods can share the same underlying reports.
+6. **Trip planning and MFD.** Compare one-way runs, return loads and multi-stop loops. Show a route diagram, investment, gross margin, time, fuel, fees, estimated net profit and profit per minute. Include risk and confidence indicators with supporting evidence. Permit manual estimates where travel data is incomplete. Withhold rankings that require unavailable inputs. Save the selected route and its steps into Plan.
+7. **Monitoring and continuity.** Restore objectives, task dependencies, reminders, saved workspaces and paused runs. Offer a startup briefing. Recheck prices, ship, location and cargo before resuming. Add opt-in price and opportunity watches with explicit scope, refresh limits, pause and expiry. Keep common controls in Atlas and advanced settings collapsed. No background paid AI calls or automatic trades.
+8. **Acceptance.** Verify endpoint coverage with fixtures and live public reads. Test conflicting patches, missing stock, stale quotes, duplicate terminals, partial fills, route math, quota limits, provider outages and interrupted trips. Check deletion, rollback, replay isolation, MFD layouts, voice accuracy, latency and cost.
+
+### Release boundaries
 
 | Release | Focus |
 | --- | --- |
-| 3.19 | Persistent memory, event history and session continuity with pilot controls |
-| 3.20 | Community sources and research tools with patch, source and freshness checks. Treat outside content as untrusted data. |
-| 3.21 | Navigation, fuel and route planning |
-| 3.22 | Trading and finance, including partial purchases and profit per minute within pilot constraints |
+| 3.19 | Public UEX integration, trading recommendations and monitoring, persistent memory, event history and session continuity |
+| 3.20 | Research beyond UEX, additional community and official sources, cross-source checks and patch-aware answers |
+| 3.21 | General navigation and fuel planning across activities, including better travel estimates for trade runs |
+| 3.22 | Financial tracking and reconciliation of actual purchases, sales, expenses and realized profit against saved estimates |
 | 3.23 | Mining, equipment and ship configuration |
 | 3.24 | Career analytics |
-| 3.25 | Personalized proactive assistance |
+| 3.25 | Personalized proactive assistance across activities |
 | 4.0 | Integrated onboard AI across voice, displays, tools and sessions |

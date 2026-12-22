@@ -33,7 +33,7 @@ class Handler(BaseHTTPRequestHandler):
     def ok(self):
         return self.headers.get('Host')==self.server.host and hmac.compare_digest(self.headers.get('X-Vector','').encode(),self.server.key.encode())
     def do_GET(self):
-        if self.path in ('/center','/center38.js','/updates.js','/setup315.js','/studio311.js','/instruments38.js') and self.headers.get('Host')==self.server.host:
+        if self.path in ('/center','/center38.js','/atlas_settings.js','/updates.js','/setup315.js','/studio311.js','/instruments38.js') and self.headers.get('Host')==self.server.host:
             if self.path=='/center':return self.reply(app_version.render(ROOT/'center38.html'),'text/html')
             return self.reply(app_version.render(ROOT/self.path[1:]),'application/javascript')
         if self.path=='/' and self.headers.get('Host')==self.server.host:
@@ -118,7 +118,9 @@ class Handler(BaseHTTPRequestHandler):
                         import setup_vector
                         result=setup_vector.backup(storage.DATA).name
                     elif req.get('op')=='open':
-                        webbrowser.open(self.server.center);result=True
+                        section=req.get('atlas')
+                        if section is not None and section not in ('overview','audio','alerts','memory'):raise ValueError()
+                        result=webbrowser.open(self.server.center+('!atlas-'+section if section else ''))
                     else:result=self.server.launcher.network(req) if hasattr(self.server,"launcher") else self.server.link.action(req)
                     return self.reply(json.dumps(result).encode())
                 except (ImportError,OSError):return self.send_error(503)

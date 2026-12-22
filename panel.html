@@ -160,7 +160,7 @@ dialog:has(.themes) .modes button{font-size:16px}
 #toast{max-height:150px;overflow:hidden;max-width:850px}
 dialog:has(.console25) p{margin:10px 0}
 dialog:has(.console25) .tune{height:53px}
-#voiceInput{display:block;max-width:755px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#surge28{opacity:0;position:absolute;inset:0;box-shadow:inset 0 0 80px 12px currentColor;pointer-events:none;z-index:20}
+#surge28{opacity:0;position:absolute;inset:0;box-shadow:inset 0 0 80px 12px currentColor;pointer-events:none;z-index:20}
 main.emerg28 header{box-shadow:inset 0 -5px #ff583c;background:#35191a}
 .widget28{white-space:nowrap}.widget28 small{font-size:15px}.widget28 b{font-size:21px}header{gap:5px}header button{font-size:18px}
 section.solo28 footer button:nth-child(2){flex:0 0 260px;font-size:18px}section.solo28 footer button:nth-child(3){flex:1}section.solo28{grid-template-columns:1920px}section.solo28 .body{max-width:1520px;width:100%;margin:auto}
@@ -390,7 +390,7 @@ main.still32 *,main.still32{animation:none!important;transition:none!important}
 .unit32 .cells30{padding:8px 0}
 #play32{height:356px}
 #play32 .cells30{padding:13px 0}
-body:not(.editing39) #forgetCount,body:not(.editing39) .sPrivacy{display:none}
+body:not(.editing39) .sPrivacy{display:none}
 body.editing39 main>header,body.editing39 main>section,body.editing39 #personal,body.editing39 #quick353,body.editing39 #powerScreen{visibility:hidden}
 body.editing39 main,body.editing39{background:#0e202e}
 body.editing39 dialog::backdrop{background:#0e202e}
@@ -606,7 +606,7 @@ const btn=(s,f,c='')=>{
  if(editing39&&['settings()','editor(editing)','dashboard28()','bar31()','healthPanel32()','motorPanel()'].includes(f))return ''
  if(!editing39){
   if(c==='brand31'||c==='strip31')return '<button tabindex="-1" style="pointer-events:none" class="'+c+'">'+s+'</button>'
-  if(/^(settings|bar31|setup29|effects32|limits30|studio31|tuning28|voicePanel|dashboard28|config|editor31|grip32|motors|alerts28)\(/.test(f)||f==='Suit353.wallet()'||f==="Suit353.show('alerts')")return ''
+  if(/^(settings|bar31|setup29|effects32|limits30|studio31|tuning28|dashboard28|config|editor31|grip32|motors)\(/.test(f)||f==='Suit353.wallet()'||f==="Suit353.show('alerts')")return ''
  }
  return `<button class="${c}" onclick="${f}">${s}</button>`}
 function pop(title,html){modal.innerHTML='<div class=row>'+title+btn('Close ×','modal.close()')+'</div>'+html;if(!modal.open)modal.showModal();modal.scrollTop=0}
@@ -1423,63 +1423,10 @@ async function request25(route,obj){
  if(!r.ok)throw Error()
  return r.json()
 }
-let micList=[]
-async function micSetup(){
- if(cp.recordingMic||cp.busy)return say('Finish the current request first')
- try{
-  const data=await request25('copilot',{op:'inputs'})
-  if(!modal.open)return
-  micList=data.items
-  let chosen=micList.findIndex(d=>JSON.stringify(d.choice)===JSON.stringify(data.choice))
-  let missing=data.choice!==null&&chosen<0
-  pop('ATLAS  /  MICROPHONE INPUT',`<div class=console25>
-  <p>Choose the input for push-to-talk, Speak and the Atlas wake word. Saving or testing turns off open mic. Enable it again in Voice setup when ready.</p>
-  <div class=modes><select aria-label="Input device" id=micList style="width:78%" onchange="channels272(1)">
-  ${missing?'<option selected value="-2">Saved device unavailable</option>':''}
-  <option value="-1">Windows default input</option>
-  ${micList.map((d,i)=>'<option value="'+i+'" '+(i===chosen?'selected':'')+'>'+esc(d.name)+' · '+esc(d.host)+'</option>').join('')}</select>
-  <select id=inputCh aria-label="Channel" style="width:20%"></select></div>
-  <div class=modes><small id=inputName></small><em id=peak272></em></div>
-  <div style="background:var(--key);height:26px;border-radius:4px;overflow:hidden"><div id=signal272 style="height:100%;background:var(--c);width:0%;transition:width .08s"></div></div>
-  <div id=inputHint style="margin:18px 0;min-height:55px"></div>
-  <div class=modes>${btn('Back','back272()')}${btn('Save input','save272(false)','sel')}<button class=on id=test272 onclick="cp.input.test?talk({op:'level',on:false}):save272(true)">Save & test</button></div>
-  <p><small>15 SECOND LOCAL TEST · NO API CALLS · RESTART AFTER CONNECTING NEW HARDWARE</small></p></div>`)
-  channels272(data.channel);meter272(cp)
- }catch{say('Cannot list microphone inputs')}
-}
-function channels272(n){
- let d=micList[+$('#micList').value]
- $('#inputCh').innerHTML=Array.from({length:d?.channels||1},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===n?'selected':'')+'>Channel '+(i+1)+'</option>').join('')
-}
-function meter272(c){
- let m=c.input
- if(!m)return
- if($('#voiceInput'))$('#voiceInput').textContent=m.error||('Input · '+m.name)
- if(!$('#signal272'))return
- $('#inputName').textContent='Saved · '+m.name.slice(0,48)+' / CH '+m.channel
- $('#test272').textContent=m.test?'Stop test · '+m.test+' s':'Save & test'
- $('#signal272').style.width=Math.max(0,100+m.db*100/60)+'%'
- $('#peak272').textContent=m.peak<=-90?'—':'Peak '+m.peak+' dBFS · '+m.rate+' Hz · '+m.db+' dBFS now'
- $('#inputHint').textContent=m.error||(!micList.length?'No microphones detected. Check Windows microphone permissions.':m.test&&m.age>1?'Audio stalled. Reconnect the input and restart.':m.test?(m.peak>=-1?'Clipping possible. Lower the microphone gain.':m.peak>-45?'Signal detected. Speak normally and watch the meter.':'Speak into the mic. If the bar stays low, check mute, gain and input channel.'):m.active?'Listening on the saved input.':'Select a device and press Save & test. Try Windows WASAPI first.')
-}
-async function save272(test){
- let i=+$('#micList').value
- if(i===-2)return say('Select an available input')
- try{
-  let data=await request25('copilot',{op:'input',choice:micList[i]?.choice??null,channel:+$('#inputCh').value})
-  copilotTick(data)
-  if(test&&modal.open&&$('#signal272'))await talk({op:'level',on:true})
-  else say('Microphone saved')
- }catch{say('Unable to save input. Check the device and folder permissions.')}
-}
-function back272(){if(cp.input.test)talk({op:'level',on:false},voicePanel);else voicePanel()}
-modal.addEventListener('close',()=>{if(cp.input?.test)talk({op:'level',on:false})})
-
 function copilotTick(c){
  cp=c||{}
  Atlas317.sync()
  if(!c)return
- if(modal.open){meter272(c);wakeStatus(c)}
  if(serial!==c.counter){
   serial=c.counter
   if(c.recent){
@@ -1494,7 +1441,6 @@ function copilotTick(c){
   }
  }
  if($('#atlas27')&&modal.open){
-  $('#forgetCount').textContent='Forget · '+c.notes+' notes'
   let mic=$('#mic')
   mic.textContent=c.recordingMic?'Stop & send':c.busy||c.speaking?'Stop response':c.provider==='off'?'Mic off':'Speak / '+opt().bind.label
   mic.disabled=c.provider==='off'&&!c.busy&&!c.speaking
@@ -1519,7 +1465,6 @@ async function talk(r,next){
  try{copilotTick(await request25('copilot',r));if(next)next()}catch{say('Copilot unavailable • check microphone mode and API key')}
 }
 function issue(text){talk({op:'command',text})}
-function changeVoice(key,value){talk({op:'set',key,value},voicePanel)}
 function atlasSetup318(){
  if(remote39)return 'Ask the host to enable Atlas on the main PC.'
  return cp.available?'Enable Atlas in Control Center → Atlas.':'Open Control Center → Atlas and add an OpenAI API key to enable conversation.'
@@ -1533,15 +1478,15 @@ function assistant(tab='chat'){
  const viewed=Atlas317.context().card
  if(remote39&&!model.remoteAtlas)return
  if(!cp.jobs)return say('Waiting for link')
- if(cp.atlasEnabled===false)return pop('ATLAS &nbsp; / &nbsp; SETUP','<p>'+atlasSetup318()+'</p>')
+ if(cp.atlasEnabled===false)return pop('ATLAS &nbsp; / &nbsp; SETUP','<p>'+atlasSetup318()+'</p>'+(remote39?'':btn('Atlas settings','atlasSettings318()')))
  let commands=['Prepare for landing','Status','Fuel','Gear status','Altitude','Stopping distance','Show landing','Show shields','Show braking','Auto layout','Request landing','Ping','Gear down','Gear up','VTOL on','VTOL off','Lights on','Lights off','Doors open','Doors closed','Doors locked','Doors unlocked','Quantum mode','Show quantum']
  let body=tab==='chat'?'<div id=thread27 class=scroll></div><div class=modes>'+['Ship report','Any advice','What changed','Landing advice','My notes',...(!remote39&&!preview311?['Resume']:[])].map(t=>btn(t,"ask27('"+t+"')")).join('')+'</div>':tab==='queue'?'<div id=jobs27 class=scroll></div><div class=modes>'+btn('Departure plan',"ask27('departure plan')",'sel')+btn('Clear queue',"ask27('cancel all')",'danger')+'</div>':'<div class=commands>'+commands.map(s=>btn(s,"issue('"+s+"')")).join('')+'</div>'
  pop('ATLAS &nbsp; / &nbsp; <small id=activity27></small>',`<div class=console25 id=atlas27 data-card="${viewed||''}"><div class=modes>
  ${btn('Chat',"assistant()",tab==='chat'?'sel':'')}<button id=count27 class="${tab==='queue'?'sel':''}" onclick="assistant('queue')"></button>
- ${btn('Commands',"assistant('controls')",tab==='controls'?'sel':'')}${btn('Answers','Atlas317.library()')}${btn('Voice setup','voicePanel()')}<button id=mic class=on onclick="talk(!cp.recordingMic&&(cp.busy||cp.speaking)?{op:'ask',text:'stop response'}:{op:'mic',on:!cp.recordingMic})"></button></div>
+ ${btn('Commands',"assistant('controls')",tab==='controls'?'sel':'')}${btn('Answers','Atlas317.library()')}${(remote39?'':btn('Settings','atlasSettings318()'))}<button id=mic class=on onclick="talk(!cp.recordingMic&&(cp.busy||cp.speaking)?{op:'ask',text:'stop response'}:{op:'mic',on:!cp.recordingMic})"></button></div>
  <div id=cpLine hidden></div><div id=action class=modes></div>${body}
  <div class=modes style="margin-top:10px"><input id=query27 maxlength=500 placeholder="Ask Atlas or say ‘remember that …’" onkeydown="if(event.key==='Enter')send27()">${btn('Send','send27()','on')}</div>
- <div class=modes><small id=cost27></small><button id=forgetCount onclick="forget27()">Forget</button></div></div>`)
+ <div class=modes><small id=cost27></small></div></div>`)
  copilotTick(cp)
 }
 function send27(){
@@ -1551,42 +1496,16 @@ function send27(){
  if(!$('#thread27'))assistant()
  ask27(t)
 }
-function forget27(){
- pop('CLEAR MEMORY?', '<p>Erase the conversation, recent answers, pins and saved preferences on this PC? Queued instructions remain active.</p><div class=modes>'+btn('Back','assistant()')+btn('Erase memory',"talk({op:'forget'},()=>assistant())",'danger')+'</div>')
+async function atlasSettings318(section='overview'){
+ if(remote39||preview311)return say('Open Atlas settings in the local Control Center.')
+ if(editing39&&window.parent!==window&&typeof window.parent.go==='function'){
+  window.parent.document.querySelector('dialog').close()
+  return window.parent.go(({overview:5,audio:13,alerts:16,memory:17})[section])
+ }
+ try{
+  if(!await request25('center',{op:'open',atlas:section}))say('Open Control Center → Atlas.')
+ }catch{say('Open Control Center → Atlas.')}
 }
-function wakeStatus(c){
- const label=$('#wakeInfo')
- if(!label)return
- const testing=c.wakeTest>0
- $('#wakeSwitch').textContent=c.wake&&!testing?'Open mic · on':'Open mic · off'
- $('#wakeSwitch').disabled=testing
- $('#wakeSwitch').className=c.wake&&!testing?'danger':''
- $('#wakeCheck').textContent=testing?'Stop test':'Test wake word'
- $('#wakeCheck').disabled=c.wake&&!testing
- label.textContent=c.wakeError||c.input.error||(testing?(c.awake?'Say “Atlas” once · '+c.wakeTest+' s · local only':'Loading local test…'):c.wake?(c.awake?'Ready · say Atlas, wait for beep':'Loading wake engine…'):c.wakeResult||c.error||'Wake word · Atlas')
-}
-modal.addEventListener('close',()=>{if(cp.wakeTest)talk({op:'wakeTest',on:false})})
-function wake27(){
- if(cp.wake)return changeVoice('wake',false)
- if(cp.provider==='off')return say('Enable Atlas in Control Center first')
- pop('OPEN MICROPHONE', '<p>The local Atlas detector listens for “Atlas”. Pause for the beep, then speak one request. With OpenAI selected, the clip after the beep goes to OpenAI. False wake-ups can capture nearby speech. Enabling this saves your choice and restarts listening on future launches. Use a headset. Confirm ship actions by push-to-talk or touch.</p><div class=modes>'+btn('Back','voicePanel()')+btn('Enable open mic',"changeVoice('wake',true)",'danger')+'</div>')
-}
-function leaveSpeech(){if(cp.wakeTest)talk({op:'wakeTest',on:false},()=>assistant());else assistant()}
-function voicePanel(){
- let c=cp
- let defaults=c.autoLimit?0:c.limit
- pop('COPILOT  /  SPEECH & ALERTS',`<div class=console25>
- <div class=modes>${btn(c.speak?'Speech on':'Speech off',"changeVoice('speak',!cp.speak)",c.speak?'on':'')}${btn('Test voice',"talk({op:'speak'})")}</div>
- <p>Hold ${esc(opt().bind.label)} or tap Speak twice. OpenAI receives submitted audio, requests, recent dialogue, notes and selected telemetry. ${c.available?'Key loaded.':'Add your API key in Control Center → Atlas.'}</p>
- <div class=modes><button id=wakeSwitch onclick="wake27()">Open mic · off</button><button class=sel id=wakeCheck onclick="talk({op:'wakeTest',on:!cp.wakeTest})">Test wake word</button>${c.cloudVoice?btn(c.cloudVoice==='marin'?'Marin · AI':'Cedar · AI',"say('Select a voice in Control Center')",'on'):btn(c.neural?'Neural · AI voice':'Windows voice',c.ready?"changeVoice('neural',!cp.neural)":"say('Run Install-Voice.cmd first')",c.neural?'on':'')}<button class=sel onclick="micSetup()">Microphone input</button></div>
- <div class=modes><button onclick="ptt28()">Push to talk</button><button onclick="alerts28()">Alerts</button>${Object.keys(c.groups).map(k=>btn(k+" "+(c.groups[k]?'on':'off'),"changeVoice('"+k+"',!cp.groups."+k+")",c.groups[k]?'on':'')).join('')}</div>
- <div class=modes style="margin-top:12px"><select onchange="changeVoice('voice',+this.value)">${c.names.map((n,i)=>'<option value="'+i+'" '+(i===c.voice?'selected':'')+'>'+esc(n)+'</option>').join('')||'<option>System voice</option>'}</select><small id=wakeInfo style="max-width:55%;letter-spacing:.5px;overflow-wrap:anywhere"></small></div>
- ${[['volume','Volume',c.volume,100,0,1,'%'],['rate','Voice speed',c.rate,5,-5,1,''],['limit','Soft landing',defaults,10,0,.5,' m/s']].map(([k,s,v,m,a,d,u])=>slide(s,k,v,a,m,d,u,'void 0').replace('oninput=',"onchange=\"changeVoice('"+k+"',+this.value)\" oninput=")).join('')}
- <div class=modes><small><span id=voiceInput></span></small>${btn('Back to Atlas','leaveSpeech()','on')}</div></div>`)
- wakeStatus(c)
-}
-
-
 const clock25=t=>Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0')
 let rev25,metric25='speed',reviewSeq=0
 async function book(doToggle=false,remove=null,offset=0){
@@ -1862,7 +1781,7 @@ function number28(name,k,min,max,unit=''){
 }
 function dashboard28(){
  let o=opt()
- pop('FLIGHT DECK　/　PREFERENCES','<div class=panel28><p>Permanent status bar · left to right</p><div class=modes>'+o.bar.map((v,i)=>select28(fields28,v,"let a=opt().bar.slice();a["+i+"]=this.value;save28('bar',a)")).join('')+'</div><div class=modes>'+number28('Amber below','warning',1,100,'%')+btn('Damage & QT effects · '+(o.damage?'on':'off'),"save28('damage',!opt().damage,dashboard28)",o.damage?'on':'')+'</div><p>Ammo shows the lowest estimated remaining magazine percentage.</p><div class=modes>'+btn('Limits','limits30()')+btn('3D view','setup29()','sel')+btn('Weapons','tuning28()','sel')+btn('Atlas & PTT','ptt28()')+btn('Alerts','alerts28()')+btn('Settings','settings()')+'</div></div>')
+ pop('FLIGHT DECK　/　PREFERENCES','<div class=panel28><p>Permanent status bar · left to right</p><div class=modes>'+o.bar.map((v,i)=>select28(fields28,v,"let a=opt().bar.slice();a["+i+"]=this.value;save28('bar',a)")).join('')+'</div><div class=modes>'+number28('Amber below','warning',1,100,'%')+btn('Damage & QT effects · '+(o.damage?'on':'off'),"save28('damage',!opt().damage,dashboard28)",o.damage?'on':'')+'</div><p>Ammo shows the lowest estimated remaining magazine percentage.</p><div class=modes>'+btn('Limits','limits30()')+btn('3D view','setup29()','sel')+btn('Weapons','tuning28()','sel')+btn('Atlas settings','atlasSettings318()')+btn('Settings','settings()')+'</div></div>')
 }
 function tuning28(){
  let o=opt(),rs=model.combat.rows
@@ -1873,8 +1792,6 @@ function signalName292(){return model.hasFeedback?'GUNFIRE':'NO GUNFIRE FEED'}
 function graphUpdate28(){
  let e=$('#graph28'),c=model.combat
  if(e&&modal.open&&c)e.innerHTML=trace28()+row(signalName292()+' / EST. PULSES',model.hasFeedback?'Angular '+pct(c.axis[0])+'　 Linear '+pct(c.axis[1]):'Force feedback unavailable')
- let a=$('#ptt28')
- if(a&&modal.open)a.textContent=opt().bind.label+'　'+(cp.ptt||'')
 }
 async function export28(){
  try{say('Saved '+await request25('combat',{key:'trace'})+' in the Vector folder')}catch{say('Unable to save trace')}
@@ -1893,37 +1810,6 @@ async function catalog28(){
  let db=await request25('combat',{key:'catalog'})
  pop('5.0 LIVE　/　CHOOSE PROFILE','<p>Match '+esc(editGun28.name)+' to a local weapon. Saves immediately.</p><div class=groups>'+Object.entries(db).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([i,r])=>btn(esc(r.name)+' · S'+r.size+' · '+r.rpm+' RPM', "commit28('"+i+"')")).join('')+'</div>')
 }
-function alerts28(){
- let tags={prediction:'Estimates',g:'High G',down:'Shields down',shield:'Shields low',hull:'Hull damage',fuel:'Hydrogen',oxygen:'Oxygen',qt:'QT arrival',missile:'Missile',eng:'Engines',land:'Touchdown','GEAR UP':'Gear up','SINK RATE':'Sink rate','10':'10 m','20':'20 m','30':'30 m','40':'40 m','50':'50 m','100':'100 m','200':'200 m','500':'500 m'}
- pop('ATLAS　/　INDIVIDUAL CALLOUTS','<div class=panel28><div class=modes>'+number28('High G','g',1,25)+number28('Shields','shield',1,100,'%')+number28('Fuel & O₂','low',1,100,'%')+'</div><div class=tags28>'+Object.entries(tags).map(([k,v])=>btn(v+(opt().muted.includes(k)?' · off':''),"mute28('"+k+"')",opt().muted.includes(k)?'':'on')).join('')+'</div><p>Speech and category switches in Voice setup take priority.</p><div class=modes>'+btn('Voice setup','voicePanel()')+btn('Push to talk','ptt28()')+'</div></div>')
-}
-function mute28(k){let a=opt().muted;save28('muted',a.includes(k)?a.filter(x=>x!==k):a.concat(k),alerts28)}
-let devices28
-async function outputs28(){
- try{
- let d=devices28=await request25('copilot',{op:'outputs'})
- let html=['speaker','neuralDevice'].map((k,j)=>{
- let opts=j?d.neural:d.windows
- return '<p>'+(j?'Neural voice':'Windows speech')+'</p><select style="width:100%" onchange="talk({op:\'set\',key:\''+k+'\',value:devices28.'+(j?'neural':'windows')+'[this.selectedIndex-1]||\'\'})"><option>System default</option>'+opts.map(v=>'<option '+(v===d[k]?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'
- }).join('')
- pop('ATLAS　/　AUDIO OUTPUT','<div class=panel28>'+html+'<p>Use the default if your device changes. Test plays the active voice.</p><div class=modes>'+btn('Back','ptt28()')+btn('Test voice',"talk({op:'speak'})",'sel')+'</div></div>')
- }catch{say('Audio output list unavailable')}
-}
-function ptt28(){
- pop('ATLAS　/　PUSH TO TALK','<div class=panel28><p id=ptt28></p><div class=modes>'+btn('Keyboard','keyboard28()')+btn('HOTAS mic button',"talk({op:'capture',on:true})",'sel')+btn('Cancel capture',"talk({op:'capture',on:false})")+btn('Default F9',"bind28(120,'F9')")+'</div><p>Choose a spare button. Binding listens for 12 seconds. Release it before speaking.</p><div class=modes>'+number28('Wake confidence','confidence',50,99,'%')+'</div><p>Silent keeps captions. Lower confidence can cause false wakes. Test locally before enabling open mic.</p><div class=modes>'+btn('Microphone','micSetup()')+btn('Output','outputs28()')+btn('Alerts','alerts28()')+btn('Voice setup','voicePanel()','sel')+'</div></div>')
- graphUpdate28()
-}
-function bind28(key,label){talk({op:'capture',on:false},()=>save28('bind',{key,label},ptt28))}
-function keyboard28(){
- pop('ATLAS　/　KEYBOARD','<p id=key28>Select a key or press it in the browser.</p><div class=keypad28>'+[...Array.from({length:12},(_,i)=>112+i),...Array.from({length:26},(_,i)=>65+i),...Array.from({length:10},(_,i)=>48+i)].map(k=>{let s=k>=112?'F'+(k-111):String.fromCharCode(k);return btn(s,"bind28("+k+",'"+s+"')")}).join('')+'</div>')
-}
-window.addEventListener('keydown',e=>{
- if(!modal.open||!$('#key28')||e.repeat)return
- if(!/^(Key[A-Z]|Digit[0-9]|F([1-9]|1[0-2]))$/.test(e.code))return
- e.preventDefault();e.stopImmediatePropagation()
- bind28(e.keyCode,e.code.replace(/^(Key|Digit)/,''))
-},true)
-
 const aux31=location.hash.endsWith('!aux')||remote39&&location.hash==='#aux'
 const alt31=[[17,18,10],[6,18,17],[6,19,17],[6,14,16],[16,6,19],[17,6,14],[14,9,7],[14,9,7]]
 const defaults31=()=>aux31?alt31:defaults
@@ -2186,7 +2072,7 @@ function damage32(){
 function effects32(){
  const o=opt()
  const switcher=(k,name)=>btn(name+' · '+(o[k]?'ON':'OFF'),"save28('"+k+"',!opt()."+k+",effects32)",o[k]?'on':'')
- pop('DISPLAY　/　EFFECTS & JOURNEY','<div class=opts32>'+[['damage','Damage & QT'],['ripple','Shield waves'],['static','Interference'],['fade','Power fade'],['emergency','Emergency MFD'],['reduced','Reduce motion'],['night','Night mode'],['oled','OLED idle'],['wallet','Show balance'],['missionVoice','Atlas mission'],['adaptive','Adaptive altitude']].map(v=>switcher(...v)).join('')+'</div><p>Emergency instruments replace the first unpinned panel except Landing and Controls at the hull limit. OLED idle blanks the deck after two quiet minutes parked or disconnected. Tap once to wake.</p><p>UEC change starts when you enable the balance or join a session. The shared deck also shows the balance when enabled. Atlas mission cues use your Systems speech setting.</p><div class=modes>'+number28('Amber below','warning',1,100,'%')+'</div>')
+ pop('DISPLAY　/　EFFECTS & JOURNEY','<div class=opts32>'+[['damage','Damage & QT'],['ripple','Shield waves'],['static','Interference'],['fade','Power fade'],['emergency','Emergency MFD'],['reduced','Reduce motion'],['night','Night mode'],['oled','OLED idle'],['wallet','Show balance']].map(v=>switcher(...v)).join('')+'</div><p>Emergency instruments replace the first unpinned panel except Landing and Controls at the hull limit. OLED idle blanks the deck after two quiet minutes parked or disconnected. Tap once to wake.</p><p>UEC change starts when you enable the balance or join a session. The shared deck also shows the balance when enabled.</p><div class=modes>'+number28('Amber below','warning',1,100,'%')+'</div>')
 }
 async function fleet32(){
  const ticket=++reviewSeq
@@ -2267,7 +2153,7 @@ function category32(k){
  const menus=[
   [['Widgets','studio31()'],['Status bar','bar31()'],['Profile','config()'],['Limits','limits30()'],['Preferences','dashboard28()']],
   [['Vibration','motors()'],['Devices','grip32()'],['3D view','setup29()'],['Link status','healthPanel32()'],['Diagnostics','diagnostics()']],
-  [['Atlas','assistant()'],['Voice','voicePanel()'],['Alerts','alerts28()'],['Black box','book()'],['Fleet','fleet32()']],
+  [['Atlas','assistant()'],['Atlas settings','atlasSettings318()'],['Black box','book()'],['Fleet','fleet32()']],
   [['Effects','effects32()'],['Display','display31()'],['Detection','info()'],['Weapons','tuning28()'],['Backup','backup32()']]
  ]
  return '<div class="tabs32 modes">'+['Layout','Hardware','Atlas & logs','System'].map((s,i)=>btn(s,"toolTab32("+i+")",i===k?'sel':'')).join('')+'</div><div class=links31>'+menus[k].map(([s,f])=>btn(s,f)).join('')+'</div>'

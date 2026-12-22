@@ -1,5 +1,29 @@
 # Vector Live • project handoff
 
+## Continue on another Windows PC
+
+The 3.18.8 source and [Windows preview](https://github.com/Kaden-Birch/Vector-Live/releases/tag/v3.18.8) are the handoff baseline. Install the EXE to use the app. For development, clone the repository separately and open its root in Codex.
+
+```powershell
+git clone https://github.com/Kaden-Birch/Vector-Live.git
+Set-Location Vector-Live
+git status -sb
+```
+
+Read AGENTS.md and the [3.19 roadmap](docs/ATLAS-ROADMAP.md#319--uex-trading-and-session-continuity). Follow [windows/BUILD.md](windows/BUILD.md) to recreate the Python environment and run the isolated suite with Node. The first build can download its locked dependencies. The optional tokenizer is only needed for the extra cost analysis. Start with replay before connecting a game or hardware.
+
+Local checks passed for the 44 regression scripts, staged upgrade and rollback, desktop and tablet Atlas settings, and the no-key setup path. Live provider quality, speech latency and physical hardware still require pilot testing. Begin 3.19 with the reliability work once authorized. Keep the ten UEX tools and local route calculation as the baseline for the public API expansion.
+
+Profiles, game telemetry credentials, OpenAI keys, notes, recordings and local voice models are outside Git. Reconfigure the game connection and Atlas key on the new PC. See [privacy and backups](docs/PRIVACY.md) before transferring personal settings privately. The 3.18.8 publication authorization applies only to this preview.
+
+## 3.19 · planning update
+
+The owner moved the proposed public UEX trading features into 3.19 alongside persistent memory and session continuity. See the [revised roadmap](docs/ATLAS-ROADMAP.md#319--uex-trading-and-session-continuity) for proposed phases and release boundaries. Compare UEX recommendations with Vector’s existing local calculation. No UEX account features or submissions. Implementation has not started.
+
+## 3.18.8 · Atlas settings preview
+
+Atlas configuration now lives in the local Control Center. Overview combines silent output and speech into one switch. Enabling speech from legacy Silent mode returns to Professional. Audio & controls, Alerts and Memory & queue use the existing local preferences and endpoints, plus a local-only saved note view. The cockpit opens the relevant dashboard page. The setup guide retains microphone setup and LAN permissions remain tied to the existing sharing flow. No profile migration.
+
 ## 3.18.7 · Atlas speech refinements
 
 Cedar is the default on enabled profiles with a key and no earlier explicit selection. Legacy device-only saves with an empty cloudVoice qualify. Existing Windows, Lessac and Marin choices remain available. Progress and routine reminders or advisories can incur paid speech usage. Replay remains visible while spoken answers omit the label. Critical alerts and command confirmations remain local. See [streaming speech](docs/ATLAS-RESPONSE.md) and [privacy](docs/PRIVACY.md). This supersedes the 3.18.6 timing targets. Verify live speech, paid usage and device routing in the pilot environment. No public release authorized.

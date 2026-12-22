@@ -27,8 +27,8 @@ function editor(name){
 $('#close').onclick=()=>$('dialog').close()
 $('dialog').onclose=()=>$('#embed').replaceChildren()
 page.onclick=e=>{if(e.target.dataset.edit)editor(e.target.dataset.edit)}
-const sections312=[['Launch',replay?[0,10,8]:[0,10,8,14]],['Dashboard',[1,2]],['Flight',[4,12]],['Haptics',[3]],['Atlas',[5]],['Hardware',[6,13]],['Telemetry',[11,7]],['System',[9,15]]]
-const labels312={0:'Displays',1:'Studio',4:'Planning & history',7:'Raw fields',10:'Game connection',11:'Active signals',6:'Devices',13:'Atlas audio',14:'Setup guide',9:'Overview',15:'Updates'}
+const sections312=[['Launch',replay?[0,10,8]:[0,10,8,14]],['Dashboard',[1,2]],['Flight',[4,12]],['Haptics',[3]],['Atlas',[5,13,16,17]],['Hardware',[6]],['Telemetry',[11,7]],['System',[9,15]]]
+const labels312={0:'Displays',1:'Studio',4:'Planning & history',7:'Raw fields',10:'Game connection',11:'Active signals',6:'Devices',5:'Overview',13:'Audio & controls',16:'Alerts',17:'Memory & queue',14:'Setup guide',9:'Overview',15:'Updates'}
 $('nav').innerHTML=sections312.map(([s])=>'<button>'+s+'</button>').join('')
 all('nav button').forEach((b,i)=>b.onclick=()=>go(sections312[i][1][0]))
 function graph(rows,color='#6ceac9',fixed=false){
@@ -44,6 +44,7 @@ function go(i){
  if(!d)return
  if(tab===1&&window.unsaved311?.()&&!confirm('Discard unapplied changes to this dashboard?'))return
  window.unsaved311=null;window.studioPreview311=null
+ if(tab===13&&i!==13)AtlasSettings.leave()
  tab=i;id=d.profile.id;const p=d.profile.prefs,o=d.combat.options
  const group=sections312.findIndex(([,ids])=>ids.includes(i)),[heading,ids]=sections312[group]
  $('h1').textContent=heading;all('nav button').forEach((b,j)=>b.classList.toggle('active',group===j))
@@ -83,39 +84,9 @@ function go(i){
     try{launch39=await call('launcher',{op:'director',plan});toast('Flight Director defaults saved')}catch{toast('Check the values and angles')}
   })
  }
- if(i===5){
-  const assistance=['Off','Display','Display and voice']
-  const styles=['Professional','Military','Casual','Minimal','Silent']
-  page.innerHTML='<article><h2>Atlas copilot</h2><label>Conversation style'+select('style',styles,o.style)+'</label><label>Proactive assistance'+select('assistance',assistance,o.assistance)+'</label><p>Optional MFD alerts for objectives, deadlines and pilot monitors. Manage these under Atlas → Plan on your local display. Existing alarms stay independent.</p><div id=atlas class=three></div>'+buttons('Voice','Suit alerts','Memory & queue')+'</article>'
-  page.insertAdjacentHTML('afterbegin',`<article><h2>OpenAI access</h2><b id=keyStatus></b>
-  <label>OpenAI API key<input id=secret type=password maxlength=1024 autocomplete=new-password autocapitalize=off spellcheck=false placeholder="Paste a new API key"></label>
-  <section><button id=storeKey class=primary>Save key</button><button id=saveKey>Save & enable OpenAI</button><button id=sessionKey>Enable this session</button><button id=removeKey>Remove key</button></section>
-  <p id=keyNote role=status></p>
-  <p>Atlas requires a key. Save key keeps Atlas off until you enable it. Saving encrypts the key for this Windows account. Session use leaves any saved key unchanged. Removal clears both. Saving or switching keys stops open mic.</p>
-  <p>OpenAI usage may incur charges. Atlas sends submitted audio, questions, recent dialogue, saved notes and selected game readings to OpenAI. It may request additional local reports. Push to talk is the default. If you enable open mic in Voice, listening resumes on future launches.</p>
-  <section><button id=cloud>Enable Atlas</button><button id=micoff>Disable Atlas</button><b id=ai311></b></section></article>`)
-  const input=$('#secret'),note=$('#keyNote')
-  let changing=false
-  async function credential(action){
-   if(changing)return
-   if(action==='remove'&&!confirm('Remove the saved and active Atlas key? This does not revoke the key at OpenAI.'))return
-   const value=action==='remove'?'':input.value.trim()
-   input.value=''
-   changing=true
-   try{
-    const r=await call('atlas-key',{action,value})
-    const errors={busy:'Finish the current Atlas request first.',format:'Check your API key and try again.',storage:'Could not update Windows key storage. Try session use.',preference:'Key changed. Could not save the speech preference.'}
-    note.textContent=r.ok?(action==='store'?'Key saved. OpenAI off.':action==='remove'?'Key cleared. Atlas disabled.':'OpenAI enabled. Key not yet verified by OpenAI.'):(errors[r.error]||'Unable to change key.')
-   }finally{changing=false}
-  }
-  bind('storeKey',()=>credential('store'));bind('saveKey',()=>credential('save'));bind('sessionKey',()=>credential('session'));bind('removeKey',()=>credential('remove'))
-  for(const [button,value] of [['cloud','openai'],['micoff','off']])bind(button,async()=>{await call('copilot',{op:'set',key:'provider',value});note.textContent='Atlas setting updated.'})
-  $('#assistance').onchange=async()=>{await call('combat',{key:'assistance',value:assistance[+$('#assistance').value]});toast('Atlas assistance saved')}
-  $('#style').onchange=async()=>{await call('combat',{key:'style',value:styles[+$('#style').value]});toast('Atlas preference saved')}
- }
- if(i===13)audio314()
- if(i===6)page.innerHTML='<article><h2>Touch input</h2><div id=devices class=three></div>'+buttons('Touch report')+'</article><article><h2>Device status</h2><div id=connected class=grid></div><section><button id=goMotors>Haptics</button><button id=goVoice>Atlas audio</button></section></article>'
- if(i===6){bind('goMotors',()=>go(3));bind('goVoice',()=>go(13))}
+ if([5,13,16,17].includes(i))AtlasSettings.show(i)
+ if(i===6)page.innerHTML='<article><h2>Touch input</h2><div id=devices class=three></div>'+buttons('Touch report')+'</article><article><h2>Device status</h2><div id=connected class=grid></div><section><button id=goMotors>Haptics</button></section></article>'
+ if(i===6)bind('goMotors',()=>go(3))
 
  if(i===7){
   page.innerHTML='<article><input id=filter placeholder="Filter telemetry fields" style="width:100%"><h2 id=metric></h2><div id=graph></div><p>Choose a numeric row to graph its recent readings.</p><table></table></article>'
@@ -230,11 +201,11 @@ function grips39(target=page){
  bind('scan39',()=>call('motors',{op:'scan'}))
  bind('enable39',()=>set(true));bind('stop39',()=>set(false))
 }
-async function network(op='status'){
+async function network(op='status',target=page){
  const v=await call('center',{op,...(op==='start'?{ip:$('#ip').selectedOptions[0]?.textContent,port:+$('#port').value,controls:$('#commands').checked,atlas:$('#shareAtlas').checked}:{})})
- if(tab!==8)return
+ if(target===page?tab!==8:!target.isConnected)return
  lastHost39=0
- page.innerHTML=`<article><h2>Browser flight deck</h2>
+ target.innerHTML=`<article><h2>Browser flight deck</h2>
  <p>Use 127.0.0.1 for another tab on this PC. For an iPad, stop the current listener and select the PC address on your private network. Your selection restarts with Vector. Use #aux, #tablet1 or #tablet2 after the trailing slash for independent presets.</p>
  <p class=warn>There is no login. Anyone who can reach this port can view telemetry and use enabled controls. Shared Atlas includes the PC microphone, chat, queue and billable requests. Use a trusted network only.</p>
  ${v.host?'<a target=_blank id=address rel=noopener href="http://'+v.host+'/">http://'+v.host+'/</a><p>'+(v.controls?'Control access':'Read only')+' · Atlas '+(v.atlas?'on':'off')+' · 20 Hz target</p><button id=stop>Stop and change settings</button>':
@@ -249,10 +220,10 @@ async function network(op='status'){
   $('#commands').onchange=()=>{if(!$('#commands').checked)$('#shareAtlas').checked=false}
   $('#shareAtlas').onchange=()=>{if($('#shareAtlas').checked)$('#commands').checked=true}
  }
- if(v.host)bind('stop',()=>network('stop'));else bind('start',()=>{
+ if(v.host)bind('stop',()=>network('stop',target));else bind('start',()=>{
   const target=$('#ip').selectedOptions[0]?.textContent
   if(target!=='127.0.0.1'&&!confirm('Share the live dashboard at '+target+' without a password? Anyone who can reach this address can view it'+($('#commands').checked?' and use enabled controls':'')+($('#shareAtlas').checked?', including Atlas and potentially paid requests':'')+'.'))return
-  network('start').catch(()=>toast('Cannot start. Check IP and available port.'))
+  network('start',target).catch(()=>toast('Cannot start. Check IP and available port.'))
  })
 }
 function flight(){
@@ -319,16 +290,7 @@ function update(){
   $('#meter314').textContent=mic.test?'Stop test · '+mic.test+' s':c.wake?'Open mic active':'Test for 15 s'
   $('#meter314').disabled=!!(c.wake||c.recordingMic||c.busy)
  }
- if($('#voice317')){
-  const choice=$('#voice317')
-  choice.disabled=!!(c.recordingMic||c.busy)
-  choice.options[1].textContent=c.neuralName||'Local neural voice'
-  choice.options[1].disabled=!c.ready
-  for(const option of [choice.options[2],choice.options[3]])option.disabled=!c.atlasEnabled
-  choice.selectedIndex=c.cloudVoice==='marin'?2:c.cloudVoice==='cedar'?3:c.ready&&c.neural?1:0
-  $('#voiceInfo317').textContent=c.cloudVoice?(c.voiceNotice||(!c.atlasEnabled?'Enable Atlas to use this voice.':'Answers, progress, reminders and advisories use this voice. Urgent warnings stay local.')):c.ready?'Local speech · Adjust rate and volume in Voice settings.':'Install-Voice.cmd adds a local neural voice.'
-
- }
+ AtlasSettings.sync(c,d.combat.options)
  if($('#hoststate')){
   $('#hoststate').textContent=launch39.notice||launch39.network||(launch39.running?.length?'Running on '+launch39.running.join(' + '):'Native display stopped')
   $('#stopDeck').disabled=!launch39.running?.length
@@ -339,17 +301,6 @@ function update(){
 
  if($('#meters'))$('#meters').innerHTML=m.output.map((v,i)=>'<small>'+['Stick','Throttle L','Throttle R'][i]+'　'+n(v/2.55,'%',0)+'　 /　 Sent '+n(m.sent[i]/2.55,'%',0)+'</small><div class=bar><div style="width:'+v/2.55+'%"></div></div>').join('')
  if($('#active')){$('#active').textContent=(m.active.join(' · ')||'Idle')+' '+(m.face||'');$('#motorGraph').innerHTML=graph(history.map(r=>Math.max(...r.slice(1))/255),'#ffc579',true)}
- if($('#keyStatus')){
-  const k=c.credential
-  $('#keyStatus').textContent=({none:'No API key loaded',unreadable:'Cannot open saved key. Replace or remove it.',saved:'Saved for this Windows account',session:'Session key active',environment:'Loaded from OPENAI_API_KEY'})[k.source]
-  $('#storeKey').disabled=$('#saveKey').disabled=!k.canSave
-  $('#removeKey').disabled=!k.stored&&!c.available
-  $('#ai311').textContent=c.available&&c.provider==='openai'?'OpenAI enabled':'OpenAI off'
-  $('#cloud').disabled=!c.available||c.provider==='openai'
-  $('#micoff').disabled=c.provider==='off'
- }
- if($('#assistance'))$('#assistance').disabled=!c.atlasEnabled
- if($('#atlas'))$('#atlas').innerHTML=stat('Atlas',c.atlasEnabled?'Enabled':'Disabled')+stat('Saved notes',c.notes)+stat('Queued tasks',c.jobs.length)
  if($('#devices')){
   $('#devices').innerHTML=t.taps!=null?stat('Native touches',t.taps)+stat('Mouse copies filtered',t.promoted)+stat('Focus',t.focus):'<p>Launch the native dashboard to see touch activity.</p>'
   if(d.panelStats?.length)$('#devices').innerHTML=d.panelStats.map((v,i)=>stat('Display '+(i+1)+' · touches',v.taps)+stat('Mouse copies filtered',v.promoted)+stat('Focus',v.error||v.focus)).join('')
@@ -392,7 +343,7 @@ async function audio314(target=page){
  const card=$('#audio314')
  const cp=body=>call('copilot',body)
  try{
-  const [inputs,outputs]=await Promise.all([cp({op:'inputs'}),cp({op:'outputs'})])
+  const [inputs,outputs]=await Promise.all([cp({op:'inputs'}),target===page?cp({op:'outputs'}):null])
   if(!card.isConnected)return
   const list=inputs.items
   const selected=list.findIndex(x=>JSON.stringify(x.choice)===JSON.stringify(inputs.choice))
@@ -401,10 +352,11 @@ async function audio314(target=page){
   if(missing)micNames.push('Missing · '+(inputs.choice[1]||'Saved microphone'))
   card.innerHTML='<h2>Microphone</h2><div class=grid><label>Input device'+select('mic314',micNames,missing?micNames.at(-1):micNames[selected+1])+'</label><label>Channel<select id=channel314></select></label></div>'+
    '<section><button class=primary id=applyMic314>Save input</button><button id=meter314>Test for 15 s</button><button id=rescan314>Refresh devices</button></section>'+
-   '<meter id=db314 min="-90" max="0" low="-50" high="-3" optimum="-15" value="-90" style="width:100%;height:22px"></meter><p id=micInfo314></p><p>The meter stays local. Saving an input turns off open mic. Re-enable it under Atlas → Voice.</p>'
+   '<meter id=db314 min="-90" max="0" low="-50" high="-3" optimum="-15" value="-90" style="width:100%;height:22px"></meter><p id=micInfo314></p><p>The meter is local. Saving a microphone turns off open mic.</p>'
   const mic=$('#mic314'),channel=$('#channel314')
   function channels(saved){
    const count=list[+mic.value-1]?.channels||1
+   channel.parentElement.hidden=count===1
    channel.replaceChildren(...Array.from({length:count},(_,i)=>new Option(String(i+1),String(i+1),false,i+1===saved)))
    $('#applyMic314').disabled=+mic.value>list.length
   }
@@ -414,25 +366,14 @@ async function audio314(target=page){
    toast('Microphone saved. Open mic is off.')
   })
   bind('meter314',async()=>{const m=await cp({op:'meter',on:!d.copilot.input.test});if(m.error)toast(m.error)})
-  bind('rescan314',()=>audio314(target))
+  bind('rescan314',()=>target===page?go(13):audio314(target))
   const group=(key,title,items)=>{
    const names=['Windows default',...items]
    if(outputs[key]&&!items.includes(outputs[key]))names.push('Missing · '+outputs[key])
    return '<label>'+title+select(key,names,names[outputs[key]&&!items.includes(outputs[key])?names.length-1:items.indexOf(outputs[key])+1])+'</label>'
   }
-  card.insertAdjacentHTML('afterend','<article><h2>Voice output</h2><label>Active voice<select id=voice317 disabled><option>Windows speech</option><option>Local neural voice</option><option>Marin · OpenAI</option><option>Cedar · OpenAI (default)</option></select></label><p>Cedar is the default for enabled Atlas. OpenAI speech sends spoken text and incurs charges, including voice tests. Choose Windows or Lessac for local output.</p><p id=voiceInfo317></p><div class=grid>'+group('speaker','Windows speech',outputs.windows)+group('neuralDevice','Neural / OpenAI',outputs.neural)+'</div><section><button id=say314>Test current voice</button><button data-edit="Voice">Voice settings ↗</button></section><p>Output changes save immediately. Test uses the active voice and speech settings.</p></article>')
-  for(const [key,names] of [['speaker',outputs.windows],['neuralDevice',outputs.neural]]){
-   const node=$('#'+key)
-   if(node.options.length>names.length+1)node.options[names.length+1].disabled=true
-   node.onchange=async()=>{await cp({op:'set',key,value:names[+node.value-1]||''});toast('Voice output saved')}
-  }
-  $('#voice317').onchange=async e=>{
-   const index=e.target.selectedIndex
-   try{await cp({op:'set',key:index<2?'neural':'cloudVoice',value:index<2?index===1:index===2?'marin':'cedar'});toast('Voice saved')}
-   catch{toast('Voice unavailable. Check installation and restart Vector.')}
-  }
-  bind('say314',async()=>{if(!d.copilot.speak||d.combat.options.style==='Silent')return toast('Enable speech and choose a non-silent style in Atlas.');await cp({op:'speak'})})
- }catch{if(card.isConnected)card.innerHTML='<p>Could not read audio devices. Check your audio drivers.</p><button id=rescan314>Retry</button>';if(card.isConnected)bind('rescan314',()=>audio314(target))}
+  if(target===page)AtlasSettings.outputs(card,group,outputs)
+ }catch{if(card.isConnected)card.innerHTML='<p>Could not read audio devices. Check your audio drivers.</p><button id=rescan314>Retry</button>';if(card.isConnected)bind('rescan314',()=>target===page?go(13):audio314(target))}
 }
 async function support314(){
  const info=await call('support-report')
@@ -468,7 +409,7 @@ async function poll(){
     if(tab===14&&step315===1)guide315(1)
    }
   }
-  if(tab<0)go(!replay&&launch39.setup==='new'&&!launch39.recovery?14:0);else update()
+  if(tab<0)go(AtlasSettings.start()??(!replay&&launch39.setup==='new'&&!launch39.recovery?14:0));else update()
   if(tab===7){
    const o=await call('diagnostics')
    if(tab===7){
