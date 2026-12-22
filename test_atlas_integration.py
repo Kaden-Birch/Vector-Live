@@ -85,9 +85,16 @@ def check(home, staged):
     x = packet['ship']['flight']['instruments']
     x.update(speed=135,hydrogen_fuel=.8,quantum_fuel=.6)
     def frame(sequence):
+        # Python 3.12 on Windows can reuse a monotonic timestamp for many
+        # milliseconds. A reconnect needs a distinct sample, even on a fast VM.
+        deadline = time.perf_counter()+1
+        while time.monotonic() == cp.lastFrame:
+            assert time.perf_counter() < deadline, 'Replay clock did not advance'
+            time.sleep(.001)
         client.publish(dict(packet,seq=str(sequence)),(None,set(client.actions)))
         cp.snapshot()
         cp.step()
+        assert cp.valid and cp.lastSeq == str(sequence), 'Fresh replay frame was not accepted'
     with patch.object(copilot,'Voice'), patch.object(threading.Thread,'start'), patch('atlas_key.AtlasKey'):
         cp = copilot.Cockpit(client,None,True)
     cp.voice.talking = cp.voice.neural.playing = False
@@ -110,7 +117,6 @@ def check(home, staged):
         ask('Fuel and shields')
         report = cp.cards.recent[0]['id']
         cp.settings(dict(op='pinAnswer',id=report,on=True))
-        time.sleep(.025)
         frame2 = dict(packet['ship']['flight']['instruments'],hydrogen_fuel=.55,quantum_fuel=.1)
         packet['ship']['flight']['instruments'] = frame2
         cp.prefs.data['assistance']='Display'
@@ -122,7 +128,6 @@ def check(home, staged):
         assert cp.settings(dict(op='activity'))['step']['done']==1
         for i in range(40):
             if i%10==0:
-                time.sleep(.022)
                 frame(i+3)
             assert '135 metres' in ask('How fast are we going?')
         assert len(cp.cards.recent)==40 and len(cp.workspace.turns)<=12
