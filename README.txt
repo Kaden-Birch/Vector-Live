@@ -1,7 +1,51 @@
-VECTOR LIVE 3.16.0    /    WINDOWS DESKTOP PREVIEW
+VECTOR LIVE 3.17.7    /    WINDOWS DESKTOP PREVIEW
 
 Read BEFORE-INSTALL.txt before starting. For help, see TROUBLESHOOTING.md.
 See RELEASE-REVIEW.md and DEPENDENCIES.md before considering distribution.
+
+ATLAS WORKING MEMORY
+
+On this PC, open a recent Atlas gauge report under Answers. Compare now
+measures changes since the snapshot. Refresh makes a new report.
+Try "Which is lowest?", "Explain this card" and "Resume checklist".
+Resume in chat returns to the active checklist or a recent report.
+Atlas keeps references to up to 12 local reports and checklists for ten
+minutes. Changing ship or seat, losing telemetry or using Forget clears
+these references. Saved pins remain text. No desktop capture is used.
+
+ATLAS ACTIVITY
+
+On the local Atlas MFD, open Activity for your tracked contract, current
+manual checklist and recent events. Ask "What's next?" or "Catch me up".
+Control Center > Atlas > Proactive assistance defaults to Off. Choose
+Display or Display and voice to enable advisory updates. Pause 10 min
+affects only these updates. Existing flight alarms remain independent.
+Session activity clears on restart or Forget. No cloud planner is needed.
+
+ATLAS DISPLAY CARDS
+
+Open Atlas > Answers > New card, or ask for "Fuel and shields",
+"Preflight checklist" or "Approach checklist". Gauge comparisons and
+estimates are snapshots. Ask again to refresh. Readout shows the text.
+Checklist taps are manual marks shared with authorized Atlas displays.
+They never operate the ship. Progress stays in session history only.
+Pinned reports save the original text locally.
+
+ATLAS CONVERSATION
+
+Try "Fuel and shields", then "What about oxygen?" or "Check again".
+For estimates, ask "How did you calculate that?" within 45 seconds.
+Use Stop response in the conversation panel or press push-to-talk to
+interrupt. A cloud request already sent may still incur a charge.
+Voice style changes spoken phrasing. Silent keeps captions.
+
+ATLAS LOCAL REPORTS
+
+Try "Brief me", "Fuel and shields", "What is my objective?",
+"When do we arrive?" or "How long until touchdown?" by text or push-to-talk.
+Reports use available game telemetry. Descent assumes a steady vertical speed.
+Stopping time and distance require braking data and assume constant braking.
+These estimates are advisory. You retain control.
 
 SETUP GUIDE
 
@@ -26,10 +70,10 @@ installer instructions apply only to the separate private Windows preview.
 
 1. Exit old copies via the tray. Back up %LOCALAPPDATA%\Vector Live
    and your portable folder with Vector closed.
-   Run VectorLiveSetup-3.16.0-x64.exe and launch Vector Live 3.16.0 from Start.
+   Run VectorLiveSetup-3.17.7-x64.exe and launch Vector Live 3.17.7 from Start.
    This is an unsigned private test build. No separate Python is needed.
    An existing installed profile is reused automatically. Versions share
-   the same data. Launch one at a time. Uninstalling 3.16.0 leaves earlier apps intact.
+   the same data. Launch one at a time. Uninstalling 3.17.7 leaves earlier apps intact.
    Without an installed profile, select Yes and choose the folder with Start.cmd
    to copy your settings, Windows-protected telemetry secret, flight history,
    Atlas notes, voice model and GLB files. Choose No for a fresh profile.
@@ -54,8 +98,8 @@ installer instructions apply only to the separate private Windows preview.
    using its original folder. Never run both versions at the same time.
 
    Portable source alternative only: use Python 3.12 or 3.13 x64 and Start.cmd.
-   The optional source patch applies to an extracted 3.14.0 folder only.
-   It does not install the standalone runtime. See windows/BUILD.md.
+   Starting from source does not install the standalone runtime.
+   See windows/BUILD.md in the source tree for packaging instructions.
 
 3. Launch > Game connection > enter the Star Citizen telemetry secret, choose whether
    to allow game commands and select Save and reconnect. Saved secrets
@@ -91,21 +135,28 @@ installer instructions apply only to the separate private Windows preview.
 
 UPDATES (INSTALLED WINDOWS BUILDS)
 
-Open System > Updates in the local Control Center. This development preview
-ships without trusted production keys, so checks are disabled. Replay,
-recovery sessions and portable copies cannot install updates. Existing
-3.15 installations without this panel need a manual first upgrade.
+Installed Windows copies check GitHub Releases on startup and every six
+hours. Stable is the default. Choose Beta or turn off automatic downloads
+in Control Center > System > Updates. Replay, recovery and portable copies
+skip automatic downloads. No GitHub account or signing certificate is needed.
 
-Once configured, Stable is the default. Beta is opt-in. Startup checks
-are optional and contact GitHub for public release metadata. A successful
-check suppresses startup checks for 24 hours. Manual checks are available.
-Read the verified notes, select Download, then Exit and install only after
-closing Star Citizen and backing up your profile. Each step is deliberate.
-The installer is interactive. A blocked install needs a new confirmation.
-Discard removes the selected download. Recheck and download again if you
-exit before installation. For recovery, use System > Updates > Backup and
-recovery or the Recover profile shortcut with Vector closed. Read
-TROUBLESHOOTING.md before opening an older build.
+Vector downloads newer Windows installers and checks the SHA-256 digest
+reported by GitHub. The EXE is unsigned. Choose Open download folder, back
+up the profile, close the game and exit Vector before running setup.
+Downloads are in %LOCALAPPDATA%\Vector Live\Data\Updates.
+Keep the previous version for recovery. See TROUBLESHOOTING.md.
+
+ATLAS DISPLAY
+
+Tap a dashboard page name and select Atlas. Pin across modes keeps the
+display in place. For a saved preset use Dashboard > Studio. Ask Atlas opens
+the existing chat. Answers searches questions and replies without a cloud call.
+Choose a result to keep it on the display. Latest returns to new answers.
+The timestamp marks when the answer was recorded. Read the separate strip
+for current alerts or the active quantum destination, distance and ETA.
+Pin answer saves a copy on this PC. Recent holds 40 reports this session.
+Up to 20 pins survive restarts. Forget also erases pinned answers.
+Replay uses separate pins. Shared tablets only see shared session chat.
 
 WINDOWS INTEGRATION
 
@@ -124,6 +175,13 @@ Enable quiet startup to skip the browser on manual launch. These options
 never control the ship or launch the game.
 
 Hardware > Atlas audio selects the mic, channel and Windows or neural output.
+For optional offline US English speech, run Install-Voice.cmd, restart Vector,
+and choose Lessac High in Hardware > Atlas audio. Try rate 0. Existing
+Lessac Medium installations keep working. Installing Lessac High leaves
+Medium on disk. Choose Windows voice to switch back to system speech.
+Atlas gives brief spoken feedback for slower requests when speech is on.
+Local Windows recognition prepares its command list during capture.
+Open mic stays optional. Only select OpenAI for cloud transcription and chat.
 The 15-second meter is local. Saving a microphone turns off open mic. Use
 Atlas > Voice to enable it again. If a reconnected device still does not
 appear after Refresh devices, restart Vector to refresh Windows audio.

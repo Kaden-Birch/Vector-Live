@@ -1,4 +1,4 @@
-VECTOR LIVE 3.15   |   PRIVATE WINDOWS PREVIEW
+VECTOR LIVE 3.17   |   PRIVATE WINDOWS PREVIEW
 
 Vector is an independent, unofficial Star Citizen companion. RSI and Cloud Imperium Games do not endorse or support it.
 
@@ -11,6 +11,9 @@ Sharing and voice
 LAN access has no login or transport encryption. Anyone who can reach the enabled port can see the dashboard, including wallet data if visible, and use enabled controls. Sharing Atlas can expose chat and permit PC microphone use and paid requests. Use only a trusted private network. Never forward the port.
 
 OpenAI is optional. Submitted audio, requests, recent dialogue templates and saved notes may be sent to OpenAI when enabled. Provider charges and retention policies can apply. The local microphone meter does not upload audio. Optional neural voice model installation downloads files separately.
+
+Updates
+Vector checks GitHub Releases at startup and every six hours. It downloads newer unsigned installers automatically and checks the GitHub checksum. Installation is manual. Turn off automatic downloads under System > Updates.
 
 Hardware and startup
 Enabling vibration or testing a motor can move physical hardware. Review your grip selection. An existing profile can restore motor, microphone and LAN preferences. A recognized Windows sign-in entry follows the upgrade on first launch. Keep the prior installation for recovery. Startup is optional for new installs.

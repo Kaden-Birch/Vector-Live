@@ -28,7 +28,7 @@ def run(root):
           patch.object(copilot,'Voice'),patch.object(copilot.threading.Thread,'start'),
           patch.object(copilot,'api') as api,patch.object(client,'trigger',return_value='Accepted') as trigger):
         clock.monotonic.side_effect=lambda: now
-        cp=copilot.Cockpit(client,None,True);cp.mem.path=root/'notes.json';cp.mem.notes=[];send()
+        cp=copilot.Cockpit(client,None,True);cp.cards.path=root/'pins.json';cp.mem.path=root/'notes.json';cp.mem.notes=[];send()
         assert not cp.wake.proc and cp.clip is None
         cp.provider='openai'
         cp.available=False

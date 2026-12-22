@@ -1,10 +1,10 @@
-# Vector Live 3.16 troubleshooting
+# Vector Live 3.17 troubleshooting
 
 ## First run
 
 **GitHub source ZIP** — Extract the whole archive into a writable folder. Install 64-bit Python 3.12 or 3.13 and run `Start.cmd`. Keep the console open. If the first run stops, check the Python version, network access for dependency downloads and the first error in the console. The source ZIP contains no Windows installer.
 
-**Private Windows preview** — If you already have the private installer ZIP, extract it and run VectorLiveSetup-3.15.0-x64.exe. Select **Vector Live 3.15** in Start. The browser is your Control Center. The separate native window is the dashboard. Use the tray icon to reopen the browser. Opening the launcher twice brings up the existing instance.
+**Private Windows preview** — Exit Vector Live from its tray icon. Run the supplied `VectorLiveSetup-<version>-x64.exe` and select the matching **Vector Live** version in Start. The browser is your Control Center. The separate native window is the dashboard. Use the tray icon to reopen the browser. Opening the launcher twice brings up the existing instance.
 
 A new live profile opens **Launch → Setup guide**. With existing settings, open the same guide manually. Each Apply or Save takes effect immediately. Back and Exit do not roll back changes. Hardware is optional. For a dry run, choose **Launch → Displays → Switch to offline replay**. Return to the live game from that same page.
 
@@ -28,7 +28,7 @@ A new live profile opens **Launch → Setup guide**. With existing settings, ope
 
 ## System → Updates
 
-- **No trusted release configured** — The local preview has no approved signing keys. This is expected. Do not import keys from a downloaded release. Portable copies require a manual upgrade. In replay or recovery, restart in normal live mode.
+- **No newer installer** — Vector looks for a newer Windows EXE on GitHub Releases. A source commit does not include an installer. Portable copies require a manual upgrade. In replay or recovery, restart in normal live mode.
 - **Check failed** — Confirm network access to GitHub, the selected channel and Windows date and time. Retry later. The app remains usable offline. A failed check does not mean you have the latest release.
 - **Download or verification failed** — Check free space, discard the selected download and retry. Never run an installer that failed verification. Interrupted transfers restart from the beginning.
 - **Installation paused** — Exit Star Citizen and wait for Windows detection. If setup stops, reopen your existing copy and check again. Installation never resumes automatically. Do not rely on the configuration export as a full backup.

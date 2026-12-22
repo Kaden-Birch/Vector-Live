@@ -26,6 +26,12 @@ The default browser deck listens on the same PC at `http://127.0.0.1:8380/`. A t
 
 **There is no login, pairing or transport encryption.** Anyone who can reach the port may see telemetry, visible wallet information and the current local ship model. Enabled controls allow action requests. Shared Atlas can expose conversation content, allow PC microphone use and incur API costs. Never forward the port to the internet. Configuration and key management belong in the local Control Center.
 
+## Atlas display
+
+Local displays send temporary display identifiers and visible card IDs to the host. Atlas keeps up to 12 report or checklist references for ten minutes each, plus up to 32 session events. No screen capture is involved. The Activity panel and local card navigation remain on this PC. A shared Atlas session can expose spoken or typed answers in chat and allow edits to visible manual checklists. Forget clears the local activity history and working references.
+
+The last 40 answer cards stay in session memory. Pinning saves question text, rendered answers (including any readings) and timestamps as plain text in atlas-pins.json on this PC. Replay uses demo-atlas-pins.json. Unpin removes the saved copy. Use Forget on the local Atlas window to clear all answers, notes and chat. Recovery snapshots and independent backups may still contain earlier pins. Searching or opening cards makes no AI calls. Pins are excluded from the planner and LAN responses. Enabling shared Atlas can still expose the same content in recent chat.
+
 ## Voice and cloud requests
 
 Push-to-talk is the default. Open mic is opt-in under **Atlas → Voice**. The microphone meter under **Hardware → Atlas audio** runs locally. Optional voice installation downloads a model separately.
@@ -34,7 +40,7 @@ With OpenAI enabled, submitted audio, questions, recent dialogue templates and s
 
 ## Update checks
 
-When trusted production releases are configured, a manual check or opt-in startup check requests public GitHub release metadata. GitHub and its download hosts can receive network information such as the IP address and updater user agent. No account token, telemetry or profile is included. The installed profile stores channel preferences, check time and per-channel release sequence and digest in updates.json. The Updates folder holds downloaded installers. Keep the profile private and do not run files from the cache manually.
+Installed copies check GitHub Releases at startup and every six hours and download newer Windows installers automatically. Disable this in **System → Updates** to check and download manually. GitHub and its download hosts receive network information such as the IP address and updater user agent. No account token, telemetry or profile is included. Vector saves update preferences and download details in updates.json. Installers stay in Data/Updates. Vector checks GitHub's SHA-256 digest. Setup is unsigned and runs only when you open it.
 
 ## Back up before changing versions
 

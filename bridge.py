@@ -13,7 +13,7 @@ from services import Services
 PREFS=storage.DATA/'layouts.json'
 def validate(layouts):
     if not isinstance(layouts,list) or len(layouts)!=8: return False
-    return all(isinstance(row,list) and len(row)==3 and all(type(i)==int and 0<=i<25 for i in row) for row in layouts)
+    return all(isinstance(row,list) and len(row)==3 and all(type(i)==int and 0<=i<26 for i in row) for row in layouts)
 class Handler(BaseHTTPRequestHandler):
     def setup(self):
         self.request.settimeout(6)
@@ -40,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(panel().encode(),'text/html')
         if self.path=='/suit353.css' and self.headers.get('Host')==self.server.host:
             return self.reply((ROOT/'suit353.css').read_bytes(),'text/css')
-        if self.path in ('/suit353.js','/director.html','/director.js','/forecast311.js') and self.headers.get('Host')==self.server.host:
+        if self.path in ('/suit353.js','/director.html','/director.js','/forecast311.js','/atlas317.js') and self.headers.get('Host')==self.server.host:
             return self.reply((ROOT/self.path[1:]).read_bytes(),'text/html' if self.path.endswith('.html') else 'application/javascript')
         if self.path=='/comparison' and self.ok():
             return self.reply(json.dumps(self.server.orion.profiles.comparison(self.server.history)).encode())
@@ -130,7 +130,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(req,dict):raise ValueError()
                 cp=self.server.cockpit
                 try:return self.reply(json.dumps(cp.settings(req) if self.path=='/copilot' else cp.rec.request(req)).encode())
-                except sqlite3.Error:return self.send_error(500)
+                except (OSError,sqlite3.Error):return self.send_error(500)
             if self.path=='/motion':
                 motion=self.server.cockpit.motion
                 if req=='scan':motion.scan=time.monotonic()+65

@@ -22,14 +22,15 @@ def import_previous(source,dest):
     with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
         stage=Path(folder)/'Data'
         stage.mkdir()
-        for name in (*storage.BACKUP_FILES,'launch.json','atlas-notes.json','telemetry.dpapi'):
+        for name in (*storage.BACKUP_FILES,'launch.json','atlas-notes.json','atlas-pins.json','telemetry.dpapi'):
             p=source/name
             if not regular(p):continue
             if p.suffix=='.json':
                 value=storage.load(p)
                 if not isinstance(value,(dict,list)):raise ValueError('Invalid profile')
             shutil.copyfile(p,stage/name)
-        for sub,patterns in [('models',('*.glb',)),('voices',('en_US-lessac-medium.onnx','en_US-lessac-medium.onnx.json'))]:
+        for sub,patterns in [('models',('*.glb',)),('voices',('en_US-lessac-medium.onnx','en_US-lessac-medium.onnx.json',
+                'en_US-lessac-high.onnx','en_US-lessac-high.onnx.json'))]:
             for pattern in patterns:
                 for p in (source/sub).glob(pattern):
                     if regular(p):

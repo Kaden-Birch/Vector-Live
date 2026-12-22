@@ -14,6 +14,7 @@ def check(root):
     storage.write(old/'launch.json',dict(screens=['screen2'],web=False))
     storage.write(old/'options.json',dict(wallet=True))
     storage.write(old/'atlas-notes.json',['abc'])
+    storage.write(old/'atlas-pins.json',[{'question':'test'}])
     (old/'models').mkdir()
     (old/'models'/'vehicle.glb').write_bytes(b'glb')
     (old/'profiles.json').write_text('bad json')
@@ -27,7 +28,8 @@ def check(root):
             storage.write(old/name, [] if name=='layouts.json' else {'fixture':name})
     (old/'voices').mkdir()
     for suffix in ('', '.json'):
-        (old/'voices'/('en_US-lessac-medium.onnx'+suffix)).write_bytes(b'voice fixture')
+        for quality in ('medium','high'):
+            (old/'voices'/('en_US-lessac-'+quality+'.onnx'+suffix)).write_bytes(b'voice fixture')
     (old/'desktop.running').write_bytes(b'interrupted')
     (old/'atlas.dpapi').write_bytes(b'outside profile')
     db=storage.open_recorder(old/'flights.sqlite')
@@ -42,6 +44,7 @@ def check(root):
     assert (new/'telemetry.dpapi').read_bytes()==b'fixture'
     assert (new/'models/vehicle.glb').read_bytes()==b'glb'
     assert storage.load(new/'atlas-notes.json')==['abc']
+    assert storage.load(new/'atlas-pins.json')==[{'question':'test'}]
     assert not (new/'junk.exe').exists() and not (new/'user.py').exists()
     db=storage.open_recorder(new/'flights.sqlite')
     assert db.execute('SELECT name FROM flights').fetchone()==('Asgard',)

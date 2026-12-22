@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],key=location.hash.slice(1).split('!')[0],page=$('#page'),replay=location.hash.includes('!replay')
 const esc=s=>String(s??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const menu=['Launch','Dashboard','Ship profile','Haptics','Flight analysis','Atlas','Hardware','Telemetry','LAN display','System','Connection','Capabilities','Fleet comparison']
-const title=['Space','Atmosphere','Landing','Quantum','Alerts','Landed','Vehicle status','Controls','Systems','Pilot','Weapons','Environment','Drive','Hover','Mission','Braking','Flight computer','Defence','Custom A','Custom B','Custom C','Approach','Stop profile','Fuel range','Trends']
+const title=['Space','Atmosphere','Landing','Quantum','Alerts','Landed','Vehicle status','Controls','Systems','Pilot','Weapons','Environment','Drive','Hover','Mission','Braking','Flight computer','Defence','Custom A','Custom B','Custom C','Approach','Stop profile','Fuel range','Trends','Atlas']
 const contexts=['Space','Atmosphere','Landing','Quantum','Combat','Landed','Ground','Grav-lev'],defaults=[[6,16,7],[16,1,7],[16,2,7],[14,3,8],[6,17,10],[8,5,7],[11,12,7],[6,13,11]]
 let launch39={},lastHost39=0
 let d,tab=-1,id,stamp=0,timer,trace=[],metric='vehicle.state.flight.instruments.speed',raw={},history=[],session=''
@@ -84,8 +84,9 @@ function go(i){
   })
  }
  if(i===5){
+  const assistance=['Off','Display','Display and voice']
   const styles=['Professional','Military','Casual','Minimal','Silent']
-  page.innerHTML='<article><h2>Atlas copilot</h2><label>Conversation style'+select('style',styles,o.style)+'</label><div id=atlas class=three></div>'+buttons('Voice','Suit alerts','Memory & queue')+'</article>'
+  page.innerHTML='<article><h2>Atlas copilot</h2><label>Conversation style'+select('style',styles,o.style)+'</label><label>Proactive assistance'+select('assistance',assistance,o.assistance)+'</label><p>Optional Atlas MFD updates for low quantum fuel, objectives and deadlines. Existing alarms stay independent.</p><div id=atlas class=three></div>'+buttons('Voice','Suit alerts','Memory & queue')+'</article>'
   page.insertAdjacentHTML('afterbegin',`<article><h2>OpenAI access</h2><b id=keyStatus></b>
   <label>OpenAI API key<input id=secret type=password maxlength=1024 autocomplete=new-password autocapitalize=off spellcheck=false placeholder="Paste a new API key"></label>
   <section><button id=storeKey class=primary>Save key</button><button id=saveKey>Save & enable OpenAI</button><button id=sessionKey>Enable this session</button><button id=removeKey>Remove key</button></section>
@@ -109,6 +110,7 @@ function go(i){
   }
   bind('storeKey',()=>credential('store'));bind('saveKey',()=>credential('save'));bind('sessionKey',()=>credential('session'));bind('removeKey',()=>credential('remove'))
   for(const [button,value] of [['local','windows'],['cloud','openai'],['micoff','off']])bind(button,async()=>{await call('copilot',{op:'set',key:'provider',value});note.textContent='Speech provider updated.'})
+  $('#assistance').onchange=async()=>{await call('combat',{key:'assistance',value:assistance[+$('#assistance').value]});toast('Atlas assistance saved')}
   $('#style').onchange=async()=>{await call('combat',{key:'style',value:styles[+$('#style').value]});toast('Atlas preference saved')}
  }
  if(i===13)audio314()
@@ -317,6 +319,13 @@ function update(){
   $('#meter314').textContent=mic.test?'Stop test · '+mic.test+' s':c.wake?'Open mic active':'Test for 15 s'
   $('#meter314').disabled=!!(c.wake||c.recordingMic||c.busy)
  }
+ if($('#voice317')){
+  const choice=$('#voice317')
+  choice.disabled=!c.ready||c.recordingMic||c.busy
+  choice.options[1].textContent=c.neuralName||'Local neural voice'
+  choice.selectedIndex=c.ready&&c.neural?1:0
+  $('#voiceInfo317').textContent=c.ready?'Speech is generated on this PC. Use Voice settings to adjust rate and volume.':c.neural?'Preparing local voice…':'For natural speech, run Install-Voice.cmd and restart Vector.'
+ }
  if($('#hoststate')){
   $('#hoststate').textContent=launch39.notice||launch39.network||(launch39.running?.length?'Running on '+launch39.running.join(' + '):'Native display stopped')
   $('#stopDeck').disabled=!launch39.running?.length
@@ -407,11 +416,16 @@ async function audio314(target=page){
    if(outputs[key]&&!items.includes(outputs[key]))names.push('Missing · '+outputs[key])
    return '<label>'+title+select(key,names,names[outputs[key]&&!items.includes(outputs[key])?names.length-1:items.indexOf(outputs[key])+1])+'</label>'
   }
-  card.insertAdjacentHTML('afterend','<article><h2>Voice output</h2><div class=grid>'+group('speaker','Windows speech',outputs.windows)+group('neuralDevice','Neural voice',outputs.neural)+'</div><section><button id=say314>Test current voice</button><button data-edit="Voice">Voice settings ↗</button></section><p>Output changes save immediately. Test uses the active voice and speech settings.</p></article>')
+  card.insertAdjacentHTML('afterend','<article><h2>Voice output</h2><label>Active voice<select id=voice317 disabled><option>Windows speech</option><option>Local neural voice</option></select></label><p id=voiceInfo317></p><div class=grid>'+group('speaker','Windows speech',outputs.windows)+group('neuralDevice','Neural voice',outputs.neural)+'</div><section><button id=say314>Test current voice</button><button data-edit="Voice">Voice settings ↗</button></section><p>Output changes save immediately. Test uses the active voice and speech settings.</p></article>')
   for(const [key,names] of [['speaker',outputs.windows],['neuralDevice',outputs.neural]]){
    const node=$('#'+key)
    if(node.options.length>names.length+1)node.options[names.length+1].disabled=true
    node.onchange=async()=>{await cp({op:'set',key,value:names[+node.value-1]||''});toast('Voice output saved')}
+  }
+  $('#voice317').onchange=async e=>{
+   const value=e.target.selectedIndex===1
+   try{await cp({op:'set',key:'neural',value});toast('Voice saved')}
+   catch{toast('Voice unavailable. Check installation and restart Vector.')}
   }
   bind('say314',async()=>{if(!d.copilot.speak||d.combat.options.style==='Silent')return toast('Enable speech and choose a non-silent style in Atlas.');await cp({op:'speak'})})
  }catch{if(card.isConnected)card.innerHTML='<p>Could not read audio devices. Check your audio drivers.</p><button id=rescan314>Retry</button>';if(card.isConnected)bind('rescan314',()=>audio314(target))}

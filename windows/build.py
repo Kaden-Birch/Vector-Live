@@ -72,6 +72,7 @@ def build(cache, output, offline, *, sign_binary=None, beta=0):
             'pygame, srt, vosk, piper_tts, app_version; from PySide6.QtWebEngineWidgets import QWebEngineView; '
             'import recovery; assert app_version.BUILD_ID == '+repr(label)+'; '+
             "assert storage.INSTALLED and 'stable' in updater.trust() and (storage.ROOT/'updates.js').is_file() and app_version.VERSION == "+repr(version))
+        run(stage, stage/'runtime/python.exe', '-B', src/'test_atlas_integration.py', '--staged')
         run(win, base/'nsis-3.11/makensis.exe', '/V2', 'setup.nsi')
         installer = base/name
         for binary in [installer, stage/'VectorLive.exe']:

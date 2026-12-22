@@ -56,7 +56,7 @@ def valid(c):
         number(v[0],0,100) and number(v[1],0,100) and number(v[2],20,3000) and number(v[3],0,100) for v in c['fx'].values())
         and c['fx']['Load'][3]<c['fullG'])
 def layout(l):
-    return isinstance(l,list) and len(l)==8 and all(isinstance(r,list) and len(r)==3 and all(type(i)==int and 0<=i<25 for i in r) for r in l)
+    return isinstance(l,list) and len(l)==8 and all(isinstance(r,list) and len(r)==3 and all(type(i)==int and 0<=i<26 for i in r) for r in l)
 def valid_profile(p):
     return (isinstance(p,dict) and p.keys()==BASE.keys() and valid_studio(p['studio']) and valid_widgets(p['widgets'])
         and (p['aux'] is None or layout(p['aux'])) and type(p['dim'])==type(p['motion'])==bool

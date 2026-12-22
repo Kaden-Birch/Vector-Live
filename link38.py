@@ -39,7 +39,8 @@ def snapshot(s):
 def copilot_view(s,c):
     keys=('landing','pending','busy','provider','counter','recordingMic','caption','recent','screen','wake','awake','clips','requests','tokens','recording','limit','autoLimit')
     a={k:c.get(k) for k in keys}
-    a.update(chat=c['chat'] if s.atlas else [],jobs=c['jobs'] if s.atlas else [],notes=0)
+    a.update(speaking=bool(s.atlas and c.get('speaking')),stage=c.get('stage','') if s.atlas else '',chat=c['chat'] if s.atlas else [],jobs=c['jobs'] if s.atlas else [],notes=0)
+    if s.atlas:a['sharedRevision']=c.get('cardRevision',0)
     if not s.atlas:a.update(pending='',caption='',recent=False,screen='',provider='off')
     return a
 
@@ -83,7 +84,7 @@ class Remote(BaseHTTPRequestHandler):
         if self.path=='/':
             data=panel().replace('<html lang=en>','<html lang=en data-deck="'+('replay' if hasattr(root,'fixture') else 'live')+'">')
             return self.reply(data.encode(),'text/html')
-        if self.path in ('/holo.js','/director.html','/director.js','/forecast311.js','/suit353.js','/suit353.css','/instruments38.js'):
+        if self.path in ('/holo.js','/director.html','/director.js','/forecast311.js','/atlas317.js','/suit353.js','/suit353.css','/instruments38.js'):
             return self.reply((ROOT/self.path[1:]).read_bytes(),'text/html' if self.path.endswith('.html') else 'text/css' if self.path.endswith('.css') else 'application/javascript')
         if self.path.startswith('/logos/') and self.path[7:] in LOGOS:
             asset=logo(self.path[7:])
@@ -122,8 +123,10 @@ class Remote(BaseHTTPRequestHandler):
             req=json.loads(self.rfile.read(n))
             if not isinstance(req,dict):raise ValueError()
             if self.auth() and self.path=='/copilot' and s.atlas:
+                if req.get('op') in ('cards','checkItem'):
+                    return self.reply(json.dumps(s.root.cockpit.shared_cards(req)).encode())
                 if req.get('op') not in ('command','ask','remove','mic'):return self.send_error(403)
-                return self.reply(json.dumps(copilot_view(s,s.root.cockpit.settings(req))).encode())
+                return self.reply(json.dumps(copilot_view(s,s.root.cockpit.settings(req,remote=True))).encode())
             if self.path!='/tap' or not self.auth() or not s.control:return self.send_error(403)
             i=req['index'];c=s.root.client;d=c.snapshot(True)
             if not c.controls or type(i)!=int or i not in range(9) or not d.get('flying') or time.monotonic()-d.get('_sample_time',0)>.35 or req.get('seat')!=d.get('seat'):return self.send_error(409)

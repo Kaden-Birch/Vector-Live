@@ -49,10 +49,10 @@ def identity(root):
 def inventory():
     files = Path('release-files.txt').read_text().splitlines()
     assert len(files) == len(set(f.casefold() for f in files))
-    assert {'VERSION.txt','app_version.py','updater.py','update_manifest.py','updates.js','release/trust.json','CIG-LICENSE.txt','ORION-LICENSE.txt',
+    assert {'VERSION.txt','app_version.py','updater.py','update_manifest.py','updates.js','atlas317.js','release/trust.json','CIG-LICENSE.txt','ORION-LICENSE.txt',
             'THREE-LICENSE.txt','VOSK-MODEL-LICENSE.txt','telemetry.pb','holo.js'} <= set(files)
     assert not any(f.startswith('release/') and f!='release/trust.json' for f in files)
-    private = set(storage.BACKUP_FILES) | {'updates.json','launch.json','replay-launch.json','atlas-notes.json','desktop.running'}
+    private = set(storage.BACKUP_FILES) | {'updates.json','launch.json','replay-launch.json','atlas-notes.json','atlas-pins.json','demo-atlas-pins.json','desktop.running'}
     for f in files:
         name = f.casefold()
         assert Path(f).name.casefold() not in private, f

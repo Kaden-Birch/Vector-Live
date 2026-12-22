@@ -26,7 +26,11 @@ def check():
         assert p.prefs['layouts']==a and p.prefs['aux']==b and p.prefs['widgets']==widgets
         assert p.prefs['dim'] and not p.prefs['motion']
         assert validate(a) and layout(b)
-        for bad in (25,-1,True,'1'):
+        a[0][0]=25
+        p.save('Ship',dict(layouts=a))
+        reloaded=Profiles(root);reloaded.switch('Ship')
+        assert reloaded.prefs['layouts'][0][0]==25
+        for bad in (26,-1,True,'1'):
             broken=deepcopy(a);broken[0][0]=bad
             assert not validate(broken) and not layout(broken)
         for bad in (30,-1,None,True,'1'):

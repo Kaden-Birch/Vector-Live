@@ -30,4 +30,4 @@ b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea  pyside6_essent
 e52e2bdac52639e09ad5067ef7b1e91f3a1dc992107658e1f500ff2b35bd4f75  pyside6_pdf-6.12.1.140-cp310-abi3-win_amd64.whl
 53e48784eb270d75e2f6551bcb7285a9774f2a645c75d9be1f001d45caea65b6  pyside6_webengine-6.12.1.140-cp310-abi3-win_amd64.whl
 2f1946526681a6b18c5cb9bc3dd40c30d1eb1e074d5ae092ab05ecdd9b50b8ff  shiboken6-6.12.1-cp310-abi3-win_amd64.whl
-397655da831414d165029da9bc483bed2fe0e75dde6a1523ec2fe63f3c46046b  cryptography-46.0.7-cp311-abi3-win_amd64.whl
+4cff43c6fde29acf0466adca952a9be5832e08fc4486d2e2bc500578b15c4854  cryptography-51.0.1-cp311-abi3-win_amd64.whl

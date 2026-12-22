@@ -77,7 +77,56 @@ Owner goal — anyone can inspect and download the project. Only the owner autho
 5. **Client updates.** Put current version, release notes, check, download, install and recovery controls in Control Center. Prefer background checks with installation deferred during play. Confirm silent install policy with the owner. Preserve the profile, secrets, notes, recordings, display layouts and hardware preferences. Keep a known-good rollback path.
 6. **Acceptance.** Test first install, upgrade from 3.15, offline use, rejected signature, corrupt or interrupted download, wrong channel, rollback and uninstall. Exercise a real Windows machine with touch, telemetry reconnect, haptics and voice. Verify no ordinary branch push delivers an update. Never publish a test release by accident.
 
-## Future Atlas direction • no version commitments
+## Current Windows distribution · 3.17
+
+The owner chose unsigned Windows setup and automatic GitHub Release downloads. This supersedes the earlier signing requirement. Use a versioned EXE attached to a public release. See release/README.md. Download only, with manual installation. Keep ordinary source pushes separate.
+
+## 3.17 Phase 1 • Atlas response and voice
+
+Local development version 3.17.0. See [Atlas response checks](docs/ATLAS-RESPONSE.md).
+Prioritize fast acknowledgement, a useful local answer when possible and natural
+speech. The optional local voice is Lessac High. Preserve saved speech and mic
+choices.
+
+## 3.17 Phase 2 • Atlas display
+
+3.17.1 is the second local preview, with a distinct Windows installation
+folder for upgrades from 3.17.0. Page 25 is Atlas. Use Dashboard Studio
+or the live page picker to select it. Defaults and older page IDs remain
+unchanged. atlas317.js reads the local answer list when its revision changes.
+The display keeps timestamped reports separate from current warnings and
+quantum destination, distance and ETA. No itinerary is inferred.
+
+Only explicit pins persist. See docs/PRIVACY.md for limits and recovery
+copies. Shared decks have access only to existing shared chat when enabled.
+Windows handoff tests use their own mutex and never close a live instance.
+The [Atlas roadmap](docs/ATLAS-ROADMAP.md) records both adopted design references and the revised delivery sequence.
+
+### 3.17 Phase 8 local preview (3.17.7)
+
+See [Phase 8 acceptance](docs/ATLAS-ACCEPTANCE.md). The offline build now runs test_atlas_integration.py with the staged Windows runtime. The Atlas display avoids repeated history merges on each dashboard frame. Windows clean profile, 3.16 upgrade, rollback and removal were exercised with temporary installs. Physical device and live-flight acceptance remain open. The installer is unsigned and local. No GitHub push or release.
+
+### 3.17 Phase 7 local preview (3.17.6)
+
+See the [Atlas roadmap](docs/ATLAS-ROADMAP.md) for card references, comparisons and resumption. atlas_context.py keeps bounded references to existing answer IDs and trusted local report descriptors. The browser supplies a local display token and selected card ID. A missed heartbeat expires after five seconds. No new persisted data or migration. Test with test_atlas_context.py and run_checks.py. Replay browser checks cover comparison, refresh and resumed checkmarks on desktop and tablet layouts. Physical controls, live flight and multi-monitor hardware need real-world verification.
+
+### 3.17 Phase 6 local preview (3.17.5)
+
+See [Atlas roadmap](docs/ATLAS-ROADMAP.md) for activity lifetime, objective selection and advisory priority. atlas_activity.py consumes validated cockpit frames and existing monitor events under the cockpit lock. The local Activity panel requests details only while open. Control Center persists assistance in options with Off as the default. Existing profiles need no migration. Verify via test_atlas_activity.py and run_checks.py. Replay checks cover Control Center and local browser layouts at 1920×720 and 768×1024. Live flight, device audio and physical touch remain unverified.
+
+### 3.17 Phase 5 local preview (3.17.4)
+
+See [Atlas roadmap](docs/ATLAS-ROADMAP.md) for the initial dynamic cards. atlas_widgets.py builds trusted gauge, metric and checklist payloads. atlas317.js renders these beside existing text answers. The host validates manual edits under the cockpit lock. Shared deck access follows the Atlas sharing flag and current chat window. The existing pin schema is unchanged. Run test_atlas_widgets.py and run_checks.py. Replay browser checks cover 1920×720 and 768×1024. Physical touchscreen and live game tests remain open.
+
+### 3.17 Phase 4 local preview (3.17.3)
+
+See [Atlas roadmap](docs/ATLAS-ROADMAP.md) for short-lived report references, speech styles and interruption behavior. atlas_dialogue.py resolves supported follow-ups locally. Cockpit checks session generation and worker ownership before applying delayed responses. No profile migration. test_atlas_dialogue.py covers refreshed readings, seat changes, overlap and manual capture. Verify actual device interruption and naturalness in flight before release.
+
+### 3.17 Phase 3 local preview (3.17.2)
+
+atlas_core.py provides eight read-only reports. Cockpit.answer routes local phrases and checks conversational report selections before rendering from fresh telemetry. The existing command and confirmation path remains separate. Run test_atlas_core.py and the isolated run_checks.py suite. Verify live recognition and flight behavior on Windows before release.
+
+## Future Atlas direction
 
 - **Visual copilot.** Dedicate an MFD to persistent answer cards, pins, recent answers, route progress and high-priority warnings. Keep ordinary information quiet. Reserve a brief red pulse for critical, actionable events with cooldowns and an accessibility option. A user should be able to revisit an answer twenty minutes later without another API call.
 - **Voice and cost.** Improve latency, speech quality, device selection and visible listening state. Handle deterministic status queries locally where possible. Use paid inference on request. Ask a concise follow-up when a crucial value is missing.

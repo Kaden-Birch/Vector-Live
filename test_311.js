@@ -1,5 +1,14 @@
 const assert=require('node:assert/strict')
 const {compute}=require('./forecast311.js')
+const studio=require('node:fs').readFileSync(__dirname+'/studio311.js','utf8')
+const validateStudio=new Function(studio.slice(studio.indexOf('function validate311'),studio.indexOf('\n}',studio.indexOf('function validate311'))+2)+'; return validate311')()
+const atlasLayout=Array.from({length:8},()=>[25,0,7])
+const preset={layouts:atlasLayout,aux:atlasLayout,widgets:Array(3).fill([0,1,2,3,4,5]),studio:{
+ tablets:[atlasLayout,atlasLayout],bars:Array(4).fill([0,1,2,3]),widths:Array(4).fill(Array(8).fill([33,34,33])),
+ order:[3,2,4,1],delays:[650,650,0,0,0],reserve:15,km:0,seconds:5}}
+assert.equal(validateStudio(preset),true)
+atlasLayout[0][0]=26
+assert.equal(validateStudio(preset),false)
 const f={speed:100,vs:-10,agl:100,vertical:5,brake:10,fuel:85,burn:1}
 const a=compute(f,6,15)
 assert.equal(a.arrest,10)

@@ -22,7 +22,7 @@ class Prefs:
         self.path=ROOT/('replay-options.json' if replay else 'options.json')
         self.lock=threading.RLock()
         self.data=dict(ripple=True,static=True,emergency=True,fade=True,reduced=False,night=False,oled=False,
-                       missionVoice=False,suitVoice=False,wallet=True,adaptive=True,confidence=80,bar=BAR[:4],warning=25,damage=True,style=STYLES[0],muted=[],g=8,shield=25,low=15,
+                       assistance='Off',missionVoice=False,suitVoice=False,wallet=True,adaptive=True,confidence=80,bar=BAR[:4],warning=25,damage=True,style=STYLES[0],muted=[],g=8,shield=25,low=15,
                        bind=dict(key=120,label='F9'),custom={},voice={},sync='Hybrid',fallback=450)
         try:
             d=storage.load(self.path)
@@ -38,6 +38,7 @@ class Prefs:
     def edit(self,k,v):
         if k=='bar' and isinstance(v,list) and len(v)==4 and all(x in BAR for x in v):pass
         elif k=='confidence' and type(v)==int and 50<=v<=99:pass
+        elif k=='assistance' and v in ('Off','Display','Display and voice'):pass
         elif k=='style' and v in STYLES:pass
         elif k in ('damage','ripple','static','emergency','fade','reduced','night','oled','missionVoice','suitVoice','wallet','adaptive') and type(v)==bool:pass
         elif k=='sync' and v in ('Hybrid','Edges'):pass

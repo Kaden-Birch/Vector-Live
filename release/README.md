@@ -1,5 +1,13 @@
 # Vector Live release management
 
+## Unsigned setup for 3.17 and later
+
+Build with windows/build.py as described in windows/BUILD.md. When publishing a build, create a GitHub Release in Kaden-Birch/Vector-Live using a tag such as `v3.17.1` and attach `VectorLiveSetup-3.17.1-x64.exe`. Wait for the upload to finish before publishing. Use a new version for each build. For beta use `v3.17.1-beta.1`, the matching EXE and the prerelease flag. GitHub supplies the asset digest. A code push alone does not publish an installer.
+
+The installed application checks this repository at startup and every six hours. It downloads newer installers, checks size and SHA-256, and leaves installation to the user. No signing service, release manifest or publisher pin is needed in the configured GitHub mode. Control Center → System → Updates opens the download folder.
+
+## Optional signed distribution tools
+
 **Local preparation only.** These commands do not call GitHub, tag commits, publish files, install Vector or enable updates. The production trust list starts empty. The normal build and CI never receive signing keys. Keep this directory out of the installed application.
 
 ## Rehearse with a private preview

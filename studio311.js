@@ -18,7 +18,7 @@ function setup311(p,o){
 function validate311(a){
  const check=(arr,n,max)=>Array.isArray(arr)&&arr.length===n&&arr.every(i=>Number.isInteger(i)&&i>=0&&i<=max)
  const rows=(v,n,fn)=>Array.isArray(v)&&v.length===n&&v.every(fn)
- const layout=v=>rows(v,8,r=>check(r,3,24)),s=a.studio
+ const layout=v=>rows(v,8,r=>check(r,3,25)),s=a.studio
  return Object.keys(a).sort().join()==='aux,layouts,studio,widgets'&&layout(a.layouts)&&layout(a.aux)&&rows(a.widgets,3,r=>check(r,6,29))&&
  Object.keys(s).sort().join()==='bars,delays,km,order,reserve,seconds,tablets,widths'&&rows(s.tablets,2,layout)&&rows(s.bars,4,b=>check(b,4,11))&&rows(s.widths,4,w=>rows(w,8,r=>check(r,3,48)&&Math.min(...r)>=24&&r.reduce((t,v)=>t+v,0)===100))&&check(s.order,4,4)&&[...s.order].sort().join()==='1,2,3,4'&&check(s.delays,5,10000)&&[5,10].includes(s.seconds)&&Number.isFinite(s.km)&&s.km>=0&&s.km<=1e6&&Number.isFinite(s.reserve)&&s.reserve>=0&&s.reserve<=95
 }

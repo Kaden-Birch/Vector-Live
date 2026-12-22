@@ -21,6 +21,7 @@ import storage
 from update_manifest import authenticated, check_file, identity, require, timestamp
 
 REPO = 'Kaden-Birch/Vector-Live'
+DESKTOP_MUTEX = r'Local\VectorLiveDesktop313'
 LIST = 'https://api.github.com/repos/'+REPO+'/releases?per_page=100'
 ASSETS = 'https://github.com/'+REPO+'/releases/download/'
 
@@ -53,7 +54,7 @@ def fetch(url, limit, dest=None, progress=None):
         require(count==limit,'Incomplete download')
 
 
-def latest(channel):
+def latest(channel, *, github=False):
     rows = json.loads(fetch(LIST, 8*1024*1024))
     require(isinstance(rows,list),'Invalid release listing')
     choices = []
@@ -63,9 +64,21 @@ def latest(channel):
         match = re.fullmatch(r'v(\d{1,5}\.\d{1,5}\.\d{1,5})(?:-beta\.([1-9]\d{0,5}))?',row['tag_name'])
         if match and bool(match[2])==(channel=='beta'):
             beta = int(match[2] or 0)
-            tag,_ = identity(match[1],channel,beta)
-            choices.append((tuple(map(int,match[1].split('.'))),beta,tag))
-    return max(choices)[2] if choices else None
+            tag,name = identity(match[1],channel,beta)
+            if github:
+                asset = next((a for a in row.get('assets',[]) if a.get('name')==name
+                              and a.get('state')=='uploaded'),None)
+                if not asset:continue
+                digest = asset.get('digest') or ''
+                size = asset.get('size')
+                require(tag==row['tag_name'] and re.fullmatch('sha256:[0-9a-f]{64}',digest)
+                        and type(size) is int and 0<size<=2**31,'Invalid GitHub asset')
+                item = dict(tag=tag,artifact=name,size=size,sha256=digest[7:],
+                            notes=(row.get('body') or '')[:16384])
+            else:
+                item = tag
+            choices.append((app_version.rank(tag[1:]),item))
+    return max(choices,key=lambda choice:choice[0])[1] if choices else None
 
 
 def publisher(path, data, pins):
@@ -131,7 +144,7 @@ class Updates:
             except (OSError,ValueError,KeyError):
                 pass
         self.item = self.worker = None
-        self.message = 'Check for a signed release.'
+        self.message = 'Check for a new release.'
         self.received = 0
         self.block = ''
         self.pins,self.cfg = {},{}
@@ -155,8 +168,18 @@ class Updates:
     def channel(self):
         return self.cfg.get('channel','stable')
 
+    @property
+    def github(self):
+        # Explicit distribution policy, never a fallback for failed signatures.
+        return self.pins.get('distribution')=='github'
+
+    @property
+    def automatic(self):
+        return self.cfg.get('auto',self.github) is True
+
     def enabled(self):
-        return bool(not self.block and self.pins.get(self.channel) and self.pins.get('publisher_sha256'))
+        return bool(not self.block and (self.github or
+                    self.pins.get(self.channel) and self.pins.get('publisher_sha256')))
 
     def cleanup_installed(self):
         # Only remove bytes we previously recorded as an updater download.
@@ -185,8 +208,17 @@ class Updates:
     def start(self):
         if not self.block:
             self.cleanup_installed()
-        if self.enabled() and self.cfg.get('auto') is True and timestamp()-self.cfg.get('checked',0)>=86400:
+        if self.enabled() and self.github:
+            if self.automatic:self.request({'op':'check'})
+            threading.Thread(target=self.monitor,daemon=True,name='Vector release monitor').start()
+        elif self.enabled() and self.automatic and timestamp()-self.cfg.get('checked',0)>=86400:
             self.request({'op':'check'})
+
+    def monitor(self):
+        while not self.closed.wait(6*3600):
+            with self.lock:
+                if self.automatic and not (self.closed.is_set() or self.busy or self.launch or self.restore):
+                    self.request({'op':'check'})
 
     def save(self, **changes):
         cfg = {**self.cfg,**changes}
@@ -197,9 +229,9 @@ class Updates:
         item = self.item or {}
         blocked = bool((self.ready or self.rollback) and (self.host.game.running is not False or not idle()))
         paused = self.ready and blocked
-        return dict(version=app_version.BUILD_ID,channel=self.channel,auto=self.cfg.get('auto') is True,
+        return dict(version=app_version.BUILD_ID,channel=self.channel,auto=self.automatic,github=self.github,
                     checked=self.cfg.get('checked'),busy=self.busy,enabled=self.enabled(),ready=self.ready,
-                    paused=paused,configurable=not self.block and bool(self.pins.get('publisher_sha256')),
+                    paused=paused,configurable=not self.block and (self.github or bool(self.pins.get('publisher_sha256'))),
                     message=self.block or (self.message if self.enabled() else
                         'This preview has no trusted release configured for this channel.'),
                     tag=item.get('tag'),notes=item.get('notes'),size=item.get('size'),received=self.received,
@@ -220,7 +252,7 @@ class Updates:
                 return self.status()
             require(not self.block,'Unavailable')
             if op=='settings':
-                require(self.pins.get('publisher_sha256'),'Unavailable')
+                require(self.github or self.pins.get('publisher_sha256'),'Unavailable')
                 require(req.get('channel') in ('stable','beta') and type(req.get('auto')) is bool,'Settings')
                 changed = self.channel!=req['channel']
                 if changed:
@@ -228,6 +260,10 @@ class Updates:
                 self.save(channel=req['channel'],auto=req['auto'],checked=0 if changed else self.cfg.get('checked',0))
                 return self.status()
             require(self.enabled(),'No trust')
+            if op=='show':
+                require(self.github and self.ready and self.item and req.get('tag')==self.item['tag'],'State')
+                os.startfile(str(self.folder),'explore')
+                return self.status()
             if op=='discard':
                 self.reset()
                 return self.status()
@@ -235,6 +271,7 @@ class Updates:
             if op!='check':
                 require(self.item and req.get('tag')==self.item['tag'] and self.ready==(op=='install'),'State')
             if op=='install':
+                require(not self.github,'Manual installation only')
                 require(req.get('confirm') is True and self.host.game.running is False and idle(),'Game active')
             self.busy = True
             self.message = {'check':'Checking GitHub Releases…','download':'Downloading and verifying…',
@@ -244,12 +281,16 @@ class Updates:
             return self.status()
 
     def reset(self):
-        if self.item:
-            (self.folder/self.item['artifact']).unlink(missing_ok=True)
+        if self.item and self.ready:
+            path = self.folder/self.item['artifact']
+            if path.exists():
+                try:check_file(path,self.item)
+                except ValueError:pass
+                else:path.unlink()
         self.item = None
         self.ready = False
         self.received = 0
-        self.message = 'Check for a signed release.'
+        self.message = 'Check for a new release.'
 
     def progress(self,count):
         if self.closed.is_set():
@@ -257,6 +298,26 @@ class Updates:
         self.received = count
 
     def check(self):
+        if self.github:
+            data = latest(self.channel,github=True)
+            with self.lock:
+                if self.closed.is_set():return
+                self.save(checked=timestamp())
+                if self.item and self.item!=data:
+                    self.item=None
+                    self.received=0
+                    self.ready=False
+                if not data or not newer(data):return 'No newer installer on this channel.'
+                self.item=data
+                self.ready=False
+                path=self.folder/data['artifact']
+                if path.exists():
+                    try:check_file(path,data)
+                    except ValueError:pass
+                    else:
+                        self.ready=True
+                        return 'Installer downloaded. Open the folder to run setup.'
+                return 'A new installer is available.'
         tag = latest(self.channel)
         data = None
         changes = {}
@@ -286,13 +347,15 @@ class Updates:
             path = Path(tmp)/data['artifact']
             fetch(ASSETS+data['tag']+'/'+path.name,data['size'],path,self.progress)
             check_file(path,data)
-            publisher(path,data,self.pins)
-            approved(self.raw,self.signature,self.pins,self.cfg)
+            if not self.github:
+                publisher(path,data,self.pins)
+                approved(self.raw,self.signature,self.pins,self.cfg)
             with self.lock:
                 if not self.closed.is_set():
                     self.save(download=dict(build=data['tag'][1:],sha256=data['sha256']))
                     path.replace(self.folder/path.name)
                     self.ready = True
+        if self.github:return 'Installer downloaded. Open the folder to run setup.'
         return 'Verified download ready. Back up your profile before installing.'
 
     def install(self):
@@ -310,6 +373,11 @@ class Updates:
     def run(self,op):
         try:
             message = getattr(self,op)()
+            if (op=='check' and self.github and self.automatic and self.item
+                    and not self.ready and not self.closed.is_set()):
+                op='download'
+                self.message='Downloading from GitHub Releases…'
+                message=self.download()
         except Exception:
             message = {'check':'Check failed. Check your connection or try again later.',
                        'download':'Download or verification failed. Retry or discard this update.',
@@ -344,7 +412,7 @@ def finish(packet):
     kernel.OpenMutexW.restype = wintypes.HANDLE
     kernel.CreateFileW.restype = wintypes.HANDLE
     for _ in range(120):
-        mutex = kernel.OpenMutexW(0x100000,False,r'Local\VectorLiveDesktop313')
+        mutex = kernel.OpenMutexW(0x100000,False,DESKTOP_MUTEX)
         if not mutex:
             require(ctypes.get_last_error()==2,'Cannot confirm shutdown')
             break

@@ -1,5 +1,7 @@
 # Windows x64 preview builds
 
+Before compiling setup, the offline build runs test_atlas_integration.py with the staged embedded interpreter. It checks clean profile initialization, simulated upgrade and rollback, local answers, interruption recovery and checklist continuity with a temporary profile and simulated startup entries. No hardware, registry edits or cloud endpoint is required. Test Windows setup and uninstall separately on an idle machine.
+
 Use a clean Windows x64 machine with Python 3.12.10, Node.js 24.16.0,
 PowerShell and Windows tar.exe. Close Vector. Run these commands individually
 from the repository root in PowerShell and stop on the first error.

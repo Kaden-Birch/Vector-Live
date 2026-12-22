@@ -1,6 +1,6 @@
-# 3.15 release review
+# 3.17 release review
 
-**Private Windows preview. Public distribution remains on hold.** No upload to GitHub, update client, remote analytics or automatic bug submission is part of this build.
+**Private Windows preview. Public distribution remains on hold.** Installed builds check GitHub Releases at startup and every six hours. They download newer unsigned installers and verify the GitHub asset digest. Installation is manual. Disable automatic downloads in System → Updates. No automatic bug submission or remote analytics is included.
 
 ## Data flow and retention
 
@@ -17,12 +17,12 @@ See DEPENDENCIES.md for inventory and windows/runtime.lock in the source package
 - Read CIG-LICENSE.txt before integration. The protocol descriptors in telemetry.pb represent the supplied schema. Vector adds its own decoder, presentation, operating-system integrations and action gating. Verify SDK revision, notices, local storage and network permissions against the release in use. Confirm the project's distribution and provider-cost model.
 - Manufacturer logos are excluded from newly built archives. The app can display recognized copies already present locally. Do not commit prior folders or personal ship models. Logo-sources.txt records attribution only.
 - Review Qt and Chromium notices, replacement and source obligations, Python and Microsoft runtime terms, the Piper GPL-3.0-or-later integration and voice model licensing before public distribution. Review the Vosk model, Three.js renderer and Orion attribution separately. No project-wide license has been chosen here.
-- Before public release supply a maintained support and privacy contact, sign binaries, resolve dependency obligations, check official integration permissions and complete physical tests below.
+- Before public release supply a maintained support and privacy contact, document unsigned installer warnings, resolve dependency obligations, check official integration permissions and complete physical tests below.
 
 ## Windows acceptance checklist
 
 1. On a clean Windows x64 account without Python, install, launch, skip optional hardware and complete setup. Relaunch and check the guide stays dismissed.
-2. Back up a separate 3.14 profile. Install beside it. Confirm the telemetry secret, display list, USB preferences, recordings and notes remain usable. Verify a previously enabled Windows sign-in command targets 3.15 only.
+2. Back up a separate 3.16 or earlier 3.17 profile. Install beside it. Confirm the telemetry secret, display list, USB preferences, recordings and notes remain usable. Verify a previously enabled Windows sign-in command targets the new installation only.
 3. Start and close Star Citizen, interrupt telemetry briefly, disconnect the second display and reconnect it. Check window placement, game focus and physical touch routing at 1920 × 720.
 4. Check voice and haptic paths on physical devices. Verify live telemetry, manual-only guidance, ship rendering and the tablet on a trusted network.
-5. Uninstall and verify the user profile remains. Repeat a clean setup and a portable patch upgrade. Confirm no duplicate sign-in command remains.
+5. Uninstall and verify the user profile remains. Repeat a clean setup and a portable profile import. Confirm no duplicate sign-in command remains.

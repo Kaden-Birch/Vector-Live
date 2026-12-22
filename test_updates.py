@@ -146,7 +146,21 @@ class UpdatesTest(unittest.TestCase):
         self.run_op('check')
         self.run_op('download')
         packet = self.manager.raw + bytes([10]) + self.manager.signature
-        with patch.object(u.subprocess,'Popen') as launch:
+        # Run against an isolated real Windows mutex, even if a user has Vector open.
+        import ctypes
+        from uuid import uuid4
+        name = 'Local\\VectorLiveTest-'+uuid4().hex
+        kernel = ctypes.WinDLL('kernel32',use_last_error=True)
+        kernel.CreateMutexW.restype = ctypes.c_void_p
+        with patch.object(u,'DESKTOP_MUTEX',name),patch.object(u.subprocess,'Popen') as launch:
+            handle = kernel.CreateMutexW(None,False,name)
+            self.assertTrue(handle)
+            try:
+                with patch.object(u.time,'sleep'),self.assertRaises(TimeoutError):
+                    u.finish(packet)
+            finally:
+                kernel.CloseHandle(ctypes.c_void_p(handle))
+            launch.assert_not_called()
             self.idle.return_value = False
             with self.assertRaises(ValueError):
                 u.finish(packet)
@@ -222,6 +236,69 @@ class UpdatesTest(unittest.TestCase):
         with patch.object(u.app_version,'BUILD_ID','3.16.0'), patch.object(recovery,'regular',redirected):
             u.Updates(self.host).start()
             self.assertEqual(path.read_bytes(), self.payload)
+
+    def github_release(self):
+        self.pins.clear()
+        self.pins['distribution']='github'
+        asset=dict(name=self.data['artifact'],digest='sha256:'+self.data['sha256'],
+                   size=len(self.payload),state='uploaded')
+        def receive(url,*args):
+            if url==u.LIST:
+                rows=json.loads(self.receive(url,*args))
+                rows[0]['assets']=[asset]
+                return json.dumps(rows).encode()
+            return self.receive(url,*args)
+        self.fetch.side_effect=receive
+        return asset
+
+    def test_github_auto_download_and_reuse(self):
+        self.github_release()
+        self.addCleanup(self.manager.close)
+        self.manager.start()
+        self.manager.worker.join(5)
+        self.assertTrue(self.manager.status()['ready'])
+        self.assertEqual((self.manager.folder/self.data['artifact']).read_bytes(),self.payload)
+        self.assertEqual(self.fetch.call_count,2)
+        self.publisher.assert_not_called()
+        self.manager=u.Updates(self.host)
+        self.assertTrue(self.run_op('check')['ready'])
+        self.assertEqual(self.fetch.call_count,3)
+        with self.assertRaises(ValueError):self.run_op('install',confirm=True)
+        self.host.request.assert_not_called()
+        with patch.object(u.os,'startfile',create=True) as show:
+            self.manager.request(dict(op='show',tag=self.data['tag']))
+            show.assert_called_once_with(str(self.manager.folder),'explore')
+
+    def test_github_disabled_or_older(self):
+        self.github_release()
+        self.manager.request(dict(op='settings',channel='stable',auto=False))
+        self.addCleanup(self.manager.close)
+        self.manager.start()
+        self.fetch.assert_not_called()
+        self.assertFalse(self.run_op('check')['ready'])
+        self.assertTrue(self.run_op('download')['ready'])
+        with patch.object(u.app_version,'BUILD_ID','3.17.0'):
+            self.manager=u.Updates(self.host)
+            self.assertFalse(self.run_op('check')['ready'])
+            self.assertIsNone(self.manager.item)
+
+    def test_github_reject_bad_assets(self):
+        asset=self.github_release()
+        for value in ('','sha256:'+'0'*64):
+            asset['digest']=value
+            self.assertFalse(self.run_op('check')['ready'])
+        self.assertFalse((self.manager.folder/self.data['artifact']).exists())
+        asset['name']='other.exe'
+        self.assertIsNone(self.run_op('check')['tag'])
+        self.host.request.assert_not_called()
+
+    def test_github_monitor(self):
+        self.github_release()
+        with patch.object(self.manager.closed,'wait',side_effect=[False,True]) as wait:
+            self.manager.monitor()
+            self.manager.worker.join(5)
+            self.assertTrue(self.manager.ready)
+            self.assertEqual(wait.call_args.args,(21600,))
 
     def test_beta_version_order(self):
         with patch.object(u.app_version,'BUILD_ID','3.16.0-beta.2'):

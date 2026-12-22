@@ -52,9 +52,9 @@ def copy_checked(source, dest, expected):
 
 
 def validate_profile(data):
-    for name in (*storage.BACKUP_FILES,'launch.json','atlas-notes.json'):
+    for name in (*storage.BACKUP_FILES,'launch.json','atlas-notes.json','atlas-pins.json'):
         path = data/name
-        expected = list if name in ('layouts.json','atlas-notes.json') else dict
+        expected = list if name in ('layouts.json','atlas-notes.json','atlas-pins.json') else dict
         if path.exists() and not isinstance(storage.load(path),expected):
             raise ValueError('Invalid settings')
     for name in ('flights.sqlite','replay-log.sqlite'):

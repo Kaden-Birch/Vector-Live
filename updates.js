@@ -18,9 +18,9 @@ function showUpdates(page, call) {
     <article><h2>Update preferences</h2>
       <div class="updateRow">
         <label>Channel <select id="updateChannel" disabled><option value="stable">Stable</option><option value="beta">Beta · opt in</option></select></label>
-        <label><input id="updateAuto" type="checkbox" disabled>Check at startup, at most once a day</label>
+        <label><input id="updateAuto" type="checkbox" disabled><span id="autoLabel">Check at startup, at most once a day</span></label>
       </div>
-      <p>Checks contact GitHub Releases. Beta builds are previews. Downloads and installation always require your approval.</p>
+      <p id="updatePolicy">Checks contact GitHub Releases. Beta builds are previews. Downloads and installation always require your approval.</p>
     </article>
     <article><details><summary>Backup and recovery</summary>
       <p>Close Vector before backing up the full %LOCALAPPDATA%\\Vector Live folder and any portable copy. Configuration exports omit recordings, launch settings and credentials.</p>
@@ -35,12 +35,17 @@ function showUpdates(page, call) {
     state = s
     const blocked = s.busy || s.launching || pending
     el('updateTitle').textContent = 'Vector Live '+s.version+(s.tag ? '  →  '+s.tag : '')
-    el('updateStatus').textContent = s.paused ? 'Exit Star Citizen and wait for game detection before installing.' : s.message
+    el('updateStatus').textContent = s.paused && !s.github ? 'Exit Star Citizen and wait for game detection before installing.' : s.message
     el('updateLast').textContent = s.checked ? 'Last checked '+new Date(s.checked*1000).toLocaleString() : 'No completed check for this channel'
     el('checkUpdate').disabled = blocked || !s.enabled
     el('updateChannel').disabled = el('updateAuto').disabled = blocked || !s.configurable
     el('updateChannel').value = s.channel
     el('updateAuto').checked = s.auto
+    if (s.github) {
+      el('autoLabel').textContent = 'Automatically download updates at startup and every six hours'
+      el('updatePolicy').textContent = 'Vector checks GitHub Releases and compares downloads with GitHub’s checksum. Installers are unsigned. Close Vector and the game before running setup yourself.'
+      el('installUpdate').textContent = 'Open download folder'
+    }
     el('noteBox').hidden = !s.tag
     el('updateNotes').textContent = s.notes || ''
     el('getUpdate').hidden = !s.tag || s.ready
@@ -48,7 +53,7 @@ function showUpdates(page, call) {
     el('discardUpdate').hidden = !s.tag
     el('getUpdate').disabled = el('discardUpdate').disabled = blocked
     el('installUpdate').hidden = !s.ready
-    el('installUpdate').disabled = blocked || s.paused
+    el('installUpdate').disabled = blocked || (!s.github && s.paused)
     el('recoverProfile').hidden = !s.rollback
     el('restoreState').hidden = !s.rollback || !s.restorePaused
     el('restoreState').textContent = 'Exit Star Citizen and wait for game detection before restoring.'
@@ -71,7 +76,7 @@ function showUpdates(page, call) {
       pending = false
       if (!root.isConnected) return
       draw(next)
-      if (!next.launching && (next.busy || next.ready || next.rollback))
+      if (!next.launching && (next.busy || next.ready || next.rollback || next.github && next.auto))
         timer = setTimeout(()=>send('status'),next.busy ? 500 : 2000)
     } catch {
       pending = false
@@ -94,6 +99,7 @@ function showUpdates(page, call) {
       send('restore',{confirm:true})
   }
   el('installUpdate').onclick = ()=>{
+    if (state.github) return send('show',{tag:state.tag})
     if (confirm('Exit Vector and open the '+state.tag+' installer? Close the game and back up your profile first.'))
       send('install',{tag:state.tag,confirm:true})
   }
