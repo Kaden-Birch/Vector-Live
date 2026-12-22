@@ -144,6 +144,70 @@ def planner():
         action.assert_not_called()
 
 
+def nearby_trade():
+    question="What's the nearest location to me that sells titanium?"
+    cp=cockpit()
+    cp.mem.context.append(('How are my shields?', 'Shields are at 24.7 percent right now.'))
+    feeds=fixture()
+    feeds[uex.MARKET.url(())]['data']=[
+        dict(commodity_name='Titanium',terminal_name='Desk '+str(i),id_terminal=i,
+             price_buy=i,scu_buy=0 if i==1 else 10,date_modified=NOW-60) for i in range(1,8)]
+    feeds[uex.TERMINALS.url(())]['data']=[dict(id=i,star_system_name='Stanton',planet_name='Hurston' if i in (1,7) else 'ArcCorp')
+                                       for i in range(1,8)]
+    urls=[]
+    def fetch(url,*args):
+        urls.append(url)
+        return feeds[url],100
+    cp.sources=src.Store(fetch,lambda:NOW)
+    packet=dict(cp.client.snapshot(stamp=True),location=['Stanton','Hurston'])
+    def respond(endpoint,body):
+        messages=json.loads(body)['messages']
+        turn=json.loads(messages[-1]['content'])
+        if 'toolResults' not in turn:
+            assert turn['request']==question
+            assert turn['currentAreas']==(packet['location'] if cp.valid else [])
+        if 'toolResults' in turn:
+            assert 'Available commands' not in messages[0]['content']
+            assert json.loads(body)['response_format']['json_schema']['schema']['required']==['reply']
+            results=turn['toolResults']
+            rows=results['uex_prices']['values']['rows']
+            assert results['uex_prices']['values']['systemCounts']=={'Stanton':7}
+            assert results['uex_prices']['values']['unknownSystem']==0
+            if cp.valid and packet['location'][0]=='Nyx':
+                assert results['location']['values']['areas']==['Nyx','Nyx I']
+                assert all(r['system']=='Stanton' and 'sharedArea' not in r for r in rows)
+                plan=dict(reply='UEX only reports sellers in Stanton.')
+            elif cp.valid:
+                assert rows[0]['terminal']=='Desk 7' and rows[0]['sharedArea']=='Hurston'
+                assert results['location']['values']['areas']==packet['location']
+                plan=dict(reply='UEX reports titanium at Desk 7 on Hurston. I cannot verify the closest desk.')
+            else:
+                assert all('sharedArea' not in row for row in rows)
+                plan=dict(reply='Where are you starting from?')
+        elif turn.get('repairTools'):
+            assert not urls
+            plan=dict(tools=[dict(name='uex_prices',args=dict(commodity='Titanium',side='buy'))])
+        else:
+            plan=dict(tools=[dict(name='uex_prices',args=dict(commodity='Titanium',side='nearest'))])
+        return {'choices':[dict(message=dict(content=json.dumps(plan)))]}
+    with patch.object(cp.client,'snapshot',return_value=packet),patch.object(copilot,'api',side_effect=respond) as api,patch.object(cp,'command') as action:
+        cp.answer(question,cp.identity())
+        assert api.call_count==3 and 'Desk 7' in cp.caption
+        assert urls==[uex.MARKET.url(()),uex.TERMINALS.url(())]
+        urls.clear()
+        packet['location']=['Nyx','Nyx I']
+        for followup in ("I'm very close to Dom's complex on X1.",
+                         'Just give me the nearest one to Nix One, the planet.',
+                         'You literally have my location telemetry, just use that.'):
+            cp.answer(followup,cp.identity(),view=None)
+            assert 'only reports sellers in Stanton' in cp.caption
+        assert api.call_count==6 and not urls
+        cp.valid=False
+        cp.answer(question,cp.identity())
+        assert 'Where are you starting' in cp.caption and not urls
+        action.assert_not_called()
+
+
 def public_only():
     cp=cockpit()
     cp.valid=False
@@ -170,5 +234,6 @@ if __name__=='__main__':
     providers()
     outages()
     planner()
+    nearby_trade()
     public_only()
     print('External providers, market calculations, provenance, refresh and cancellation passed')

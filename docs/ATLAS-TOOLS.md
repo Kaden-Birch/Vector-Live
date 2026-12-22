@@ -1,6 +1,8 @@
-# Atlas tools · Vector Live 3.18.6
+# Atlas tools · Vector Live 3.18.10
 
-Enable OpenAI in Control Center → Atlas. Ask a question normally. Vector supplies recognized reports with the question. For missing information, Atlas can request one additional batch of up to three different tools. Vector runs local calculations, looks up any requested public data and sends selected results back for the final answer. A conversational turn can still incur two planner requests and, for speech, transcription charges.
+Enable OpenAI in Control Center → Atlas. Ask a question normally. Vector supplies recognized reports with the question. For missing information, Atlas can request one additional batch of up to three different tools. Vector runs local calculations, looks up any requested public data and sends selected results back for the final answer. A tool lookup normally uses two planner requests. Atlas can ask the model once to correct a malformed request for recognized read-only tools, bringing the maximum to three. Speech can incur separate charges.
+
+For location and proximity questions, Atlas includes up to five fresh location labels in the initial request when available. For nearby commodity questions, Atlas can request `location` and `uex_prices` together. A spoken origin clarification within 45 seconds can reuse the previous price query with updated location data. The summary counts quotes across systems before trimming the visible list and flags quotes with unknown systems. A seller supplies goods to the pilot, so the price side is `buy`. Vector compares fresh location labels locally with the public UEX terminal directory before limiting the results to four. A shared city, moon, planet or system does not establish distance. If the directory or telemetry is unavailable, global quotes may still be shown. Check stock and report age before flying.
 
 ## Session plan
 

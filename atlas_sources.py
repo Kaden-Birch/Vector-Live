@@ -158,7 +158,8 @@ class Store:
 
 
 class Batch:
-    def __init__(self,store,active):
+    def __init__(self,store,active,areas=None):
+        self.areas=areas
         self.store,self.active=store,active
         self.deadline=time.monotonic()+14
         self.remaining=10

@@ -3,7 +3,7 @@ from math import floor
 from heapq import nlargest
 
 from atlas_registry import Parameter, Result, unavailable
-from atlas_sources import Provider, Feed, Text, clean, numeric, stamp, external, found, matches, Offline
+from atlas_sources import Provider, Feed, Text, clean, numeric, stamp, external, found, matches, Offline, key
 
 UEX=Provider('UEX','https://api.uexcorp.uk/2.0/')
 MARKET=Feed(UEX,'commodities_prices_all',180,6_000_000)
@@ -93,18 +93,47 @@ def at_location(batch,records,location):
 def quotes(batch,feed,field,name,side,location):
     records=matches(rows(batch,feed),name,field,field.replace('_name','_code'))
     if location:records=at_location(batch,records,location)
+    nearby=feed==MARKET and not location and batch.areas is not None
+    desks={}
+    if nearby and records:
+        try:
+            desks={r['id']:r for r in rows(batch,TERMINALS) if r.get('id')}
+        except Offline:
+            pass  # Keep global prices when the directory is down.
+    areas={key(v) for v in batch.areas() if key(v)} if nearby else set()
     price='price_'+side
     stock='scu_'+side
     offers=[]
+    systems={}
+    unknown=0
     for r in records:
         unit=numeric(r.get(price))
         if not unit or unit<=0:continue
         offer=dict(name=clean(r[field]),terminal=clean(r['terminal_name']),unitPrice=unit,side=side,**age(batch,r))
         if feed==MARKET:
             offer.update(reportedScu=numeric(r.get(stock)),containers=clean(r.get('container_sizes')))
+        if nearby:
+            desk=desks.get(r.get('id_terminal'),{})
+            system=clean(desk.get('star_system_name'))
+            if system:
+                systems[system]=systems.get(system,0)+1
+                offer['system']=system
+            else:unknown+=1
+            for part in ('planet','moon','city','space_station','outpost'):
+                value=clean(desk.get(part+'_name'))
+                if value:offer[part]=value
+            for rank,field_name in enumerate(('outpost_name','space_station_name','city_name',
+                                               'moon_name','planet_name','star_system_name')):
+                if key(desk.get(field_name)) in areas:
+                    offer.update(sharedArea=clean(desk[field_name]),areaRank=(0,0,0,1,2,3)[rank])
+                    break
         offers.append(offer)
-    offers.sort(key=lambda r:(r.get('reportedScu')==0,r['age']!='within 24h',
+    offers.sort(key=lambda r:(r.get('reportedScu')==0,r.get('areaRank',4),r['age']!='within 24h',
                               -r['unitPrice'] if side=='sell' else r['unitPrice']))
+    for offer in offers:offer.pop('areaRank',None)
+    if nearby and offers:
+        return Result('Shared area only. No distance ranking. Supply and demand unconfirmed.',
+                      dict(matches=len(offers),rows=offers[:4],systemCounts=systems,unknownSystem=unknown))
     return found(offers,'Player perspective. Community reports, availability unconfirmed.')
 
 

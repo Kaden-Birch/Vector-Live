@@ -1,5 +1,13 @@
 # Vector Live • project handoff
 
+## 3.18.10 local Atlas preview
+
+After the pilot reported repeated origin questions, proximity requests now supply fresh location labels on the first model turn. Short origin clarifications can refresh a recent commodity query. UEX quote results include terminal geography, all priced matches by system and the number of unmapped quotes. An isolated dashboard simulation covered the titanium question and three follow-ups. Public UEX checks with a synthetic Nyx I origin found only Stanton sellers at test time. The game hierarchy contains labels and can be empty. Distance and shortest route remain unverified. Test with a live game and microphone before release. No migration.
+
+## 3.18.9 local Atlas preview
+
+The generic rephrase message came from a validation exception. The original model output is unknown. Atlas now allows one correction for malformed calls to known read-only tools, requires a reply-only schema after tool use and can prioritize UEX quotes by shared location. See [Atlas tools](docs/ATLAS-TOOLS.md) for limitations and costs. Test the nearest titanium seller question with fresh, missing and replay telemetry. Live game and paid OpenAI behavior still need verification. No profile migration.
+
 ## Continue on another Windows PC
 
 The 3.18.8 source and [Windows preview](https://github.com/Kaden-Birch/Vector-Live/releases/tag/v3.18.8) are the handoff baseline. Install the EXE to use the app. For development, clone the repository separately and open its root in Codex.

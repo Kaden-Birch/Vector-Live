@@ -58,6 +58,17 @@ class Topic:
         return self.identity == identity and 0 <= now-self.stamp < 45
 
 
+def place_context(text):
+    # Select context only. The model still interprets the question and writes the answer.
+    return bool(re.search(r"\b(?:nearest|closest|nearby|near me|close to|location|where am i|where are we|my position|our position|around me|use (?:my |our |the )?telemetry)\b",text))
+
+
+def market_origin_followup(text):
+    if re.search(r"\b(?:buy|sell|sells|instead|switch|trade|route|shields|fuel|health|fire|damage)\b",text):
+        return False
+    return bool(re.search(r"\b(?:nearest one|closest one|i (?:am|m) (?:very )?(?:close to|near|at)|(?:use|have) (?:my |our |the )?(?:location|position|telemetry))\b",text))
+
+
 def explain(names):
     return ' '.join(EXPLANATIONS.get(name) or atlas_core.TOOLS[name].description+'.' for name in names)
 

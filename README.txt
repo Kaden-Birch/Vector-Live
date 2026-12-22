@@ -1,4 +1,4 @@
-VECTOR LIVE 3.18.8    /    WINDOWS DESKTOP PREVIEW
+VECTOR LIVE 3.18.10    /    WINDOWS DESKTOP PREVIEW
 
 Read BEFORE-INSTALL.txt before starting. For help, see TROUBLESHOOTING.md.
 See RELEASE-REVIEW.md and DEPENDENCIES.md before considering distribution.

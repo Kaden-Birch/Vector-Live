@@ -53,7 +53,7 @@ def transcribe(wav):
     boundary='v'+uuid.uuid4().hex
     body=(f'--{boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\ngpt-transcribe\r\n--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="voice.wav"\r\nContent-Type: audio/wav\r\n\r\n').encode()+wav+f'\r\n--{boundary}--\r\n'.encode()
     hint=(f'--{boundary}\r\nContent-Disposition: form-data; name="prompt"\r\n\r\n'
-          f'Star Citizen cockpit vocabulary: {speech27.TERMS}.\r\n').encode()
+          f'Star Citizen cockpit vocabulary: {speech27.TERMS}. Nyx, Nyx I, Nyx II, UEX.\r\n').encode()
     return api('audio/transcriptions',hint+body,'multipart/form-data; boundary='+boundary)['text']
 # Known report phrasing supplies extra context to the AI, never a local answer.
 REPORTS = {
@@ -560,6 +560,15 @@ class Cockpit:
                     reports=list(saved.names)
                     calls=saved.calls
                     field=saved.field
+            if (active and not reports and not supplemental and not card_question
+                    and 'uex_prices' in topic.names and dialogue.market_origin_followup(phrasing)):
+                # Reuse just the commodity and player side. A prior exact terminal filter
+                # would hide alternatives when the pilot changes their starting point.
+                previous=next(c for c in topic.calls if c.name=='uex_prices')
+                args=dict(previous.arguments)
+                args.pop('location',None)
+                reports=['location','uex_prices']
+                calls=atlas_core.validate(dict(tools=['location',dict(name='uex_prices',args=args)]))
             if phrasing in dialogue.REPEAT:
                 self.pending=self.awaited=None
                 if active:
@@ -622,6 +631,9 @@ class Cockpit:
             if names and not calls:calls=atlas_core.validate(dict(tools=list(names)))
             situation=self.situation(names)
             facts=dict(telemetry=atlas_core.snapshot(situation))
+            place=dialogue.place_context(phrasing) and not (planning or card_question)
+            if place:
+                facts['currentAreas']=atlas_core.positions(situation).values.get('areas',[])
             if planning:facts['draftRequest']=True
             if supplemental:
                 facts['report']=supplemental[:700]
@@ -643,7 +655,9 @@ class Cockpit:
             if resolved is None:return
             situation,outputs,external=resolved
             facts['telemetry']=atlas_core.snapshot(situation)
-            if external:facts['toolResults']=outputs
+            if external:
+                facts.pop('currentAreas',None)
+                facts['toolResults']=outputs
             else:
                 facts['reports']=outputs
                 facts['report']=atlas_core.summarize(outputs,situation)
@@ -661,14 +675,36 @@ class Cockpit:
                     return self.report('Draft ready. Open Plan on the local Atlas display to review and accept it.',stream=True)
                 if set(d)!={'reply'}:raise ValueError()
         if 'tools' in d:
-            calls=atlas_core.validate(d)
+            try:
+                calls=atlas_core.validate(d)
+            except ValueError:
+                # Never reinterpret mixed actions or execute a rejected tool batch.
+                requests=d['tools']
+                if set(d)-{'tools','reply'} or not isinstance(requests,list) or not 1<=len(requests)<=3:raise
+                for item in requests:
+                    name=item.get('name') if isinstance(item,dict) else item
+                    if not isinstance(name,str) or name not in atlas_core.TOOLS:raise
+                with self.lock:
+                    if not self.enabled or not self.current(identity):return
+                    self.mem.requests+=1
+                d,used=atlas.plan(api,text,ctx,notes,[],[],style,dict(facts,repairTools=True))
+                with self.lock:
+                    self.mem.tokens+=used
+                    if not self.enabled or not self.current(identity):return
+                if set(d)!={'reply'}:calls=atlas_core.validate(d)
+        if 'tools' in d:
             names=tuple(c.name for c in calls)
+            if place and 'uex_prices' in names and 'location' not in names and len(names)<3:
+                calls=atlas_core.validate(dict(tools=['location']))+calls
+                names=('location',)+names
             resolved=self.tool_results(calls,identity)
             if resolved is None:return
             situation,outputs,external=resolved
             facts['telemetry']=atlas_core.snapshot(situation)
             if not supplemental:facts.pop('report',None)
             facts.pop('reports',None)
+            if 'location' in names:facts.pop('currentAreas',None)
+            elif place:facts['currentAreas']=atlas_core.positions(situation).values.get('areas',[])
             facts['toolResults']=outputs
             with self.lock:
                 if not self.enabled or not self.current(identity):return
@@ -732,7 +768,12 @@ class Cockpit:
         calls=atlas_core.validate(dict(tools=[dict(name=c.name,args=dict(c.arguments)) for c in calls]))
         def active():
             with self.lock:return self.enabled and self.current(identity)
-        batch=atlas_sources.Batch(self.sources,active)
+        names={c.name for c in calls}
+        def areas():
+            with self.lock:
+                if not self.enabled or not self.current(identity):return []
+                return atlas_core.positions(self.situation(('location',))).values.get('areas',[])
+        batch=atlas_sources.Batch(self.sources,active,areas if {'location','uex_prices'}<=names else None)
         outputs={}
         local=[]
         for call in calls:
@@ -880,7 +921,7 @@ class Cockpit:
             self.answer(text,identity,auto,view)
         except urllib.error.HTTPError as exc:failure='OpenAI request failed. HTTP '+str(exc.code)+'.'
         except RuntimeError:failure='Request failed. Check your Atlas settings.'
-        except (ValueError,TypeError,KeyError,IndexError,OverflowError):failure='I could not verify that request. Please rephrase it.'
+        except (ValueError,TypeError,KeyError,IndexError,OverflowError):failure="I couldn't verify the result for that request."
         except Exception:failure='Request failed. Check your connection, storage or speech setup.'
         finally:
             with self.lock:
